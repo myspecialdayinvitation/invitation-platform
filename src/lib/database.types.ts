@@ -124,6 +124,9 @@ export type Database = {
         Row: {
           address: string | null;
           celebrant_name: string | null;
+          contact_email: string | null;
+          contact_name: string | null;
+          contact_phone: string | null;
           couple_name_1: string | null;
           couple_name_2: string | null;
           created_at: string;
@@ -137,6 +140,7 @@ export type Database = {
           longitude: number | null;
           maps_url: string | null;
           message: string | null;
+          motif: string | null;
           start_at: string | null;
           time_zone: string;
           updated_at: string;
@@ -146,6 +150,9 @@ export type Database = {
         Insert: {
           address?: string | null;
           celebrant_name?: string | null;
+          contact_email?: string | null;
+          contact_name?: string | null;
+          contact_phone?: string | null;
           couple_name_1?: string | null;
           couple_name_2?: string | null;
           created_at?: string;
@@ -159,6 +166,7 @@ export type Database = {
           longitude?: number | null;
           maps_url?: string | null;
           message?: string | null;
+          motif?: string | null;
           start_at?: string | null;
           time_zone?: string;
           updated_at?: string;
@@ -167,6 +175,9 @@ export type Database = {
         Update: {
           address?: string | null;
           celebrant_name?: string | null;
+          contact_email?: string | null;
+          contact_name?: string | null;
+          contact_phone?: string | null;
           couple_name_1?: string | null;
           couple_name_2?: string | null;
           created_at?: string;
@@ -180,6 +191,7 @@ export type Database = {
           longitude?: number | null;
           maps_url?: string | null;
           message?: string | null;
+          motif?: string | null;
           start_at?: string | null;
           time_zone?: string;
           updated_at?: string;
@@ -585,6 +597,7 @@ export type Database = {
           description: string | null;
           id: string;
           image_media_id: string | null;
+          image_url: string | null;
           invitation_id: string;
           location: string | null;
           sort_order: number;
@@ -599,6 +612,7 @@ export type Database = {
           description?: string | null;
           id?: string;
           image_media_id?: string | null;
+          image_url?: string | null;
           invitation_id: string;
           location?: string | null;
           sort_order?: number;
@@ -612,6 +626,7 @@ export type Database = {
           description?: string | null;
           id?: string;
           image_media_id?: string | null;
+          image_url?: string | null;
           invitation_id?: string;
           location?: string | null;
           sort_order?: number;
@@ -791,6 +806,48 @@ export type Database = {
           },
         ];
       };
+      section_snippets: {
+        Row: {
+          content: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          name: string;
+          title: string | null;
+          type: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name: string;
+          title?: string | null;
+          type: string;
+          updated_at?: string;
+        };
+        Update: {
+          content?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          name?: string;
+          title?: string | null;
+          type?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'section_snippets_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       templates: {
         Row: {
           category_id: string | null;
@@ -861,6 +918,7 @@ export type Database = {
           decorations: NonNullable<Json>;
           font_pair_preset: string;
           invitation_id: string;
+          options: NonNullable<Json>;
           palette: NonNullable<Json>;
           updated_at: string;
         };
@@ -874,6 +932,7 @@ export type Database = {
           decorations?: NonNullable<Json>;
           font_pair_preset?: string;
           invitation_id: string;
+          options?: NonNullable<Json>;
           palette?: NonNullable<Json>;
           updated_at?: string;
         };
@@ -886,6 +945,7 @@ export type Database = {
           decorations?: NonNullable<Json>;
           font_pair_preset?: string;
           invitation_id?: string;
+          options?: NonNullable<Json>;
           palette?: NonNullable<Json>;
           updated_at?: string;
         };
@@ -909,6 +969,7 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_invitation_public: { Args: { p_invitation_id: string }; Returns: boolean };
       is_media_public: { Args: { p_media_id: string }; Returns: boolean };
+      save_invitation: { Args: { p_data: Json; p_id: string }; Returns: string };
     };
     Enums: {
       app_role: 'super_admin' | 'admin' | 'editor' | 'viewer';
