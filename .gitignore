@@ -1,0 +1,16 @@
+node_modules
+dist
+*.local
+.env
+.env.*
+!.env.example
+coverage
+playwright-report
+test-results
+blob-report
+playwright/.cache
+supabase/.temp
+supabase/.branches
+supabase/functions/.env
+.DS_Store
+*.log
