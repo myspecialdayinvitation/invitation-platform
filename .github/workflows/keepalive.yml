@@ -3,6 +3,7 @@ name: Keep Supabase active
 # Free Supabase projects pause after 7 days without activity. This makes a
 # tiny read-only request twice a week. It only uses the PUBLIC anon key
 # (repository variables) and reads data that is public by design.
+# Run it manually from the Actions tab to check the connection at any time.
 on:
   schedule:
     - cron: '17 3 * * 1,4' # Mondays and Thursdays, 03:17 UTC
