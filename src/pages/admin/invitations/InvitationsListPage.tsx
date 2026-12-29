@@ -12,6 +12,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Share2,
   Trash2,
   X,
 } from 'lucide-react';
@@ -38,6 +39,10 @@ import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@/com
 import { ActionsMenu } from '@/components/ui/Menu';
 import { EventWhen, StatusBadge } from './bits';
 import { DuplicateDialog, TypedDeleteDialog } from './dialogs';
+import { ShareDialog } from '@/features/sharing/ShareWidgets';
+import { eventSummaryLine } from '@/features/sharing/og';
+import { publicInvitationUrl } from '@/lib/links';
+import { requestSiteRebuild } from '@/lib/publishHook';
 
 const TABS: { key: InvitationTab; label: string; to: string }[] = [
   { key: 'all', label: 'All', to: '/admin/invitations' },
@@ -110,6 +115,7 @@ export function InvitationsListPage() {
   const categories = useAsync(fetchCategories, []);
 
   const [dup, setDup] = useState<InvitationListItem | null>(null);
+  const [share, setShare] = useState<InvitationListItem | null>(null);
   const [pending, setPending] = useState<PendingAction>(null);
   const [toDelete, setToDelete] = useState<InvitationListItem | null>(null);
   const [busy, setBusy] = useState(false);
@@ -374,7 +380,16 @@ export function InvitationsListPage() {
                             label: item.status === 'published' ? 'View live page' : 'Preview',
                             icon: <ExternalLink className="size-4" />,
                             onSelect: () =>
-                              window.open(`${import.meta.env.BASE_URL}invite/${item.slug}`, '_blank'),
+                              window.open(
+                                `${import.meta.env.BASE_URL}invite/${item.slug}`,
+                                '_blank',
+                                'noopener',
+                              ),
+                          },
+                          {
+                            label: 'Share & QR code',
+                            icon: <Share2 className="size-4" />,
+                            onSelect: () => setShare(item),
                           },
                           {
                             label: 'Duplicate',
@@ -453,6 +468,16 @@ export function InvitationsListPage() {
         </p>
       ) : null}
 
+      <ShareDialog
+        open={!!share}
+        onClose={() => setShare(null)}
+        url={share ? publicInvitationUrl(share.slug) : ''}
+        slug={share?.slug ?? ''}
+        title={share?.title ?? ''}
+        summary={share?.event ? eventSummaryLine({ ...share.event, end_at: null }) || undefined : undefined}
+        published={share?.status === 'published'}
+      />
+
       <DuplicateDialog
         source={dup}
         onClose={() => setDup(null)}
@@ -476,7 +501,11 @@ export function InvitationsListPage() {
         onConfirm={() =>
           pending &&
           void run(() => trashInvitation(pending.item.id), `Moved “${pending.item.title}” to the trash`).then(
-            () => setPending(null),
+            (ok) => {
+              if (ok && pending.item.status === 'published')
+                void requestSiteRebuild(pending.item.slug, 'trash');
+              setPending(null);
+            },
           )
         }
         onClose={() => setPending(null)}
@@ -495,8 +524,12 @@ export function InvitationsListPage() {
         loading={busy}
         onConfirm={() =>
           pending &&
-          void run(() => archiveInvitation(pending.item.id), `Archived “${pending.item.title}”`).then(() =>
-            setPending(null),
+          void run(() => archiveInvitation(pending.item.id), `Archived “${pending.item.title}”`).then(
+            (ok) => {
+              if (ok && pending.item.status === 'published')
+                void requestSiteRebuild(pending.item.slug, 'archive');
+              setPending(null);
+            },
           )
         }
         onClose={() => setPending(null)}

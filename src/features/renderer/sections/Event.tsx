@@ -68,25 +68,25 @@ export function EventDetailsSection({ section, content }: SectionProps) {
     <SectionShell section={section}>
       <dl className="inv-facts">
         <div className="inv-fact">
-          <span className="inv-fact__ico" aria-hidden="true">
-            <CalendarDays />
-          </span>
-          <div>
-            <dt>Date</dt>
-            <dd>{f.date}</dd>
-          </div>
+          <dt>
+            <span className="inv-fact__ico" aria-hidden="true">
+              <CalendarDays />
+            </span>
+            Date
+          </dt>
+          <dd>{f.date}</dd>
         </div>
         <div className="inv-fact">
-          <span className="inv-fact__ico" aria-hidden="true">
-            <Clock />
-          </span>
-          <div>
-            <dt>Time</dt>
-            <dd>
-              {f.time}
-              {content.showTimeZone !== false && <small className="inv-tz"> {f.tzLabel}</small>}
-            </dd>
-          </div>
+          <dt>
+            <span className="inv-fact__ico" aria-hidden="true">
+              <Clock />
+            </span>
+            Time
+          </dt>
+          <dd>
+            {f.time}
+            {content.showTimeZone !== false && <small className="inv-tz"> {f.tzLabel}</small>}
+          </dd>
         </div>
       </dl>
       {note && <Prose text={note} className="inv-muted inv-center" />}

@@ -20,6 +20,7 @@ import {
   type MusicApi,
   type RenderCtx,
   type RenderMode,
+  type WishesClient,
 } from './context';
 import { alpha, ensureContrast, isDark, isHttpUrl, mix, onColor, str } from './helpers';
 import { backgroundCss } from './textures';
@@ -43,6 +44,8 @@ export interface InvitationRendererProps {
   decorative?: boolean;
   /** Enables the RSVP form (live on the public page, test mode in the wizard). */
   rsvp?: RsvpClient;
+  /** Enables the wishes wall form and list (public page). */
+  wishes?: WishesClient;
 }
 
 // ---------------------------------------------------------------------------
@@ -220,6 +223,7 @@ export function InvitationRenderer({
   className,
   decorative = false,
   rsvp,
+  wishes,
 }: InvitationRendererProps) {
   const theme = model.theme;
   const fonts = useMemo(() => resolveFonts(theme), [theme]);
@@ -300,8 +304,21 @@ export function InvitationRenderer({
       music,
       overlayEl,
       rsvp,
+      wishes,
     }),
-    [model, mode, now, motion, theme.options.ornament, decorative, registerReveal, music, overlayEl, rsvp],
+    [
+      model,
+      mode,
+      now,
+      motion,
+      theme.options.ornament,
+      decorative,
+      registerReveal,
+      music,
+      overlayEl,
+      rsvp,
+      wishes,
+    ],
   );
 
   const showParticles = motion === 'lively' && theme.decorations.includes('particles');

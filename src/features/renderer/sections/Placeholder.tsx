@@ -2,12 +2,9 @@ import { getSectionDef } from '@/features/sections/registry';
 import { useRenderer } from '../context';
 import { SectionShell, type SectionProps } from './shared';
 
-const PLACEHOLDER_LABEL: Record<string, string> = {
-  wishes: 'Wishes wall - not available yet (hidden on the public page)',
-  qr_code: 'QR code - available in M7',
-};
+const PLACEHOLDER_LABEL: Record<string, string> = {};
 
-/** wishes / qr_code until they are built. */
+/** Section types marked availability: 'placeholder' (none at the moment). */
 export function PlaceholderSection({ section }: SectionProps) {
   const { mode } = useRenderer();
   if (mode !== 'preview') return null;

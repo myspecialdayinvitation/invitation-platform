@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   DEFAULT_RSVP,
@@ -81,18 +81,51 @@ describe('InvitationRenderer', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Isabel.*and.*Rafael/);
   });
 
-  it('hides placeholder sections in public mode and labels them in preview', () => {
+  it('renders the wishes wall and QR code sections (no placeholders left)', () => {
     const sections = [sec('hero'), sec('rsvp'), sec('wishes'), sec('qr_code')];
     const { container, unmount } = render(<InvitationRenderer model={model(sections)} mode="public" />);
+    expect(sectionOrder(container)).toEqual(['hero', 'rsvp', 'wishes', 'qr_code']);
     expect(screen.queryByTestId('placeholder-wishes')).toBeNull();
-    expect(sectionOrder(container)).toEqual(['hero', 'rsvp']);
+    // without a live backend there is no form, only the (empty) wall
+    expect(screen.queryByTestId('wish-form')).toBeNull();
+    expect(screen.getByText(/be the first to leave a wish/i)).toBeInTheDocument();
     unmount();
     render(<InvitationRenderer model={model(sections)} mode="preview" />);
     // RSVP is a real form now (read-only without a backend)
     expect(screen.getByTestId('rsvp-form')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /send rsvp/i })).toBeDisabled();
-    expect(screen.getByTestId('placeholder-wishes')).toHaveTextContent('Wishes wall - not available yet');
-    expect(screen.getByTestId('placeholder-qr_code')).toHaveTextContent('QR code - available in M7');
+    expect(screen.getByText(/wishes appear here after you approve them/i)).toBeInTheDocument();
+    expect(screen.getByText(/scan with your phone camera/i)).toBeInTheDocument();
+  });
+
+  it('wishes wall: lists approved wishes and submits a new one through the client', async () => {
+    const submit = vi.fn().mockResolvedValue(undefined);
+    const m = {
+      ...model([sec('wishes')]),
+      invitation: { ...model([]).invitation, status: 'published' as const },
+    };
+    render(
+      <InvitationRenderer
+        model={m}
+        mode="public"
+        skipOpening
+        wishes={{
+          wishes: [
+            { id: 'w1', name: 'Lola Ana', message: 'Happy birthday!', created_at: '2027-01-01T00:00:00Z' },
+          ],
+          guestName: 'Ben',
+          submit,
+        }}
+      />,
+    );
+    expect(screen.getByTestId('wishes-list')).toHaveTextContent('Happy birthday!');
+    expect(screen.getByLabelText('Your name')).toHaveValue('Ben');
+    fireEvent.change(screen.getByLabelText('Your wish'), { target: { value: '  Congrats!  ' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /send wish/i }));
+    });
+    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ name: 'Ben', message: 'Congrats!' }));
+    expect(await screen.findByTestId('wish-sent')).toHaveTextContent(/once the hosts approve it/);
   });
 
   it('renders empty sections as hints only in preview', () => {
@@ -300,7 +333,6 @@ describe('InvitationRenderer', () => {
       const { container, unmount } = render(<InvitationRenderer model={m} mode="public" skipOpening />);
       const order = sectionOrder(container);
       expect(order[0]).toBe('hero');
-      expect(order).not.toContain('wishes');
       expect(container.querySelector('h1')?.textContent?.length).toBeGreaterThan(0);
       unmount();
     }

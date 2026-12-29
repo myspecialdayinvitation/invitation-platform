@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { SectionProps } from './shared';
-import { NothingSection as Nothing, PlaceholderSection } from './Placeholder';
+import { NothingSection as Nothing } from './Placeholder';
 import {
   CelebrantSection,
   CustomImageSection,
@@ -24,6 +24,7 @@ import {
 } from './Event';
 import { CustomVideoSection, GallerySection, VideoSection } from './Media';
 import { RsvpSection } from './Rsvp';
+import { QrCodeSection, WishesSection } from './Share';
 import {
   ContactSection,
   FaqSection,
@@ -80,6 +81,6 @@ export const SECTION_COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   custom_text: CustomTextSection,
   custom_image: CustomImageSection,
   rsvp: RsvpSection,
-  wishes: PlaceholderSection,
-  qr_code: PlaceholderSection,
+  wishes: WishesSection,
+  qr_code: QrCodeSection,
 };

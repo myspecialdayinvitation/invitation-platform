@@ -195,7 +195,18 @@ export async function fetchInvitationBySlug(slug: string): Promise<RenderModel |
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const d = rowToDraft({ ...(data as unknown as FullRow), category: null });
+  return renderModelFromRow(data);
+}
+
+/** Renderer model from the public select shape (REST row or the private-invitation payload). */
+export function renderModelFromRow(data: unknown): RenderModel {
+  const row = data as FullRow;
+  const d = rowToDraft({
+    ...row,
+    category: null,
+    invitation_sections: row.invitation_sections ?? [],
+    program_items: row.program_items ?? [],
+  });
   return {
     invitation: {
       id: d.invitation.id,

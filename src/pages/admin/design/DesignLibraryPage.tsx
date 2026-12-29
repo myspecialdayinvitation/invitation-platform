@@ -93,7 +93,7 @@ export function DesignLibraryPage() {
                       className="text-accent text-sm font-medium"
                       href={`${import.meta.env.BASE_URL}preview/template/${t.slug}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                     >
                       Preview
                     </a>

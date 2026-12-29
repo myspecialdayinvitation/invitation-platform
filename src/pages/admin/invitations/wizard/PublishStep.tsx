@@ -7,7 +7,6 @@ import {
   ExternalLink,
   FlaskConical,
   Globe,
-  Info,
   LayoutTemplate,
   Trash2,
   Undo2,
@@ -26,6 +25,8 @@ import { saveDraftAsTemplate } from '@/lib/api/templates';
 import { toAppError } from '@/lib/errors';
 import { publicInvitationUrl } from '@/lib/links';
 import { requestSiteRebuild } from '@/lib/publishHook';
+import { LinkPreviewStatus, ShareCard } from '@/features/sharing/ShareWidgets';
+import { eventSummaryLine } from '@/features/sharing/og';
 import { publishBlockers, type InvitationDraft, type RenderModel } from '@/features/invitations/model';
 import { DeviceToggle, PreviewFrame, type Device } from './PreviewFrame';
 
@@ -95,7 +96,7 @@ export function PublishStep({
       await publishInvitation(draft.invitation.id);
       const now = new Date().toISOString();
       onStatusChange('published', now);
-      const rebuild = await requestSiteRebuild(draft.invitation.slug);
+      const rebuild = await requestSiteRebuild(draft.invitation.slug, 'publish');
       toast.success('Published! Your invitation is live.', { description: rebuild.reason });
     } catch (err) {
       toast.error(toAppError(err, 'Could not publish.').message);
@@ -109,6 +110,7 @@ export function PublishStep({
     try {
       await unpublishInvitation(draft.invitation.id);
       onStatusChange('draft', null);
+      void requestSiteRebuild(draft.invitation.slug, 'unpublish');
       toast.success('Unpublished. Guests can no longer open the invitation.');
     } catch (err) {
       toast.error(toAppError(err, 'Could not unpublish.').message);
@@ -220,7 +222,7 @@ export function PublishStep({
             <a
               href={`${import.meta.env.BASE_URL}invite/${draft.invitation.slug}`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="text-accent hover:text-accent-hover inline-flex items-center gap-1 text-sm font-medium"
             >
               {status === 'published' ? 'Open live page' : 'Open admin preview'}{' '}
@@ -278,14 +280,19 @@ export function PublishStep({
           </Link>
         </Card>
 
-        <Card className="text-ink-soft space-y-2 p-5 text-sm">
-          <p className="flex items-start gap-2">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              <strong>QR code &amp; link previews</strong> (Messenger, Viber, WhatsApp) - available in M7.
-            </span>
-          </p>
-        </Card>
+        <ShareCard
+          url={url}
+          slug={draft.invitation.slug}
+          title={draft.invitation.title}
+          summary={eventSummaryLine(draft.event) || undefined}
+          published={status === 'published'}
+        />
+
+        <LinkPreviewStatus
+          slug={draft.invitation.slug}
+          status={status}
+          visibility={draft.invitation.visibility}
+        />
 
         <Card className="space-y-2 p-5">
           <h3 className="text-ink text-sm font-semibold">Reuse this design</h3>

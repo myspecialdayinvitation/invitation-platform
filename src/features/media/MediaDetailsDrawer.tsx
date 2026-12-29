@@ -211,7 +211,7 @@ function DetailsDrawer({ item, onClose, onChanged, onDeleted }: DrawerProps) {
             <a
               href={item.url}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="border-line-strong hover:bg-sunken inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-sm"
             >
               <ExternalLink className="size-3.5" aria-hidden /> Open

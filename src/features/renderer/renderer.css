@@ -503,13 +503,17 @@
   }
 }
 .inv-fact {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
+  /* the icon lives inside <dt> (valid definition-list markup) and is pinned left */
+  position: relative;
   min-width: 0;
+  min-height: 46px;
+  padding-left: 60px;
 }
 .inv-fact__ico {
-  flex: 0 0 46px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46px;
   height: 46px;
   border-radius: 50%;
   display: grid;
@@ -2391,4 +2395,50 @@ textarea.inv-input {
   margin: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* QR code section --------------------------------------------------------- */
+.inv-qr {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin: 0.5rem auto 0;
+}
+.inv-qr__img {
+  display: block;
+  width: min(240px, 70vw);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--inv-line);
+}
+.inv-qr__img--loading {
+  background: var(--inv-primary-soft);
+}
+
+/* Wishes wall --------------------------------------------------------------- */
+.inv-wishes__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+.inv-wish {
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: var(--inv-primary-soft);
+  border: 1px solid var(--inv-line);
+}
+.inv-wish__msg {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.inv-wish__by {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--inv-heading);
 }

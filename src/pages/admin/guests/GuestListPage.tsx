@@ -9,6 +9,8 @@ import {
   Pencil,
   Plus,
   Search,
+  Send,
+  ShieldX,
   Trash2,
   UserCheck,
   Users,
@@ -41,6 +43,8 @@ import { CsvImportDialog } from '@/features/guests/CsvImportDialog';
 import { exportGuestsCsv, exportResponsesCsv } from '@/features/guests/exports';
 import { GuestFormDialog, ManualRsvpDialog } from '@/features/guests/GuestDialogs';
 import { AttendanceBadge, RsvpReport } from '@/features/guests/RsvpReport';
+import { ShareDialog } from '@/features/sharing/ShareWidgets';
+import { downloadJson, eraseGuestPersonalData, exportGuestPersonalData } from '@/lib/api/privacy';
 
 type Tab = 'guests' | 'responses' | 'report';
 
@@ -162,6 +166,8 @@ export function GuestListPage() {
         ) : (
           <GuestsTab
             invitationId={invitationId}
+            title={inv?.title ?? ''}
+            published={inv?.status === 'published'}
             slug={inv?.slug ?? ''}
             url={url}
             guests={guests.data}
@@ -206,6 +212,8 @@ export function GuestListPage() {
 // ---------------------------------------------------------------------------
 function GuestsTab({
   invitationId,
+  title,
+  published,
   slug,
   url,
   guests,
@@ -213,6 +221,8 @@ function GuestsTab({
   onChanged,
 }: {
   invitationId: string;
+  title: string;
+  published: boolean;
   slug: string;
   url: string;
   guests: GuestWithResponse[];
@@ -229,6 +239,34 @@ function GuestsTab({
   const [importOpen, setImportOpen] = useState(false);
   const [confirm, setConfirm] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [shareFor, setShareFor] = useState<GuestWithResponse | null>(null);
+  const [eraseFor, setEraseFor] = useState<GuestWithResponse | null>(null);
+
+  const exportOne = async (g: GuestWithResponse) => {
+    try {
+      const data = await exportGuestPersonalData(g.id);
+      downloadJson(data, `guest-data-${g.code}.json`);
+      toast.success(`Exported ${g.name}'s data`);
+    } catch (err) {
+      toast.error(toAppError(err, 'Could not export.').message);
+    }
+  };
+  const eraseOne = async () => {
+    if (!eraseFor) return;
+    setBusy(true);
+    try {
+      const r = await eraseGuestPersonalData({ guestId: eraseFor.id });
+      toast.success(
+        `Erased ${eraseFor.name}: guest, ${r.responses_deleted} RSVP(s) and ${r.wishes_deleted} wish(es)`,
+      );
+      setEraseFor(null);
+      onChanged();
+    } catch (err) {
+      toast.error(toAppError(err, 'Could not erase.').message);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const tables = useMemo(
     () => [...new Set(guests.map((g) => g.table_name).filter((t): t is string => !!t))].sort(),
@@ -487,6 +525,11 @@ function GuestsTab({
                             onSelect: () => setRsvpFor(g),
                           },
                           {
+                            label: 'Send invitation / QR',
+                            icon: <Send className="size-4" />,
+                            onSelect: () => setShareFor(g),
+                          },
+                          {
                             label: 'Copy personal link',
                             icon: <Copy className="size-4" />,
                             onSelect: () => copy(link, 'Personal link'),
@@ -497,10 +540,21 @@ function GuestsTab({
                             onSelect: () => window.open(link, '_blank', 'noopener'),
                           },
                           {
+                            label: 'Export personal data (JSON)',
+                            icon: <Download className="size-4" />,
+                            onSelect: () => void exportOne(g),
+                          },
+                          {
                             label: 'Delete guest',
                             icon: <Trash2 className="size-4" />,
                             tone: 'danger',
                             onSelect: () => setConfirm([g.id]),
+                          },
+                          {
+                            label: 'Erase all personal data…',
+                            icon: <ShieldX className="size-4" />,
+                            tone: 'danger',
+                            onSelect: () => setEraseFor(g),
                           },
                         ]}
                       />
@@ -539,6 +593,33 @@ function GuestsTab({
         existing={guests}
         onClose={() => setImportOpen(false)}
         onImported={onChanged}
+      />
+      <ShareDialog
+        open={!!shareFor}
+        onClose={() => setShareFor(null)}
+        url={shareFor ? guestLink(url, shareFor.code) : ''}
+        slug={slug}
+        title={title}
+        published={published}
+        guest={
+          shareFor
+            ? {
+                name: shareFor.name,
+                phone: shareFor.phone,
+                email: shareFor.email,
+                seatsNote: `Seats reserved for you: ${shareFor.allowed_seats + (shareFor.plus_one_allowed ? 1 : 0)}`,
+              }
+            : undefined
+        }
+      />
+      <ConfirmDialog
+        open={!!eraseFor}
+        title={`Erase ${eraseFor?.name ?? 'guest'}'s personal data?`}
+        description="Permanently deletes the guest, their RSVP answers and wishes, and removes their name from the activity log. Use this for a deletion request under the Data Privacy Act. Tip: export their data first if they asked for a copy. This cannot be undone."
+        confirmLabel="Erase permanently"
+        loading={busy}
+        onConfirm={() => void eraseOne()}
+        onClose={() => setEraseFor(null)}
       />
       <ConfirmDialog
         open={!!confirm}

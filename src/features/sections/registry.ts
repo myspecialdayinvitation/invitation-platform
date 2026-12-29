@@ -524,12 +524,11 @@ const DEFS: SectionDef[] = [
     type: 'wishes',
     label: 'Wishes wall',
     description:
-      'Guests leave wishes on a public wall - not built yet (messages sent with RSVPs are private to the hosts).',
+      'Guests leave short wishes; each one appears publicly only after you approve it (Guests → Wishes).',
     defaultTitle: 'Leave a wish',
-    availability: 'placeholder',
-    milestone: 'later',
+    availability: 'ready',
     singleton: true,
-    fields: [intro],
+    fields: [intro, bool('allowSubmissions', 'Let guests send new wishes', true)],
   },
   {
     type: 'video',
@@ -687,10 +686,9 @@ const DEFS: SectionDef[] = [
   {
     type: 'qr_code',
     label: 'QR code',
-    description: 'Scannable invitation link - arrives with sharing tools (M7).',
+    description: 'Scannable code that opens this invitation (generated in the browser).',
     defaultTitle: 'Scan to share',
-    availability: 'placeholder',
-    milestone: 'M7',
+    availability: 'ready',
     singleton: true,
     fields: [t('note', 'Note', { max: 200 })],
   },

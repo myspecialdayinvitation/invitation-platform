@@ -17,6 +17,7 @@ import { cn, formatDateTime, relativeTime } from '@/lib/utils';
 import { useNotifications } from '@/features/notifications/context';
 
 function target(n: NotificationRow): string | null {
+  if (n.type.startsWith('wish.')) return '/admin/wishes';
   if (n.type.startsWith('rsvp.') && n.invitation_id) return `/admin/guests/${n.invitation_id}?tab=responses`;
   if (n.invitation_id) return `/admin/invitations/${n.invitation_id}/edit`;
   return null;
@@ -56,7 +57,7 @@ export function NotificationsPage() {
     <>
       <PageHeader
         title="Notifications"
-        description="New and updated RSVPs from your guests. Test RSVPs never create notifications."
+        description="New and updated RSVPs and new wishes from your guests. Test RSVPs never create notifications."
         actions={
           <Button
             variant="secondary"

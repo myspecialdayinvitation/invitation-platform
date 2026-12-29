@@ -31,7 +31,8 @@ function deviceToken(slug: string): string {
   }
 }
 
-async function callFunction(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+/** POST to the public submit-rsvp Edge Function (also serves private invitations and wishes). */
+export async function callPublicFunction(body: Record<string, unknown>): Promise<Record<string, unknown>> {
   if (!envResult.ok) throw new RsvpError('NOT_CONFIGURED', 'RSVP is not available right now.');
   const { VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY } = envResult.env;
   let res: Response;
@@ -76,12 +77,17 @@ export function createPublicRsvpClient(
     mode: 'live',
     code,
     async lookup(): Promise<RsvpLookup> {
-      const json = await callFunction({ action: 'lookup', slug, code: code || null, device_token: token });
+      const json = await callPublicFunction({
+        action: 'lookup',
+        slug,
+        code: code || null,
+        device_token: token,
+      });
       const parsed = lookupSchema.safeParse(json);
       return parsed.success ? parsed.data : { guest: null, response: null };
     },
     async submit(values, startedAt) {
-      const json = await callFunction({
+      const json = await callPublicFunction({
         action: 'submit',
         slug,
         code: code || null,

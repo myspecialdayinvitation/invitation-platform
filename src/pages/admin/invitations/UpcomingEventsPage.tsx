@@ -63,7 +63,7 @@ export function UpcomingEventsPage() {
                 <a
                   href={`${import.meta.env.BASE_URL}invite/${item.slug}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-accent hover:text-accent-hover inline-flex items-center gap-1 text-sm font-medium"
                 >
                   Open <ExternalLink className="size-3.5" aria-hidden />

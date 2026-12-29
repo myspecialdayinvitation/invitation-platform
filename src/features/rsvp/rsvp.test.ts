@@ -359,3 +359,82 @@ describe('submit-rsvp handler', () => {
     expect((core.args.p as Record<string, unknown>).device_hash).toMatch(/^[0-9a-f]{64}$/);
   });
 });
+
+// ---------------------------------------------------------------------------
+// M7: private invitation content + wishes through the same function
+// ---------------------------------------------------------------------------
+describe('submit-rsvp handler: invitation + wish actions', () => {
+  const inv = { id: 'i1', slug: 'abc-def', title: 'Private party', invitation_sections: [] };
+  const impl = (core: Record<string, unknown>) => (fn: string) => (fn === 'rsvp_rate_hit' ? true : core);
+
+  it('returns private content only when the core accepts the code (code is upper-cased)', async () => {
+    const { handle, calls } = setup(
+      {},
+      impl({ ok: true, invitation: inv, guest: { name: 'Ben' }, wishes: [] }),
+    );
+    const r = await handle(req({ action: 'invitation', slug: 'abc-def', code: 'ab12cd34' }));
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({
+      ok: true,
+      invitation: { title: 'Private party' },
+      guest: { name: 'Ben' },
+    });
+    const core = calls.find((c) => c.fn === 'get_invitation_for_guest_core')!;
+    expect(core.args).toEqual({ p_slug: 'abc-def', p_code: 'AB12CD34' });
+    // page views use their own bucket, not the hourly RSVP budget
+    expect(calls.filter((c) => c.fn === 'rsvp_rate_hit')).toHaveLength(1);
+  });
+
+  it('maps CODE_REQUIRED / INVALID_CODE to 403 without leaking content', async () => {
+    for (const error of ['CODE_REQUIRED', 'INVALID_CODE']) {
+      const { handle } = setup({}, impl({ ok: false, error }));
+      const r = await handle(req({ action: 'invitation', slug: 'abc-def' }));
+      expect(r.status).toBe(403);
+      const j = (await r.json()) as Record<string, unknown>;
+      expect(j).toMatchObject({ ok: false, error });
+      expect(j.invitation).toBeUndefined();
+    }
+  });
+
+  it('rate limits private page loads', async () => {
+    const { handle, calls } = setup({}, (fn) => (fn === 'rsvp_rate_hit' ? false : { ok: true }));
+    const r = await handle(req({ action: 'invitation', slug: 'abc-def', code: 'AB12CD34' }));
+    expect(r.status).toBe(429);
+    expect(calls.some((c) => c.fn === 'get_invitation_for_guest_core')).toBe(false);
+  });
+
+  const wish = {
+    action: 'wish',
+    slug: 'abc-def',
+    started_at: 10_000_000 - 5000,
+    name: 'Ana',
+    message: 'Congrats!',
+  };
+
+  it('stores a wish as pending with a hashed IP and sanitised text', async () => {
+    const { handle, calls } = setup({}, impl({ ok: true, id: 'w1', status: 'pending' }));
+    const r = await handle(req({ ...wish, message: '  Congrats!\u202E  ' }));
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ ok: true, status: 'pending' });
+    const core = calls.find((c) => c.fn === 'wish_submit_core')!;
+    const p = core.args.p as Record<string, unknown>;
+    expect(p.message).toBe('Congrats!');
+    expect(p.ip_hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(calls)).not.toContain('9.9.9.9');
+  });
+
+  it('honeypot and too-fast wishes are never stored', async () => {
+    const { handle, calls } = setup({}, impl({ ok: true }));
+    expect((await handle(req({ ...wish, website: 'http://spam' }))).status).toBe(200);
+    expect((await handle(req({ ...wish, started_at: 10_000_000 - 100 }))).status).toBe(429);
+    expect(calls.some((c) => c.fn === 'wish_submit_core')).toBe(false);
+  });
+
+  it('rejects empty or oversized wishes', async () => {
+    const { handle } = setup({}, impl({ ok: true }));
+    expect((await handle(req({ ...wish, message: '   ' }))).status).toBe(422);
+    const long = await handle(req({ ...wish, message: 'x'.repeat(2000) }));
+    // sanitiser caps to 500 characters (DB limit) instead of failing
+    expect(long.status).toBe(200);
+  });
+});

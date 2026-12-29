@@ -1,14 +1,17 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { createPublicRsvpClient } from '@/lib/api/rsvp';
 import { useAsync } from '@/hooks/useAsync';
-import { fetchInvitationBySlug } from '@/lib/api/invitations';
+import { fetchApprovedWishes, loadPublicInvitation, submitWish, type Wish } from '@/lib/api/publicInvitation';
 import { InvitationRenderer } from '@/features/renderer';
+import type { WishesClient } from '@/features/renderer/context';
 
 /**
  * Public invitation page: /invite/:slug
- * Anonymous visitors can only read published, non-deleted invitations (RLS).
- * A signed-in admin can also open drafts here (shown with a preview banner).
+ *  - PUBLIC invitations: read through anon REST (RLS: published + public).
+ *  - PRIVATE invitations: content is returned by the Edge Function only for a
+ *    valid personal guest code (?g=CODE); anonymous REST cannot read them.
+ *  - A signed-in admin can also open drafts here (shown with a preview banner).
  */
 export function PublicInvitationPage() {
   const { slug = '' } = useParams();
@@ -16,8 +19,24 @@ export function PublicInvitationPage() {
   // ?g=CODE private guest link (codes are upper-case letters/digits)
   const rawCode = (params.get('g') ?? '').trim().toUpperCase();
   const code = /^[A-Z0-9]{4,16}$/.test(rawCode) ? rawCode : null;
-  const result = useAsync(() => fetchInvitationBySlug(slug), [slug]);
-  const model = result.data;
+  const result = useAsync(() => loadPublicInvitation(slug, code), [slug, code]);
+  const loaded = result.data?.status === 'ok' ? result.data : null;
+  const model = loaded?.model ?? null;
+  const hasWishes = !!model?.sections.some((s) => s.type === 'wishes' && s.is_visible);
+
+  const [publicWishes, setPublicWishes] = useState<Wish[] | null>(null);
+  useEffect(() => {
+    if (!model || !hasWishes || loaded?.wishes || model.invitation.status !== 'published') return;
+    let alive = true;
+    fetchApprovedWishes(model.invitation.id).then(
+      (w) => alive && setPublicWishes(w),
+      () => alive && setPublicWishes([]),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [model, hasWishes, loaded?.wishes]);
+
   const rsvpClient = useMemo(
     () =>
       model && model.invitation.status === 'published'
@@ -25,6 +44,15 @@ export function PublicInvitationPage() {
         : undefined,
     [model, slug, code],
   );
+
+  const wishesClient: WishesClient | undefined = useMemo(() => {
+    if (!model || !hasWishes || model.invitation.status !== 'published') return undefined;
+    return {
+      wishes: loaded?.wishes ?? publicWishes ?? [],
+      guestName: loaded?.guestName ?? null,
+      submit: ({ name, message, startedAt }) => submitWish({ slug, code, name, message, startedAt }),
+    };
+  }, [model, hasWishes, loaded?.wishes, loaded?.guestName, publicWishes, slug, code]);
 
   useEffect(() => {
     if (!model) return;
@@ -46,7 +74,7 @@ export function PublicInvitationPage() {
     };
   }, [model]);
 
-  if (result.status === 'loading' && !model) {
+  if (result.status === 'loading' && !result.data) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#faf8f5]" aria-busy="true">
         <span className="sr-only">Loading invitation…</span>
@@ -64,10 +92,28 @@ export function PublicInvitationPage() {
         title="We couldn’t load this invitation"
         body="Please check your connection and try again."
         action={
-          <button type="button" onClick={result.reload} className="font-medium text-[#8a3a4a] underline">
+          <button type="button" onClick={result.reload} className="font-medium text-[#7a2f3e] underline">
             Try again
           </button>
         }
+      />
+    );
+  }
+
+  const status = result.data?.status;
+  if (status === 'code_required') {
+    return (
+      <Message
+        title="This is a private invitation"
+        body="Please open the personal link you received from the hosts. It ends with “?g=” followed by your guest code."
+      />
+    );
+  }
+  if (status === 'invalid_code') {
+    return (
+      <Message
+        title="This personal link isn’t valid"
+        body="Please check that you opened the whole link exactly as you received it, or ask the hosts to send it again."
       />
     );
   }
@@ -77,15 +123,6 @@ export function PublicInvitationPage() {
       <Message
         title="This invitation isn’t available"
         body="The link may be mistyped, or the invitation has not been published yet. Please check with the host."
-      />
-    );
-  }
-
-  if (model.invitation.visibility === 'private' && !code && model.invitation.status === 'published') {
-    return (
-      <Message
-        title="This is a private invitation"
-        body="Please open the personal link you received from the hosts. It ends with “?g=” followed by your guest code."
       />
     );
   }
@@ -107,7 +144,7 @@ export function PublicInvitationPage() {
           </Link>
         </div>
       ) : null}
-      <InvitationRenderer model={model} mode="public" rsvp={rsvpClient} />
+      <InvitationRenderer model={model} mode="public" rsvp={rsvpClient} wishes={wishesClient} />
     </>
   );
 }
@@ -119,8 +156,11 @@ function Message({ title, body, action }: { title: string; body: string; action?
         ✉️
       </div>
       <h1 className="font-display text-2xl font-medium">{title}</h1>
-      <p className="max-w-sm text-sm text-[#6e655c]">{body}</p>
+      <p className="max-w-sm text-sm text-[#5f574f]">{body}</p>
       {action}
+      <Link to="/privacy" className="mt-6 text-xs text-[#5f574f] underline">
+        Privacy notice
+      </Link>
     </main>
   );
 }

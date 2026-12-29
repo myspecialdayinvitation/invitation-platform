@@ -29,6 +29,23 @@ export interface RenderCtx {
   overlayEl: HTMLElement | null;
   /** RSVP backend (public page = live, Publish step = test); undefined = read-only preview */
   rsvp: RsvpClient | undefined;
+  /** Wishes wall backend (public page only) */
+  wishes: WishesClient | undefined;
+}
+
+export interface WishItem {
+  id: string;
+  name: string;
+  message: string;
+  created_at: string;
+}
+
+/** Guestbook backend: live on the public page; absent in previews (read-only sample). */
+export interface WishesClient {
+  wishes: WishItem[];
+  /** name of the guest from a private link (prefills the form) */
+  guestName?: string | null;
+  submit: (p: { name: string; message: string; startedAt: number }) => Promise<void>;
 }
 
 export const RendererContext = createContext<RenderCtx | null>(null);

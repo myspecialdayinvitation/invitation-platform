@@ -213,7 +213,7 @@ export function TemplateGallery({
                   <a
                     href={`${import.meta.env.BASE_URL}preview/template/${t.slug}`}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="text-ink-soft hover:text-ink bg-surface/90 absolute top-2 right-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs opacity-90 shadow-sm"
                     aria-label={`Open full preview of ${t.name}`}
                   >

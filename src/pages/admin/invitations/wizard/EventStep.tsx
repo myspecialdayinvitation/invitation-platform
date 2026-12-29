@@ -149,7 +149,7 @@ export function EventStep({
           <SelectField
             label="Visibility"
             value={draft.invitation.visibility}
-            hint="Private invitations will require a guest code once guest links arrive (M6/M7)."
+            hint="Private: only guests with their personal link (?g=CODE from the guest list) can open it; link previews stay generic."
             onChange={(e) =>
               onChange((d) => ({
                 ...d,

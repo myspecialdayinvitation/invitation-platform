@@ -218,13 +218,13 @@ export function DashboardPage() {
             <EmptyState
               icon={<MailOpen className="size-5" />}
               title="No invitations yet"
-              description="The invitation wizard arrives in milestone M3. Meanwhile you can organise your event categories."
+              description="Create your first invitation: pick an occasion and a template, add the event details, then publish and share the link or QR code."
               action={
                 <Link
-                  to="/admin/categories"
+                  to="/admin/invitations/new"
                   className="bg-accent hover:bg-accent-hover inline-flex h-10 items-center rounded-xl px-4 text-sm font-medium text-white"
                 >
-                  Manage categories
+                  Create an invitation
                 </Link>
               }
             />

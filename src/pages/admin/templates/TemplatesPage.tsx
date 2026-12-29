@@ -236,7 +236,7 @@ export function TemplatesPage() {
                     <a
                       href={`${import.meta.env.BASE_URL}preview/template/${t.slug}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="text-ink-soft hover:bg-sunken inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-sm"
                     >
                       Preview <ExternalLink className="size-3.5" aria-hidden />

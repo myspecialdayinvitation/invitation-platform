@@ -2,6 +2,7 @@ import {
   Bell,
   Blocks,
   CalendarClock,
+  DatabaseBackup,
   FolderTree,
   History,
   Images,
@@ -13,6 +14,7 @@ import {
   Trash2,
   Users,
   type LucideIcon,
+  Heart,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -70,6 +72,15 @@ export const NAV_GROUPS: NavGroup[] = [
         milestone: 'M6',
         ready: true,
         description: 'Guest lists with unique codes, RSVP tracking, CSV import/export and check-in.',
+      },
+      {
+        label: 'Wishes',
+        to: '/admin/wishes',
+        icon: Heart,
+        milestone: 'M7',
+        ready: true,
+        description:
+          'Approve or hide wishes guests leave on the wishes wall. Only approved wishes are public.',
       },
       {
         label: 'Media library',
@@ -146,12 +157,21 @@ export const NAV_GROUPS: NavGroup[] = [
         description: 'Restore or permanently delete removed invitations.',
       },
       {
+        label: 'Backup & recovery',
+        to: '/admin/backup',
+        icon: DatabaseBackup,
+        milestone: 'M8',
+        ready: true,
+        description:
+          'Download a full backup (optionally with media), restore it, and recover deleted invitations.',
+      },
+      {
         label: 'Settings',
         to: '/admin/settings',
         icon: Settings,
         milestone: 'M6',
         ready: true,
-        description: 'Integrations status (email notifications). Backups arrive in M8.',
+        description: 'Integrations status, privacy and data retention, and session security.',
       },
     ],
   },

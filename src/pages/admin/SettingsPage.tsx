@@ -2,6 +2,8 @@ import { CheckCircle2, CircleAlert, Mail, ShieldCheck } from 'lucide-react';
 import { Badge, Card, PageHeader, Skeleton } from '@/components/ui/Feedback';
 import { useAsync } from '@/hooks/useAsync';
 import { fetchIntegrationStatus } from '@/lib/api/rsvp';
+import { Link } from 'react-router-dom';
+import { RetentionCard, SessionCard } from '@/features/privacy/PrivacySettings';
 
 /**
  * Settings: honest integration status. Email only works once a provider key
@@ -12,7 +14,10 @@ export function SettingsPage() {
   const email = status.data?.email;
   return (
     <>
-      <PageHeader title="Settings" description="Integrations and data protection." />
+      <PageHeader
+        title="Settings"
+        description="Integrations, privacy, data retention and sign-in security."
+      />
       <div className="grid gap-5 lg:grid-cols-2">
         <Card className="space-y-3 p-5" data-testid="email-status">
           <div className="flex items-center justify-between gap-2">
@@ -47,7 +52,10 @@ export function SettingsPage() {
               </p>
               <p>To turn emails on, the site owner needs to:</p>
               <ol className="list-decimal space-y-1 pl-5">
-                <li>Create a free account at resend.com and verify a sending domain (or sender address).</li>
+                <li>
+                  Create a free account at resend.com and verify the domain you will send from (Resend
+                  requires a verified domain).
+                </li>
                 <li>Create an API key.</li>
                 <li>
                   Add two secrets to the Supabase project (Edge Functions → Secrets):{' '}
@@ -81,16 +89,29 @@ export function SettingsPage() {
             </li>
             <li>IP addresses are never stored - only a salted hash used for rate limiting.</li>
             <li>Uploaded photos are re-encoded in the browser, which removes EXIF and GPS location data.</li>
+            <li>
+              Guests can read the{' '}
+              <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="text-accent underline">
+                privacy notice
+              </Link>
+              . For access or deletion requests use the guest’s menu in Guests &amp; RSVPs (Export / Erase).
+            </li>
           </ul>
         </Card>
+
+        <RetentionCard />
+        <SessionCard />
 
         <Card className="space-y-2 p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-medium">Backups (export / restore)</h2>
-            <Badge>M8</Badge>
+            <Link to="/admin/backup" className="text-accent text-sm font-medium underline">
+              Open Backup &amp; recovery
+            </Link>
           </div>
           <p className="text-muted text-sm">
-            Not built yet. Until then, export guests and responses as CSV from Guests &amp; RSVPs.
+            The free Supabase plan has no downloadable automatic backups. Download a full backup regularly and
+            keep it private – it contains guests’ personal data.
           </p>
         </Card>
       </div>

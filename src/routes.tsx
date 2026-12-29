@@ -34,6 +34,11 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
   },
   {
+    path: '/privacy',
+    lazy: lazyPage(() => import('@/pages/public/PrivacyPage'), 'PrivacyPage'),
+    errorElement: <RouteError />,
+  },
+  {
     path: '/preview/template/:slug',
     lazy: lazyPage(() => import('@/pages/public/TemplateSamplePage'), 'default'),
     errorElement: <RouteError />,
@@ -118,7 +123,12 @@ export const routes: RouteObject[] = [
         path: 'notifications',
         lazy: lazyPage(() => import('@/pages/admin/NotificationsPage'), 'NotificationsPage'),
       },
+      { path: 'wishes', lazy: lazyPage(() => import('@/pages/admin/guests/WishesPage'), 'WishesPage') },
       { path: 'settings', lazy: lazyPage(() => import('@/pages/admin/SettingsPage'), 'SettingsPage') },
+      {
+        path: 'backup',
+        lazy: lazyPage(() => import('@/pages/admin/BackupRecoveryPage'), 'BackupRecoveryPage'),
+      },
       ...comingSoon,
       { path: '*', element: <NotFoundPage /> },
     ],
