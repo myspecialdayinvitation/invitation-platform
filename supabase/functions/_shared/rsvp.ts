@@ -98,11 +98,35 @@ export const submitRequestSchema = z.object({
 
 export const configRequestSchema = z.object({ action: z.literal('config') });
 
+/** Private invitation content for a guest code (public invitations are read via REST). */
+export const invitationRequestSchema = z.object({
+  action: z.literal('invitation'),
+  slug: z.string().regex(SLUG).max(80),
+  code: z.string().regex(GUEST_CODE).optional().nullable(),
+});
+
+export const WISH_LIMITS = { name: 80, message: 500 } as const;
+
+/** Guestbook wish (moderated: stored as pending until the host approves it). */
+export const wishRequestSchema = z.object({
+  action: z.literal('wish'),
+  slug: z.string().regex(SLUG).max(80),
+  code: z.string().regex(GUEST_CODE).optional().nullable(),
+  started_at: z.number().int().positive(),
+  website: z.string().max(500).optional().nullable(),
+  name: text(WISH_LIMITS.name),
+  message: text(WISH_LIMITS.message),
+});
+
 export const requestSchema = z.discriminatedUnion('action', [
   lookupRequestSchema,
   submitRequestSchema,
   configRequestSchema,
+  invitationRequestSchema,
+  wishRequestSchema,
 ]);
+
+export type WishRequest = z.infer<typeof wishRequestSchema>;
 
 export type SubmitRequest = z.infer<typeof submitRequestSchema>;
 export type LookupRequest = z.infer<typeof lookupRequestSchema>;

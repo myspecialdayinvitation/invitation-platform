@@ -6,6 +6,8 @@
  *   lookup  {slug, code? | device_token?}         -> guest info / previous answer
  *   submit  {slug, code?, device_token?, ...form} -> create or update the response
  *   config  (admin JWT required)                  -> which optional integrations are configured
+ *   invitation {slug, code?}                      -> private invitation content (valid guest code only)
+ *   wish    {slug, code?, name, message}          -> guestbook wish, stored as pending (moderated)
  */
 import {
   botCheck,
@@ -50,6 +52,9 @@ export const DB_LIMITS = {
   submit: { limit: 8, windowSeconds: 600 },
   lookup: { limit: 30, windowSeconds: 600 },
   ipHourly: { limit: 60, windowSeconds: 3600 },
+  /** private page loads (per IP + slug); generous because a venue may share one IP */
+  invitation: { limit: 60, windowSeconds: 600 },
+  wish: { limit: 5, windowSeconds: 600 },
 } as const;
 
 export const DEFAULT_ALLOWED_ORIGINS = [
@@ -132,11 +137,19 @@ export function createHandler(deps: HandlerDeps) {
     const ipHash = await sha256Hex(`${deps.env.ipSalt}|ip|${ip}`);
     if (!burst.hit(ipHash, t).allowed) return fail('RATE_LIMITED', {}, { 'Retry-After': '10' });
 
-    const limit = body.action === 'submit' ? DB_LIMITS.submit : DB_LIMITS.lookup;
+    const limit =
+      body.action === 'submit'
+        ? DB_LIMITS.submit
+        : body.action === 'invitation'
+          ? DB_LIMITS.invitation
+          : body.action === 'wish'
+            ? DB_LIMITS.wish
+            : DB_LIMITS.lookup;
     const buckets: [string, { limit: number; windowSeconds: number }][] = [
       [`${body.action}:${ipHash}:${body.slug}`, limit],
-      [`ip:${ipHash}`, DB_LIMITS.ipHourly],
     ];
+    // page views have their own (per slug) bucket and do not use up the RSVP hourly budget
+    if (body.action !== 'invitation') buckets.push([`ip:${ipHash}`, DB_LIMITS.ipHourly]);
     for (const [bucket, l] of buckets) {
       const r = await deps.rpc('rsvp_rate_hit', {
         p_bucket: bucket,
@@ -148,6 +161,57 @@ export function createHandler(deps: HandlerDeps) {
         return fail('SERVER_ERROR');
       }
       if (r.data === false) return fail('RATE_LIMITED', {}, { 'Retry-After': String(l.windowSeconds) });
+    }
+
+    // ---------------- private invitation content ----------------
+    if (body.action === 'invitation') {
+      const r = await deps.rpc('get_invitation_for_guest_core', {
+        p_slug: body.slug,
+        p_code: body.code ? body.code.toUpperCase() : null,
+      });
+      if (r.error) {
+        log('invitation load failed', { error: r.error.message });
+        return fail('SERVER_ERROR');
+      }
+      const d = (r.data ?? {}) as Record<string, unknown>;
+      if (d.ok !== true) return fail(isRsvpErrorCode(d.error) ? d.error : 'SERVER_ERROR');
+      return json(200, {
+        ok: true,
+        invitation: d.invitation,
+        guest: d.guest ?? null,
+        wishes: d.wishes ?? [],
+      });
+    }
+
+    // ---------------- wishes (moderated guestbook) ----------------
+    if (body.action === 'wish') {
+      const verdict = botCheck(body, t);
+      if (verdict === 'honeypot') {
+        log('honeypot triggered (wish)');
+        return json(200, { ok: true, status: 'pending' });
+      }
+      if (verdict === 'too_fast') return fail('TOO_FAST');
+      if (!body.message) return fail('INVALID', { field: 'message' });
+      const r = await deps.rpc('wish_submit_core', {
+        p: {
+          slug: body.slug,
+          code: body.code ? body.code.toUpperCase() : null,
+          name: body.name || null,
+          message: body.message,
+          ip_hash: ipHash,
+        },
+      });
+      if (r.error) {
+        log('wish failed', { error: r.error.message });
+        return fail('SERVER_ERROR');
+      }
+      const d = (r.data ?? {}) as Record<string, unknown>;
+      if (d.ok !== true) {
+        const extra: Record<string, unknown> = {};
+        if (typeof d.field === 'string') extra.field = d.field;
+        return fail(isRsvpErrorCode(d.error) ? d.error : 'SERVER_ERROR', extra);
+      }
+      return json(200, { ok: true, status: 'pending' });
     }
 
     const deviceHash = body.device_token
