@@ -234,13 +234,60 @@ export function sectionsFromTemplate(sectionsJson: unknown): SectionInstance[] {
     });
 }
 
+/** Section types that render nothing inline (cover = opening screen, music = floating player). */
+const NON_CONTENT_TYPES = new Set(['cover', 'music']);
+
+/**
+ * True when at least one visible section renders something on the page.
+ * Placeholders only render in admin previews. Used by the renderer (fallback
+ * card), the wizard (publish blockers) and live-invitation validation.
+ */
+export function hasContentSections(
+  sections: readonly Pick<SectionInstance, 'type' | 'is_visible'>[],
+  mode: 'public' | 'preview' = 'public',
+): boolean {
+  return sections.some((s) => {
+    if (!s.is_visible || NON_CONTENT_TYPES.has(s.type)) return false;
+    const def = getSectionDef(s.type);
+    if (!def) return false;
+    return def.availability !== 'placeholder' || mode === 'preview';
+  });
+}
+
+/**
+ * The essentials every invitation needs: headline, message, date/time,
+ * venue (with map + directions), countdown, RSVP and a closing footer.
+ */
+export const ESSENTIAL_SECTIONS = [
+  'hero',
+  'welcome',
+  'event_details',
+  'countdown',
+  'venue',
+  'rsvp',
+  'footer',
+] as const;
+
+/**
+ * Sections for a "Blank design" invitation: the category's recommended
+ * sections, always topped up with the essentials (never zero sections).
+ */
 export function blankSections(recommended: readonly string[]): SectionInstance[] {
-  const base = ['cover', 'hero', 'welcome', 'event_details', 'countdown', 'venue', 'rsvp', 'footer'];
-  const types = recommended.length ? recommended.filter((t) => !!getSectionDef(t)) : base;
-  const withEssentials = types.includes('footer') ? types : [...types, 'footer'];
-  return withEssentials
+  const base = ['cover', ...ESSENTIAL_SECTIONS];
+  const types = (recommended.length ? recommended : base)
+    .filter((t) => !!getSectionDef(t))
     .filter((t) => t !== 'map' && t !== 'add_to_calendar') // venue + date sections already include these
-    .map((t) => makeSection(t));
+    .filter((t, i, all) => all.indexOf(t) === i);
+  const out = types.filter((t) => t !== 'footer');
+  for (const t of ESSENTIAL_SECTIONS) {
+    if (t === 'footer' || out.includes(t) || !getSectionDef(t)) continue;
+    // keep the RSVP near the end, everything else before it
+    const rsvpAt = out.indexOf('rsvp');
+    if (t !== 'rsvp' && rsvpAt >= 0) out.splice(rsvpAt, 0, t);
+    else out.push(t);
+  }
+  out.push('footer');
+  return out.map((t) => makeSection(t));
 }
 
 export function newDraft(params: {
@@ -340,8 +387,10 @@ export const eventInfoSchema = z
 /** Publishing needs a little more than saving a draft. */
 export function publishBlockers(d: InvitationDraft): string[] {
   const out: string[] = [];
+  if (!d.invitation.title.trim()) out.push('Add a title (Event info).');
   if (!d.event.start_at) out.push('Set the event date and start time (Event info).');
-  if (!d.sections.some((s) => s.is_visible)) out.push('Add at least one visible section (Content).');
+  if (!hasContentSections(d.sections))
+    out.push('Add at least one visible section (Content) - otherwise guests only see a simple card.');
   const ev = eventInfoSchema.safeParse(d.event);
   if (!ev.success) out.push('Fix the errors in Event info.');
   if (!slugSchema.safeParse(d.invitation.slug).success) out.push('Fix the invitation link (slug).');

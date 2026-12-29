@@ -4,6 +4,7 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 import { NAV_ITEMS } from '@/layouts/nav';
 import { ComingSoonPage, NotFoundPage } from '@/pages/admin/ComingSoonPage';
 import { RouteError } from '@/components/RouteError';
+import { BootFallback } from '@/components/BootFallback';
 
 const comingSoon: RouteObject[] = NAV_ITEMS.filter((i) => !i.ready).map((i) => ({
   path: `${i.to.replace(/^\/admin\/?/, '')}/*`,
@@ -26,7 +27,7 @@ const invitationsList = lazyPage(
   'InvitationsListPage',
 );
 
-export const routes: RouteObject[] = [
+const pageRoutes: RouteObject[] = [
   { path: '/', element: <Navigate to="/admin" replace /> },
   {
     path: '/invite/:slug',
@@ -134,6 +135,19 @@ export const routes: RouteObject[] = [
     ],
   },
   { path: '*', element: <NotFoundPage /> },
+];
+
+/**
+ * Pathless root: provides the HydrateFallback for the initial lazy route
+ * (React Router warns and renders nothing without one).
+ */
+export const routes: RouteObject[] = [
+  {
+    id: 'root',
+    hydrateFallbackElement: <BootFallback />,
+    errorElement: <RouteError />,
+    children: pageRoutes,
+  },
 ];
 
 /** Basename matches Vite's `base` so routes work under /invitation-platform/ on GitHub Pages. */

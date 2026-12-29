@@ -2442,3 +2442,54 @@ textarea.inv-input {
   font-weight: 600;
   color: var(--inv-heading);
 }
+
+/* ---------------------------------------------------------------------------
+   Fallback card: an invitation without visible sections is never blank.
+--------------------------------------------------------------------------- */
+.inv-fallback {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-block: 40px;
+}
+.inv-fallback__crest {
+  width: min(200px, 60%);
+  color: var(--inv-accent-deep);
+}
+.inv-fallback__names {
+  font-family: var(--inv-font-h);
+  font-weight: var(--inv-h-weight);
+  color: var(--inv-heading);
+  font-size: calc(2.2rem * var(--inv-h-scale));
+  line-height: 1.15;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.inv-fallback__title {
+  font-size: 1.05rem;
+  color: var(--inv-text);
+}
+.inv-fallback__when {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 600;
+  color: var(--inv-text);
+  margin-top: 6px;
+}
+.inv-fallback__where,
+.inv-fallback__hosts {
+  color: var(--inv-muted);
+  max-width: 32ch;
+}
+.inv-fallback__hint {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px dashed var(--inv-line);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: var(--inv-muted);
+  max-width: 40ch;
+}

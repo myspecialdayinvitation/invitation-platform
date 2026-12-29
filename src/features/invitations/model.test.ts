@@ -14,6 +14,9 @@ import {
   EMPTY_EVENT,
   newDraft,
   publishBlockers,
+  blankSections,
+  hasContentSections,
+  ESSENTIAL_SECTIONS,
   rsvpSettingsSchema,
   DEFAULT_RSVP,
   sectionsFromTemplate,
@@ -123,14 +126,60 @@ describe('invitation model', () => {
     expect((s[0]!.content.items as unknown[]).length).toBe(1);
   });
 
-  it('blank drafts use the category recommendations and keep the footer last', () => {
+  it('blank drafts use the category recommendations, add the essentials and keep the footer last', () => {
     const d = newDraft({
       title: 'X',
       slug: 'xxx',
       categoryId: null,
       recommendedSections: ['cover', 'hero', 'map', 'gallery'],
     });
-    expect(d.sections.map((s) => s.type)).toEqual(['cover', 'hero', 'gallery', 'footer']);
+    expect(d.sections.map((s) => s.type)).toEqual([
+      'cover',
+      'hero',
+      'gallery',
+      'welcome',
+      'event_details',
+      'countdown',
+      'venue',
+      'rsvp',
+      'footer',
+    ]);
+  });
+
+  it('blank drafts are never empty, even without recommendations', () => {
+    const d = newDraft({ title: 'X', slug: 'xxx', categoryId: null });
+    const types = d.sections.map((s) => s.type);
+    for (const t of ESSENTIAL_SECTIONS) expect(types).toContain(t);
+    expect(types.at(-1)).toBe('footer');
+    expect(blankSections(['hero', 'rsvp']).map((s) => s.type)).toEqual([
+      'hero',
+      'welcome',
+      'event_details',
+      'countdown',
+      'venue',
+      'rsvp',
+      'footer',
+    ]);
+  });
+
+  it('knows when sections render nothing on the page', () => {
+    const s = (type: string, is_visible = true) => ({ type, is_visible });
+    expect(hasContentSections([])).toBe(false);
+    expect(hasContentSections([s('cover'), s('music'), s('hero', false)])).toBe(false);
+    expect(hasContentSections([s('unknown_type')])).toBe(false);
+    expect(hasContentSections([s('cover'), s('welcome')])).toBe(true);
+  });
+
+  it('blocks publishing an invitation without visible sections or a title', () => {
+    const d = newDraft({ title: 'X', slug: 'xxx', categoryId: null, template: tpl });
+    d.event.start_at = '2027-02-14T07:00:00.000Z';
+    d.sections = d.sections.map((x) => ({ ...x, is_visible: false }));
+    expect(publishBlockers(d).join(' ')).toMatch(/at least one visible section/);
+    d.sections = [];
+    d.invitation.title = '  ';
+    expect(publishBlockers(d)).toEqual(
+      expect.arrayContaining(['Add a title (Event info).', expect.stringMatching(/visible section/)]),
+    );
   });
 
   it('save payload orders sections/program by position and never includes guests', () => {

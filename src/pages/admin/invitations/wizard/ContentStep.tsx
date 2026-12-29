@@ -38,7 +38,13 @@ import { useAsync } from '@/hooks/useAsync';
 import { createSnippet, fetchSnippets, type SectionSnippet } from '@/lib/api/templates';
 import { toAppError } from '@/lib/errors';
 import { cn } from '@/lib/utils';
-import { makeSection, type InvitationDraft, type SectionInstance } from '@/features/invitations/model';
+import {
+  blankSections,
+  hasContentSections,
+  makeSection,
+  type InvitationDraft,
+  type SectionInstance,
+} from '@/features/invitations/model';
 import {
   SECTION_DEF_LIST,
   getSectionDef,
@@ -47,7 +53,7 @@ import {
 } from '@/features/sections/registry';
 import { ProgramEditor } from './ProgramEditor';
 import { SectionFieldsForm } from './SectionFieldsForm';
-import type { DraftValidation } from './validation';
+import { LIVE_SECTIONS_KEY, type DraftValidation } from './validation';
 
 function SectionRow({
   section,
@@ -404,8 +410,38 @@ export function ContentStep({
             Add section
           </Button>
         </div>
-        {sections.length === 0 ? (
-          <p className="text-muted py-6 text-center text-sm">No sections yet. Add your first one.</p>
+        {validation.sections[LIVE_SECTIONS_KEY] ? (
+          <p
+            className="bg-warning-soft text-warning mb-3 flex items-start gap-2 rounded-xl px-3 py-2 text-sm"
+            role="alert"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {validation.sections[LIVE_SECTIONS_KEY][0]}
+          </p>
+        ) : null}
+        {!hasContentSections(sections) ? (
+          <div className="border-line-strong mb-3 rounded-xl border border-dashed p-5 text-center">
+            <p className="text-ink font-medium">
+              {sections.length === 0 ? 'No sections yet' : 'No visible sections yet'}
+            </p>
+            <p className="text-muted mx-auto mt-1 max-w-md text-sm">
+              Guests only see a simple card until you add sections. Start with the essentials: headline,
+              message, date and time, venue with map, countdown, RSVP and a closing note.
+            </p>
+            <Button
+              className="mt-3"
+              icon={<Sparkles className="size-4" />}
+              onClick={() =>
+                setSections((list) => {
+                  const have = new Set(list.map((x) => x.type));
+                  const extra = blankSections(recommended).filter((x) => !have.has(x.type));
+                  return [...list.map((x) => ({ ...x, is_visible: true })), ...extra];
+                })
+              }
+            >
+              Add the essential sections
+            </Button>
+          </div>
         ) : null}
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={ids} strategy={verticalListSortingStrategy}>

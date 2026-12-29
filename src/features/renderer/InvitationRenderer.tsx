@@ -29,6 +29,8 @@ import { OpeningScreen } from './Opening';
 import { MusicButton, Particles } from './Overlays';
 import { SECTION_COMPONENTS } from './sections';
 import { PlaceholderSection } from './sections/Placeholder';
+import { FallbackCard } from './Fallback';
+import { hasContentSections } from '@/features/invitations/model';
 import type { RsvpClient } from '@/features/rsvp/model';
 import './renderer.css';
 
@@ -360,6 +362,7 @@ export function InvitationRenderer({
           className={cn('inv-page', pageFramed && 'inv-page--framed')}
           inert={showOpening && mode === 'public' ? true : undefined}
         >
+          {!hasContentSections(model.sections, mode) ? <FallbackCard /> : null}
           {visible.map((s) => {
             const def = getSectionDef(s.type);
             const Comp =

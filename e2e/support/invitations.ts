@@ -44,10 +44,13 @@ export function seedInvitation(opts: {
     insert into public.theme_settings (invitation_id, font_pair_preset, palette, options)
       select '${id}', theme_json->>'fontPairPreset', theme_json->'palette', theme_json->'options'
       from public.templates where slug = 'little-princess';
-    insert into public.rsvp_settings (invitation_id) values ('${id}');
+    insert into public.rsvp_settings (invitation_id) values ('${id}');`);
+  if (sections.length) {
+    sql(`
     insert into public.invitation_sections (invitation_id, type, title, sort_order, content)
     select '${id}', t, null, ord - 1, '{}'::jsonb
     from unnest(array[${sections.map((s) => `'${s}'`).join(',')}]) with ordinality as x(t, ord);`);
+  }
   return id;
 }
 

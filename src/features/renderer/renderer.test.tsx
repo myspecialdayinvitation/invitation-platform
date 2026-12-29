@@ -71,6 +71,27 @@ describe('InvitationRenderer', () => {
     expect(screen.getByTestId('invitation')).toHaveAttribute('data-mode', 'public');
   });
 
+  it('never renders a blank page: a fallback card from the event details', () => {
+    const m = model([sec('cover'), sec('hero', {}, { is_visible: false })], {
+      start_at: START,
+      end_at: END,
+      venue_name: 'Garden Pavilion',
+    });
+    const { unmount } = render(<InvitationRenderer model={m} mode="public" skipOpening />);
+    const card = screen.getByTestId('invitation-fallback');
+    expect(card).toHaveTextContent('Sofia');
+    expect(card).toHaveTextContent('Garden Pavilion');
+    expect(screen.queryByTestId('fallback-hint')).toBeNull();
+    unmount();
+    render(<InvitationRenderer model={m} mode="preview" skipOpening />);
+    expect(screen.getByTestId('fallback-hint')).toHaveTextContent('Add sections in step 4');
+  });
+
+  it('does not show the fallback card when sections are visible', () => {
+    render(<InvitationRenderer model={model([sec('welcome')])} mode="public" />);
+    expect(screen.queryByTestId('invitation-fallback')).toBeNull();
+  });
+
   it('shows couple names for weddings', () => {
     const m = model([sec('hero')], {
       celebrant_name: null,

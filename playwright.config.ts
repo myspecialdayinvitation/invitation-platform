@@ -6,6 +6,8 @@ import { localSupabaseEnv } from './e2e/support/localSupabase';
  * and a Vite dev server that is pointed at it. They never touch production.
  */
 const sb = localSupabaseEnv();
+const env = { VITE_SUPABASE_URL: sb.API_URL, VITE_SUPABASE_ANON_KEY: sb.ANON_KEY };
+const PROD_URL = 'http://127.0.0.1:4173/invitation-platform/';
 
 export default defineConfig({
   testDir: './e2e',
@@ -21,17 +23,35 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /responsive\.spec\.ts/ },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /responsive\.spec\.ts/ },
-  ],
-  webServer: {
-    command: 'npx vite --port 5173 --strictPort',
-    url: 'http://127.0.0.1:5173/invitation-platform/',
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-    env: {
-      VITE_SUPABASE_URL: sb.API_URL,
-      VITE_SUPABASE_ANON_KEY: sb.ANON_KEY,
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: [/responsive\.spec\.ts/, /\.prod\.spec\.ts/],
     },
-  },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /responsive\.spec\.ts/ },
+    // The real production bundle (vite build + vite preview, CSP meta active).
+    {
+      name: 'prod',
+      use: { ...devices['Desktop Chrome'], baseURL: PROD_URL },
+      testMatch: /\.prod\.spec\.ts/,
+    },
+  ],
+  webServer: [
+    {
+      command: 'npx vite --port 5173 --strictPort',
+      url: 'http://127.0.0.1:5173/invitation-platform/',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      env,
+    },
+    {
+      // Always a fresh build so the tests never run against a stale bundle.
+      command:
+        'npx vite build --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --port 4173 --strictPort',
+      url: PROD_URL,
+      reuseExistingServer: false,
+      timeout: 180_000,
+      env,
+    },
+  ],
 });

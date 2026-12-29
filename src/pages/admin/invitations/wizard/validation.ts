@@ -5,10 +5,14 @@ import {
   rsvpSettingsSchema,
   slugSchema,
   titleSchema,
+  hasContentSections,
   type InvitationDraft,
 } from '@/features/invitations/model';
 import { validateSectionContent } from '@/features/sections/registry';
 import { themeSchema } from '@/features/theme/model';
+
+/** validation.sections key for the whole-list error (not a section id). */
+export const LIVE_SECTIONS_KEY = '_live';
 
 export type FieldErrors = Record<string, string>;
 
@@ -38,6 +42,13 @@ export function validateDraft(d: InvitationDraft): DraftValidation {
     const errs = r.ok ? [] : r.errors;
     if (s.title && s.title.length > 200) errs.push('Section heading must be at most 200 characters');
     if (errs.length) sections[s.id] = errs;
+  }
+  // A live invitation must keep something to show: autosave would publish an
+  // empty page to guests immediately.
+  if (d.invitation.status === 'published' && !hasContentSections(d.sections)) {
+    sections[LIVE_SECTIONS_KEY] = [
+      'This invitation is live. Keep at least one visible section, or unpublish it first.',
+    ];
   }
   const program: Record<string, FieldErrors> = {};
   for (const p of d.program) {
