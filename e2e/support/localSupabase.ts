@@ -125,3 +125,34 @@ export async function waitForAuthLink(email: string, timeoutMs = 15_000): Promis
   }
   throw new Error(`No auth email for ${email} arrived within ${timeoutMs}ms`);
 }
+
+/** Deletes objects from the local `media` bucket (service role). */
+export async function removeStorageObjects(keys: string[]): Promise<void> {
+  if (!keys.length) return;
+  await adminFetch('/storage/v1/object/media', {
+    method: 'DELETE',
+    body: JSON.stringify({ prefixes: keys }),
+  });
+}
+
+/** Calls the local submit-rsvp Edge Function directly (as an anonymous guest would). */
+export async function callRsvpFunction(
+  body: Record<string, unknown>,
+): Promise<{ status: number; json: Record<string, unknown> }> {
+  const { API_URL, ANON_KEY } = localSupabaseEnv();
+  const res = await fetch(`${API_URL}/functions/v1/submit-rsvp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, json: (await res.json().catch(() => ({}))) as Record<string, unknown> };
+}
+
+/** Anonymous REST call (what anyone with the public anon key can do). */
+export async function anonRest(path: string): Promise<{ status: number; text: string }> {
+  const { API_URL, ANON_KEY } = localSupabaseEnv();
+  const res = await fetch(`${API_URL}/rest/v1/${path}`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` },
+  });
+  return { status: res.status, text: await res.text() };
+}

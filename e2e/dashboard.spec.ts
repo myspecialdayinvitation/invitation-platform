@@ -21,10 +21,17 @@ test.describe('dashboard', () => {
 
     await nav.getByRole('link', { name: /Invitations/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Invitations' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'New invitation' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New invitation' }).first()).toBeVisible();
 
     await nav.getByRole('link', { name: /Media library/ }).click();
-    await expect(page.getByText('Coming in milestone M5')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Media library' })).toBeVisible();
+
+    await nav.getByRole('link', { name: /Guests & RSVPs/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Guests & RSVPs' })).toBeVisible();
+
+    // integrations that need credentials say so instead of pretending to work
+    await nav.getByRole('link', { name: /Settings/ }).click();
+    await expect(page.getByTestId('email-status')).toContainText(/not configured/i);
 
     await nav.getByRole('link', { name: /Activity log/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Activity log' })).toBeVisible();

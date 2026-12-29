@@ -1,13 +1,22 @@
 import { expect, test, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
-import { sql } from './localSupabase';
+import { removeStorageObjects, sql } from './localSupabase';
 
-/** Removes every e2e-created invitation/template/snippet (slug prefix "e2e-"). */
+/** Removes every e2e-created invitation/template/snippet/media (prefix "e2e-") and RSVP rate-limit state. */
 export function cleanupE2eData(): void {
   sql(`
     delete from public.invitations where slug like 'e2e-%' or title like 'E2E %' or title like '% (Copy)' and slug like '%e2e%';
     delete from public.templates where not is_system and (slug like 'e2e-%' or name like 'E2E %');
     delete from public.section_snippets where name like 'E2E %';
+    delete from public.rsvp_rate_events;
   `);
+  const keys = sql(`
+    select coalesce(string_agg(k, ','), '') from (
+      select storage_key as k from public.media_files where original_name like 'e2e-%' and storage_key is not null
+      union all select variants->'thumb'->>'key' from public.media_files where original_name like 'e2e-%'
+      union all select variants->'poster'->>'key' from public.media_files where original_name like 'e2e-%') x
+    where k is not null;`);
+  sql(`delete from public.media_files where original_name like 'e2e-%' or original_name like '%e2e%';`);
+  if (keys) void removeStorageObjects(keys.split(','));
 }
 
 /** Fast fixture: inserts a complete invitation directly (local DB, bypasses the UI). */

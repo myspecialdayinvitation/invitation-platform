@@ -36,7 +36,8 @@ test.describe('invitation renderer (template samples)', () => {
       .evaluateAll((els) => els.map((e) => e.getAttribute('data-section')));
     expect(types[0]).toBe('hero');
     expect(types).toContain('countdown');
-    expect(types).not.toContain('rsvp'); // placeholder sections are hidden on public pages
+    expect(types).toContain('rsvp'); // the real RSVP form (M6) renders on public pages
+    expect(types).not.toContain('wishes'); // unbuilt placeholder sections stay hidden
 
     await expect(page.getByTestId('countdown')).toHaveAttribute('data-phase', 'upcoming');
     await expect(page.getByRole('link', { name: /Google Calendar/ })).toHaveAttribute(

@@ -69,7 +69,7 @@ test('create a toddler (1st) birthday from the Little Princess template', async 
   await expect(page.getByRole('textbox', { name: 'Public link' })).toHaveValue(
     'https://myspecialdayinvitation.github.io/invitation-platform/invite/e2e-sofia-one',
   );
-  await expect(page.getByText('Test RSVP')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Test RSVP' })).toBeVisible();
 });
 
 test('create an adult birthday from a blank design', async ({ page }) => {
@@ -221,7 +221,7 @@ test('publish, then open /invite/<slug> as an anonymous guest', async ({ page, b
   await expect(guest.getByTestId('invitation')).toBeVisible();
   await expect(guest.getByTestId('invitation')).toHaveAttribute('data-mode', 'public');
   await expect(guest.getByText('Lia').first()).toBeVisible();
-  // placeholders (RSVP until M6) never leak to guests
+  // placeholders (features not built yet) never leak to guests
   await expect(guest.locator('[data-testid^="placeholder-"]')).toHaveCount(0);
 
   // unpublish hides it again
