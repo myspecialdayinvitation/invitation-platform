@@ -456,6 +456,15 @@
     }
   },
 
+  // Public RSVP endpoint: guests are anonymous, so the gateway JWT check is off.
+  // The function validates every request itself (zod, honeypot, fill time,
+  // rate limits) and only then calls the service-role-only rsvp_submit_core().
+  "functions": {
+    "submit-rsvp": {
+      "verify_jwt": false
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.
