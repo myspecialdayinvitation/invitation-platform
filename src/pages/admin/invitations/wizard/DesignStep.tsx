@@ -12,6 +12,7 @@ import {
   MILESTONE_BADGES,
   OPENING_STYLES,
   ORNAMENTS,
+  PAGE_DECORS,
   PALETTE_KEYS,
   PALETTE_LABELS,
   PALETTE_PRESETS,
@@ -25,6 +26,7 @@ import {
   TEXT_ALIGNS,
   type CardAccent,
   type MilestoneBadge,
+  type PageDecor,
   type Stationery,
   type DecorationToggle,
   type Palette,
@@ -1005,6 +1007,42 @@ function BirthdayElementsPanel({
             <RotateCcw className="size-3" aria-hidden /> Clear decorations
           </button>
         ) : null}
+      </div>
+
+      <div className="border-line space-y-2.5 border-t pt-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-ink-soft text-sm font-medium" id="page-decor-label">
+            Page 2 side elements
+          </p>
+          <span className="text-muted text-xs">Scattered lightly in the left &amp; right margins</span>
+        </div>
+        <div
+          className="flex flex-wrap gap-2"
+          role="radiogroup"
+          aria-labelledby="page-decor-label"
+        >
+          {PAGE_DECORS.map((item) => {
+            const current: PageDecor = theme.options.pageDecor ?? 'auto';
+            const active = current === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => onChange((t) => ({ ...t, options: { ...t.options, pageDecor: item.key } }))}
+                className={cn(
+                  'min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                  active
+                    ? 'border-accent bg-accent-soft text-accent-ink'
+                    : 'border-line text-ink-soft hover:text-ink hover:border-ink/25 bg-surface',
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </SectionCard>
   );

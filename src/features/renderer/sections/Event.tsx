@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { readMeta } from '@/features/media/meta';
-import { CalendarDays, CalendarPlus, Clock, Download, MapPin, Navigation, Shirt } from 'lucide-react';
+import { themeStationery } from '@/features/theme/model';
+import { CalendarDays, CalendarPlus, Check, Clock, Copy, Download, MapPin, Navigation, Shirt } from 'lucide-react';
 import { buildIcs, computeCountdown, formatEventDate, googleCalendarUrl } from '@/lib/time';
 import {
   appleMapsUrl,
@@ -13,6 +15,7 @@ import {
 import type { RenderModel } from '@/features/invitations/model';
 import { useNow, useRenderer } from '../context';
 import { calendarEvent, isHttpUrl, items, mapTarget, str } from '../helpers';
+import { Ornament } from '../ornaments';
 import { Btn, EmptySection, Img, Prose, SectionShell, type SectionProps } from './shared';
 
 // ---------------------------------------------------------------------------
@@ -137,9 +140,15 @@ export function CountdownSection({ section, content }: SectionProps) {
     const msg = state.phase === 'live' ? str(content.liveMessage) : str(content.endedMessage);
     return (
       <SectionShell section={section} className="inv-center">
-        <p className="inv-cd-done" data-testid="countdown" data-phase={state.phase}>
-          {msg || (state.phase === 'live' ? 'Happening now!' : 'Thank you for celebrating with us!')}
-        </p>
+        <div
+          className="sc-countdown-card"
+          data-frame={model.theme.options.frame}
+          data-shape={themeStationery(model.theme).cardShape}
+        >
+          <p className="inv-cd-done" data-testid="countdown" data-phase={state.phase}>
+            {msg || (state.phase === 'live' ? 'Happening now!' : 'Thank you for celebrating with us!')}
+          </p>
+        </div>
       </SectionShell>
     );
   }
@@ -150,23 +159,40 @@ export function CountdownSection({ section, content }: SectionProps) {
     [pad(state.minutes), 'Mins', 'minutes'],
   ];
   if (content.showSeconds !== false) boxes.push([pad(state.seconds), 'Secs', 'seconds']);
+  const ornament = model.theme.options.ornament;
   return (
     <SectionShell section={section}>
       <div
-        className={`inv-countdown inv-countdown--${boxes.length}`}
-        role="timer"
-        aria-label={`${state.days} days, ${state.hours} hours and ${state.minutes} minutes to go`}
-        data-testid="countdown"
-        data-phase="upcoming"
+        className="sc-countdown-card"
+        data-frame={model.theme.options.frame}
+        data-shape={themeStationery(model.theme).cardShape}
+        data-testid="countdown-frame"
       >
-        {boxes.map(([n, l, unit]) => (
-          <div className="inv-cd-box" key={unit}>
-            <span className="inv-cd-num" data-unit={unit}>
-              {n}
-            </span>
-            <span className="inv-cd-label">{l}</span>
+        {ornament !== 'none' ? (
+          <div className="sc-countdown-card__corners" aria-hidden="true">
+            <Ornament kind={ornament} variant="corner" className="sc-corner sc-corner--tl" />
+            <Ornament kind={ornament} variant="corner" className="sc-corner sc-corner--tr" />
           </div>
-        ))}
+        ) : null}
+        {ornament !== 'none' ? (
+          <Ornament kind={ornament} variant="divider" className="sc-countdown-card__divider" />
+        ) : null}
+        <div
+          className={`inv-countdown inv-countdown--${boxes.length}`}
+          role="timer"
+          aria-label={`${state.days} days, ${state.hours} hours and ${state.minutes} minutes to go`}
+          data-testid="countdown"
+          data-phase="upcoming"
+        >
+          {boxes.map(([n, l, unit]) => (
+            <div className="inv-cd-box" key={unit}>
+              <span className="inv-cd-num" data-unit={unit}>
+                {n}
+              </span>
+              <span className="inv-cd-label">{l}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </SectionShell>
   );
@@ -175,7 +201,26 @@ export function CountdownSection({ section, content }: SectionProps) {
 // ---------------------------------------------------------------------------
 // Venue / map
 // ---------------------------------------------------------------------------
-export function Directions({ target }: { target: MapTarget }) {
+export function CopyAddressButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  if (!text.trim()) return null;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+  return (
+    <Btn alt onClick={() => void copy()} icon={copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}>
+      {copied ? 'Copied!' : 'Copy address'}
+    </Btn>
+  );
+}
+
+export function Directions({ target, copyText }: { target: MapTarget; copyText?: string }) {
   return (
     <div className="inv-btn-row">
       <Btn href={googleDirectionsUrl(target)} icon={<MapPin aria-hidden="true" />}>
@@ -187,6 +232,7 @@ export function Directions({ target }: { target: MapTarget }) {
       <Btn alt href={wazeUrl(target)} icon={<Navigation aria-hidden="true" />}>
         Waze
       </Btn>
+      {copyText ? <CopyAddressButton text={copyText} /> : null}
     </div>
   );
 }
@@ -236,7 +282,9 @@ export function VenueSection({ section, content }: SectionProps) {
       {content.showMap !== false && hasMapTarget(target) && (
         <MapEmbed target={target} title={`Map of ${name || address || 'the venue'}`} />
       )}
-      {content.showDirections !== false && hasMapTarget(target) && <Directions target={target} />}
+      {content.showDirections !== false && hasMapTarget(target) && (
+        <Directions target={target} copyText={[name, address].filter(Boolean).join(', ')} />
+      )}
     </SectionShell>
   );
 }
@@ -248,10 +296,13 @@ export function MapSection({ section, content }: SectionProps) {
   if (!hasMapTarget(target))
     return <EmptySection section={section} hint="Add the venue, address or a map link in Event info." />;
   const name = str(e.venue_name);
+  const address = str(e.address);
   return (
     <SectionShell section={section}>
       <MapEmbed target={target} title={`Map of ${name || 'the venue'}`} />
-      {content.showDirections !== false && <Directions target={target} />}
+      {content.showDirections !== false && (
+        <Directions target={target} copyText={[name, address].filter(Boolean).join(', ')} />
+      )}
     </SectionShell>
   );
 }

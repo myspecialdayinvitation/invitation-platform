@@ -1,10 +1,11 @@
-import { ArrowDown, ArrowUp, Info, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Info, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Feedback';
 import { SelectField, TextAreaField, TextField } from '@/components/ui/Field';
 import { DEFAULT_PRIVACY_NOTICE } from '@/features/rsvp/model';
 import { MoreOptions } from '@/components/ui/MoreOptions';
 import { Toggle } from '@/components/ui/Toggle';
+import { normalizeMessengerUrl } from '@/lib/links';
 import { toZonedWallTime, zonedWallTimeToUtc } from '@/lib/time';
 import {
   newId,
@@ -27,6 +28,8 @@ export function RsvpStep({
   errors,
   onChange,
   onAddRsvpSection,
+  rsvpContent,
+  onRsvpContentChange,
 }: {
   rsvp: RsvpSettings;
   timeZone: string;
@@ -34,8 +37,14 @@ export function RsvpStep({
   errors: FieldErrors;
   onChange: (updater: (r: RsvpSettings) => RsvpSettings) => void;
   onAddRsvpSection: () => void;
+  rsvpContent?: Record<string, unknown>;
+  onRsvpContentChange?: (patch: Record<string, unknown>) => void;
 }) {
   const set = (patch: Partial<RsvpSettings>) => onChange((r) => ({ ...r, ...patch }));
+  const messengerEnabled = !!rsvpContent?.messengerEnabled;
+  const messengerHandle = typeof rsvpContent?.messengerHandle === 'string' ? rsvpContent.messengerHandle : '';
+  const messengerNote = typeof rsvpContent?.messengerNote === 'string' ? rsvpContent.messengerNote : '';
+  const messengerPreviewUrl = normalizeMessengerUrl(messengerHandle);
   const setQ = (id: string, patch: Partial<CustomQuestion>) =>
     set({ custom_questions: rsvp.custom_questions.map((q) => (q.id === id ? { ...q, ...patch } : q)) });
   const moveQ = (i: number, dir: -1 | 1) => {
@@ -354,6 +363,52 @@ export function RsvpStep({
             </div>
           </MoreOptions>
         </>
+      ) : null}
+
+      {hasRsvpSection && onRsvpContentChange ? (
+        <Card className="space-y-4 p-6" data-testid="rsvp-messenger-card">
+          <div className="flex items-start gap-3">
+            <MessageCircle className="text-accent mt-0.5 size-5 shrink-0" aria-hidden />
+            <div>
+              <h3 className="text-lg font-medium">Confirm via Messenger</h3>
+              <p className="text-muted text-sm">
+                Great for guests who prefer Facebook Messenger over filling out a form. Their reply message is
+                copied automatically so they only have to paste and send.
+              </p>
+            </div>
+          </div>
+          <Toggle
+            label="Show “Confirm via Messenger” option on the invitation"
+            checked={messengerEnabled}
+            onChange={(on) => onRsvpContentChange({ messengerEnabled: on })}
+          />
+          {messengerEnabled ? (
+            <div className="space-y-4">
+              <TextField
+                label="Messenger username or link"
+                placeholder="e.g. anna.santos or https://m.me/anna.santos"
+                value={messengerHandle}
+                error={
+                  messengerHandle && !messengerPreviewUrl
+                    ? 'Enter a valid Facebook username or m.me link.'
+                    : undefined
+                }
+                hint={
+                  messengerPreviewUrl
+                    ? `Opens: ${messengerPreviewUrl}`
+                    : 'Find yours in Messenger under your profile → Username.'
+                }
+                onChange={(e) => onRsvpContentChange({ messengerHandle: e.target.value })}
+              />
+              <TextField
+                label="Helper note (optional)"
+                placeholder="Prefer Facebook Messenger? Tap below to send us your reply."
+                value={messengerNote}
+                onChange={(e) => onRsvpContentChange({ messengerNote: e.target.value })}
+              />
+            </div>
+          ) : null}
+        </Card>
       ) : null}
     </div>
   );

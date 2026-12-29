@@ -1,4 +1,4 @@
-import type { CardAccent, MilestoneBadge } from '@/lib/catalog/theme';
+import type { CardAccent, MilestoneBadge, OrnamentKey, PageDecor } from '@/lib/catalog/theme';
 
 /**
  * Original vector artwork for 1st-birthday & celebration cards.
@@ -535,6 +535,153 @@ export function CardAccentLayer({ accents }: { accents: CardAccent[] }) {
     <div className="sc-card__accents" aria-hidden="true">
       {accents.map((a) => (
         <SingleAccent key={a} kind={a} />
+      ))}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Page 2 scattered margin decor (clouds, stars, balloons, florals, confetti, butterflies)
+// ---------------------------------------------------------------------------
+type ResolvedPageDecor = Exclude<PageDecor, 'auto'>;
+
+function resolvePageDecor(
+  kind: PageDecor,
+  ornament: OrnamentKey,
+  accents: CardAccent[],
+): ResolvedPageDecor {
+  if (kind !== 'auto') return kind;
+  if (accents.includes('clouds-bows') || ornament === 'clouds') return 'clouds';
+  if (accents.includes('stars-moon') || ornament === 'stars') return 'stars';
+  if (accents.includes('balloons')) return 'balloons';
+  if (accents.includes('floral-garland') || ornament === 'floral') return 'florals';
+  if (accents.includes('butterflies')) return 'butterflies';
+  if (accents.includes('confetti-burst') || ornament === 'confetti') return 'confetti';
+  if (ornament === 'crown') return 'clouds';
+  return 'none';
+}
+
+const MARGIN_SLOTS: { side: 'l' | 'r'; top: number; scale: number; rot: number }[] = [
+  { side: 'l', top: 4, scale: 1.0, rot: -6 },
+  { side: 'r', top: 9, scale: 0.85, rot: 8 },
+  { side: 'l', top: 24, scale: 0.78, rot: 5 },
+  { side: 'r', top: 31, scale: 1.05, rot: -4 },
+  { side: 'l', top: 46, scale: 0.92, rot: -8 },
+  { side: 'r', top: 53, scale: 0.8, rot: 6 },
+  { side: 'l', top: 69, scale: 0.86, rot: 4 },
+  { side: 'r', top: 76, scale: 0.96, rot: -5 },
+  { side: 'l', top: 89, scale: 0.75, rot: -4 },
+  { side: 'r', top: 93, scale: 0.82, rot: 7 },
+];
+
+function MarginMotif({ kind }: { kind: Exclude<ResolvedPageDecor, 'none'> }) {
+  switch (kind) {
+    case 'clouds':
+      return (
+        <svg viewBox="0 0 96 52" aria-hidden="true">
+          <path
+            d="M14 42 h68 a13 13 0 0 0 -1 -26 a18 18 0 0 0 -32 -7 a13 13 0 0 0 -22 5 a14 14 0 0 0 -13 28 Z"
+            style={{ fill: 'var(--inv-secondary)', stroke: 'var(--inv-accent)', strokeWidth: 1.1, opacity: 0.9 }}
+          />
+          <circle cx="80" cy="10" r="2.2" style={{ fill: 'var(--inv-accent)', opacity: 0.65 }} />
+        </svg>
+      );
+    case 'stars':
+      return (
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path
+            d="M28 8 L32 22 L46 26 L32 30 L28 44 L24 30 L10 26 L24 22 Z"
+            style={{ fill: 'var(--inv-accent)', opacity: 0.78 }}
+          />
+          <path
+            d="M48 36 L50 43 L57 45 L50 47 L48 54 L46 47 L39 45 L46 43 Z"
+            style={{ fill: 'var(--inv-primary)', opacity: 0.55 }}
+          />
+          <circle cx="14" cy="48" r="2.5" style={{ fill: 'var(--inv-accent)', opacity: 0.65 }} />
+        </svg>
+      );
+    case 'balloons':
+      return (
+        <svg viewBox="0 0 64 92" aria-hidden="true">
+          <path d="M32 48 Q26 68 34 88" style={{ fill: 'none', stroke: 'var(--inv-accent)', strokeWidth: 1.2, opacity: 0.7 }} />
+          <ellipse
+            cx="32"
+            cy="28"
+            rx="18"
+            ry="22"
+            style={{ fill: 'var(--inv-secondary)', stroke: 'var(--inv-primary)', strokeWidth: 1.1, opacity: 0.92 }}
+          />
+          <ellipse cx="25" cy="20" rx="3.2" ry="5.8" transform="rotate(20 25 20)" style={{ fill: 'var(--st-card)', opacity: 0.65 }} />
+        </svg>
+      );
+    case 'florals':
+      return (
+        <svg viewBox="0 0 72 72" aria-hidden="true">
+          <ellipse cx="18" cy="46" rx="12" ry="5" transform="rotate(-32 18 46)" style={{ fill: 'var(--inv-accent)', opacity: 0.48 }} />
+          <ellipse cx="52" cy="46" rx="12" ry="5" transform="rotate(32 52 46)" style={{ fill: 'var(--inv-accent)', opacity: 0.48 }} />
+          <g transform="translate(36 34)">
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <ellipse
+                key={deg}
+                cx="0"
+                cy="-10"
+                rx="7"
+                ry="9.5"
+                transform={`rotate(${deg})`}
+                style={{ fill: 'var(--inv-secondary)', stroke: 'var(--inv-primary)', strokeWidth: 0.8, opacity: 0.9 }}
+              />
+            ))}
+            <circle r="5" style={{ fill: 'var(--inv-accent)' }} />
+          </g>
+        </svg>
+      );
+    case 'confetti':
+      return (
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="8" y="14" width="12" height="5" rx="2.5" transform="rotate(24 14 16)" style={{ fill: 'var(--inv-primary)', opacity: 0.55 }} />
+          <rect x="38" y="34" width="12" height="5" rx="2.5" transform="rotate(-32 44 36)" style={{ fill: 'var(--inv-accent)', opacity: 0.72 }} />
+          <circle cx="42" cy="14" r="3.5" style={{ fill: 'var(--inv-secondary)', stroke: 'var(--inv-primary)', strokeWidth: 0.8 }} />
+          <circle cx="16" cy="46" r="3.2" style={{ fill: 'var(--inv-accent)', opacity: 0.6 }} />
+          <path d="M26 24 l1.8 4 4 1.8 -4 1.8 -1.8 4 -1.8 -4 -4 -1.8 4 -1.8 Z" style={{ fill: 'var(--inv-accent)', opacity: 0.8 }} />
+        </svg>
+      );
+    case 'butterflies':
+      return (
+        <svg viewBox="0 0 64 52" aria-hidden="true">
+          <ellipse cx="22" cy="20" rx="11" ry="8" transform="rotate(-24 22 20)" style={{ fill: 'var(--inv-primary)', opacity: 0.45 }} />
+          <ellipse cx="42" cy="20" rx="11" ry="8" transform="rotate(24 42 20)" style={{ fill: 'var(--inv-primary)', opacity: 0.45 }} />
+          <ellipse cx="24" cy="34" rx="8" ry="6" transform="rotate(22 24 34)" style={{ fill: 'var(--inv-accent)', opacity: 0.68 }} />
+          <ellipse cx="40" cy="34" rx="8" ry="6" transform="rotate(-22 40 34)" style={{ fill: 'var(--inv-accent)', opacity: 0.68 }} />
+          <line x1="32" y1="12" x2="32" y2="38" style={{ stroke: 'var(--inv-primary)', strokeWidth: 1.4, strokeLinecap: 'round' }} />
+        </svg>
+      );
+  }
+}
+
+export function PageMarginDecor({
+  kind,
+  fallbackOrnament,
+  fallbackAccents,
+}: {
+  kind: PageDecor;
+  fallbackOrnament: OrnamentKey;
+  fallbackAccents: CardAccent[];
+}) {
+  const resolved = resolvePageDecor(kind, fallbackOrnament, fallbackAccents);
+  if (resolved === 'none') return null;
+  return (
+    <div className="sc-page-decor" data-decor={resolved} data-testid="page-margin-decor" aria-hidden="true">
+      {MARGIN_SLOTS.map((slot, i) => (
+        <span
+          key={i}
+          className={`sc-page-decor__item sc-page-decor__item--${slot.side}`}
+          style={{
+            top: `${slot.top}%`,
+            transform: `scale(${slot.scale}) rotate(${slot.rot}deg)`,
+          }}
+        >
+          <MarginMotif kind={resolved} />
+        </span>
       ))}
     </div>
   );

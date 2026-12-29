@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { CheckCircle2, Lock, Pencil } from 'lucide-react';
+import { CheckCircle2, Lock, MessageCircle, Pencil } from 'lucide-react';
 import type { AttendanceOption } from '@/features/invitations/model';
 import {
   ATTENDANCE_LABELS,
@@ -14,6 +14,7 @@ import {
   type GuestInfo,
   type RsvpFormValues,
 } from '@/features/rsvp/model';
+import { normalizeMessengerUrl } from '@/lib/links';
 import { formatDateTime } from '@/lib/utils';
 import { useRenderer } from '../context';
 import { str } from '../helpers';
@@ -100,13 +101,34 @@ export function RsvpSection({ section, content }: SectionProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, closed]);
 
-  if (!s.enabled) {
+  const messengerUrl =
+    content.messengerEnabled ? normalizeMessengerUrl(str(content.messengerHandle)) : null;
+  const messengerNote = str(content.messengerNote);
+
+  const messengerBlock = messengerUrl ? (
+    <MessengerRsvpOption
+      url={messengerUrl}
+      note={messengerNote}
+      eventTitle={model.invitation.title || model.event.celebrant_name || 'the celebration'}
+      values={values}
+    />
+  ) : null;
+
+  if (!s.enabled && !messengerBlock) {
     if (mode !== 'preview') return null;
     return (
       <SectionShell section={section}>
         <p className="inv-empty" role="note">
           <strong>RSVP:</strong> RSVPs are turned off in step 5 - this section is hidden on the public page.
         </p>
+      </SectionShell>
+    );
+  }
+  if (!s.enabled && messengerBlock) {
+    return (
+      <SectionShell section={section} className="inv-rsvp">
+        {intro && <Prose text={intro} className="inv-muted inv-center" />}
+        {messengerBlock}
       </SectionShell>
     );
   }
@@ -277,6 +299,7 @@ export function RsvpSection({ section, content }: SectionProps) {
             You can change your answer until {formatDateTime(s.deadline, model.event.time_zone)}.
           </p>
         ) : null}
+        {messengerBlock}
       </div>,
     );
   }
@@ -583,6 +606,65 @@ export function RsvpSection({ section, content }: SectionProps) {
           <span>{busy ? 'Sending…' : hadResponse ? 'Update my RSVP' : 'Send RSVP'}</span>
         </button>
       </div>
+      {messengerBlock}
     </form>,
+  );
+}
+
+function MessengerRsvpOption({
+  url,
+  note,
+  eventTitle,
+  values,
+}: {
+  url: string;
+  note: string;
+  eventTitle: string;
+  values: RsvpFormValues;
+}) {
+  const [copied, setCopied] = useState(false);
+  const buildMessage = () => {
+    const lines = [`RSVP for ${eventTitle}`];
+    if (values.name.trim()) lines.push(`Name: ${values.name.trim()}`);
+    if (values.attendance) {
+      lines.push(`Attending: ${ATTENDANCE_SHORT[values.attendance]}`);
+      if (values.attendance !== 'decline') lines.push(`Guests: ${values.attendee_count}`);
+    } else {
+      lines.push('Attending: Yes / No (how many guests: __)');
+    }
+    if (values.message.trim()) lines.push(`Message: ${values.message.trim()}`);
+    return lines.join('\n');
+  };
+  const openMessenger = async () => {
+    try {
+      await navigator.clipboard.writeText(buildMessage());
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 3500);
+    } catch {
+      /* clipboard blocked */
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+  return (
+    <div className="inv-rsvp__alt" data-testid="rsvp-messenger">
+      <p className="inv-rsvp__alt-label">Or confirm via Messenger</p>
+      <p className="inv-rsvp__alt-note">
+        {note || 'Not sure how to fill out the form? Tap below to confirm on Facebook Messenger.'}
+      </p>
+      <button
+        type="button"
+        className="inv-rsvp__messenger-btn"
+        data-testid="rsvp-messenger-btn"
+        onClick={() => void openMessenger()}
+      >
+        <MessageCircle size={18} aria-hidden="true" />
+        <span>Confirm via Messenger</span>
+      </button>
+      {copied ? (
+        <p className="inv-rsvp__copied" role="status">
+          RSVP message copied — paste and send in Messenger.
+        </p>
+      ) : null}
+    </div>
   );
 }

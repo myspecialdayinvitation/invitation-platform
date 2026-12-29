@@ -188,6 +188,18 @@ export const CARD_ACCENTS = [
 ] as const;
 export type CardAccent = (typeof CARD_ACCENTS)[number]['key'];
 
+export const PAGE_DECORS = [
+  { key: 'auto', label: 'Match card' },
+  { key: 'clouds', label: 'Scattered clouds' },
+  { key: 'stars', label: 'Stars & moon' },
+  { key: 'balloons', label: 'Balloons' },
+  { key: 'florals', label: 'Soft florals' },
+  { key: 'confetti', label: 'Confetti' },
+  { key: 'butterflies', label: 'Butterflies' },
+  { key: 'none', label: 'None' },
+] as const;
+export type PageDecor = (typeof PAGE_DECORS)[number]['key'];
+
 export const SEAL_STYLES = [
   { key: 'wax', label: 'Wax seal' },
   { key: 'sticker', label: 'Round sticker' },
@@ -258,6 +270,8 @@ export interface ThemeOptions {
   milestoneBadge?: MilestoneBadge;
   /** Optional illustrated accent layers (up to 3) around the card */
   cardAccents?: CardAccent[];
+  /** Scattered decorative elements along Page 2 left/right margins */
+  pageDecor?: PageDecor;
   /** Card & envelope settings (used by the 'stationery' opening) */
   stationery?: Stationery;
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Plus, Share2 } from 'lucide-react';
+import { ArrowRight, Check, Copy, ExternalLink, Plus, Share2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
 import {
@@ -74,7 +75,15 @@ function SummaryTiles({ s }: { s: DashboardStats }) {
       <Tile
         value={s.rsvp_total}
         label={s.rsvp_total === 1 ? 'reply received' : 'replies received'}
-        detail={rate === null ? 'Response rate shows once you add guests' : `${rate}% response rate`}
+        detail={
+          rate === null
+            ? s.attendees_confirmed > 0
+              ? `${formatNumber(s.attendees_confirmed)} attending`
+              : 'Response rate shows once you add guests'
+            : s.attendees_confirmed > 0
+              ? `${formatNumber(s.attendees_confirmed)} attending · ${rate}% response rate`
+              : `${rate}% response rate`
+        }
         testId="stat-replies"
       >
         {rate !== null ? (
@@ -178,9 +187,27 @@ function shortWhen(startIso: string, timeZone: string): string {
   return `${date} · ${time}`;
 }
 
+function daysAwayLabel(startIso: string): string | null {
+  const diffDays = Math.ceil((new Date(startIso).getTime() - Date.now()) / 86_400_000);
+  if (!Number.isFinite(diffDays) || diffDays < 0) return null;
+  if (diffDays === 0) return 'Today';
+  if (diffDays === 1) return 'Tomorrow';
+  return `In ${diffDays} days`;
+}
+
 function EventCard({ e, onShare }: { e: HomeEvent; onShare: () => void }) {
   const ev = e.model.event;
   const when = ev.start_at ? shortWhen(ev.start_at, ev.time_zone) : null;
+  const away = ev.start_at ? daysAwayLabel(ev.start_at) : null;
+  const liveUrl = publicInvitationUrl(e.slug);
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(liveUrl);
+      toast.success('Invitation link copied');
+    } catch {
+      toast.error('Could not copy link');
+    }
+  };
   return (
     <li>
       <Card
@@ -207,9 +234,40 @@ function EventCard({ e, onShare }: { e: HomeEvent; onShare: () => void }) {
               {when ?? <span className="text-muted">Date not set yet</span>}
             </p>
             {ev.venue_name ? <p className="text-ink-soft mt-0.5 truncate text-sm">{ev.venue_name}</p> : null}
-            <div className="mt-3">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <StatusBadge item={{ status: e.status, deleted_at: null }} />
+              {away ? (
+                <span className="bg-sunken text-ink-soft inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium">
+                  {away}
+                </span>
+              ) : null}
+              {e.status === 'draft' && !ev.start_at ? (
+                <span className="text-muted text-xs">Add date to publish</span>
+              ) : null}
             </div>
+            {e.status === 'published' ? (
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs font-medium">
+                <a
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent hover:text-accent-hover inline-flex items-center gap-1"
+                  aria-label={`View live ${e.title}`}
+                >
+                  <ExternalLink className="size-3.5" aria-hidden />
+                  View live
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void copyLink()}
+                  className="text-ink-soft hover:text-ink inline-flex items-center gap-1"
+                  aria-label={`Copy link for ${e.title}`}
+                >
+                  <Copy className="size-3.5" aria-hidden />
+                  Copy link
+                </button>
+              </div>
+            ) : null}
           </div>
           <div className="border-line md:w-52 md:shrink-0 md:border-l md:pl-6">
             <RepliesSummary e={e} />

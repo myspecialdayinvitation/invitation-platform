@@ -11,6 +11,13 @@ import { EmptySection, Img, SectionShell, type SectionProps } from './shared';
 // ---------------------------------------------------------------------------
 // Gallery
 // ---------------------------------------------------------------------------
+interface GalleryVideo {
+  url: string;
+  title: string;
+  caption: string;
+  meta?: MediaMeta | undefined;
+}
+
 export function GallerySection({ section, content }: SectionProps) {
   const images: LightboxImage[] = items(content.images)
     .filter((i) => isHttpUrl(i.url))
@@ -24,14 +31,33 @@ export function GallerySection({ section, content }: SectionProps) {
         ...(meta ? { meta } : {}),
       };
     });
+  const videos: GalleryVideo[] = items(content.videos)
+    .map((v) => ({
+      url: str(v.url),
+      title: str(v.title),
+      caption: str(v.caption),
+      meta: readMeta(v.urlMeta),
+    }))
+    .filter((v) => parseVideoUrl(v.url) || isDirectVideo(v.url, v.meta));
   const [open, setOpen] = useState<number | null>(null);
-  if (!images.length) return <EmptySection section={section} hint="Add photos in the Content step." />;
-  const layout = content.layout === 'carousel' || content.layout === 'slideshow' ? content.layout : 'grid';
+  if (!images.length && !videos.length)
+    return <EmptySection section={section} hint="Add photos or videos in the Content step." />;
+  const layout =
+    content.layout === 'carousel' ||
+    content.layout === 'slideshow' ||
+    content.layout === 'grid' ||
+    content.layout === 'collage'
+      ? content.layout
+      : 'collage';
   return (
     <SectionShell section={section}>
-      {layout === 'grid' && <GalleryGrid images={images} onOpen={setOpen} />}
-      {layout === 'carousel' && <GalleryCarousel images={images} onOpen={setOpen} />}
-      {layout === 'slideshow' && <GallerySlideshow images={images} onOpen={setOpen} paused={open !== null} />}
+      {layout === 'collage' && <GalleryCollage images={images} videos={videos} onOpen={setOpen} />}
+      {layout === 'grid' && images.length > 0 && <GalleryGrid images={images} onOpen={setOpen} />}
+      {layout === 'carousel' && images.length > 0 && <GalleryCarousel images={images} onOpen={setOpen} />}
+      {layout === 'slideshow' && images.length > 0 && (
+        <GallerySlideshow images={images} onOpen={setOpen} paused={open !== null} />
+      )}
+      {layout !== 'collage' && videos.length > 0 ? <GalleryVideosStrip videos={videos} /> : null}
       {open !== null && (
         <Lightbox images={images} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
       )}
@@ -49,6 +75,55 @@ function Thumb({ img, i, onOpen }: { img: LightboxImage; i: number; onOpen: (i: 
     >
       <Img src={img.thumb ?? img.src} alt="" meta={img.meta} zoom />
     </button>
+  );
+}
+
+function GalleryVideosStrip({ videos }: { videos: GalleryVideo[] }) {
+  return (
+    <div className="inv-gallery-videos" data-testid="gallery-videos">
+      {videos.map((v, i) => (
+        <figure key={`${v.url}-${i}`} className="inv-collage__frame inv-collage__frame--video">
+          <VideoPlayer url={v.url} title={v.title || v.caption || `Video ${i + 1}`} meta={v.meta} />
+          {v.title || v.caption ? (
+            <figcaption className="inv-collage__cap">{v.title || v.caption}</figcaption>
+          ) : null}
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * White-bordered asymmetrical framed collage inspired by classic wall frame layouts.
+ * Mixes photos (click -> lightbox) and videos (click-to-play / native controls, no autoplay sound).
+ */
+function GalleryCollage({
+  images,
+  videos,
+  onOpen,
+}: {
+  images: LightboxImage[];
+  videos: GalleryVideo[];
+  onOpen: (i: number) => void;
+}) {
+  return (
+    <div className="inv-collage-mat" data-testid="gallery-collage">
+      {images.length > 0 && (
+        <ul className="inv-collage" data-count={Math.min(images.length, 7)}>
+          {images.map((img, i) => {
+            const slot = (i % 7) + 1;
+            return (
+              <li key={`p-${img.src}-${i}`} className={`inv-collage__tile inv-collage__tile--${slot}`}>
+                <div className="inv-collage__frame">
+                  <Thumb img={img} i={i} onOpen={onOpen} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {videos.length > 0 && <GalleryVideosStrip videos={videos} />}
+    </div>
   );
 }
 

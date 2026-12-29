@@ -205,9 +205,16 @@ const DEFS: SectionDef[] = [
         'Person',
         [
           t('name', 'Name', { max: 120 }),
-          t('role', 'Role', { max: 80, placeholder: 'e.g. The bride' }),
+          t('role', 'Role', { max: 80, placeholder: 'e.g. The birthday girl' }),
+          t('nickname', 'Nickname', { max: 60, placeholder: 'e.g. Little Princess' }),
+          t('milestone', 'Age / milestone badge', { max: 60, placeholder: 'e.g. Turning 1!' }),
           img('photo', 'Photo', 'profile', 'profile'),
           ta('bio', 'Short bio', { max: 800, rows: 3 }),
+          t('favorites', 'Favorite things (comma-separated)', {
+            max: 200,
+            placeholder: 'e.g. Strawberries, Music, Peek-a-boo',
+          }),
+          ta('funFact', 'Fun fact or highlight', { max: 300, rows: 2 }),
         ],
         6,
       ),
@@ -317,12 +324,23 @@ const DEFS: SectionDef[] = [
     defaultTitle: 'Kindly RSVP',
     availability: 'ready',
     singleton: true,
-    fields: [ta('intro', 'Introduction', { max: 600, rows: 2 })],
+    fields: [
+      ta('intro', 'Introduction', { max: 600, rows: 2 }),
+      bool('messengerEnabled', 'Allow guests to confirm via Messenger', false),
+      t('messengerHandle', 'Messenger username or link', {
+        max: 160,
+        placeholder: 'e.g. anna.santos or m.me/anna.santos',
+      }),
+      t('messengerNote', 'Messenger helper note (optional)', {
+        max: 240,
+        placeholder: 'Prefer Facebook Messenger? Tap below to send us your reply.',
+      }),
+    ],
   },
   {
     type: 'gallery',
-    label: 'Photo gallery',
-    description: 'Grid, carousel or slideshow with a swipeable lightbox.',
+    label: 'Photo & video gallery',
+    description: 'Framed collage, grid, carousel or slideshow with lightbox and videos.',
     defaultTitle: 'Gallery',
     availability: 'ready',
     fields: [
@@ -330,11 +348,12 @@ const DEFS: SectionDef[] = [
         'layout',
         'Layout',
         [
+          { value: 'collage', label: 'Framed collage' },
           { value: 'grid', label: 'Grid' },
           { value: 'carousel', label: 'Carousel' },
           { value: 'slideshow', label: 'Slideshow' },
         ],
-        'grid',
+        'collage',
       ),
       list(
         'images',
@@ -346,6 +365,17 @@ const DEFS: SectionDef[] = [
           t('caption', 'Caption', { max: 200 }),
         ],
         40,
+      ),
+      list(
+        'videos',
+        'Videos (optional)',
+        'Video',
+        [
+          vid('url', 'Video file or YouTube / Vimeo link'),
+          t('title', 'Title', { max: 120 }),
+          t('caption', 'Caption', { max: 200 }),
+        ],
+        12,
       ),
     ],
   },

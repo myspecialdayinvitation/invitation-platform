@@ -30,6 +30,7 @@ import {
   DEFAULT_STATIONERY,
   LINER_PATTERNS,
   MILESTONE_BADGES,
+  PAGE_DECORS,
   SEAL_STYLES,
   STAMP_MOTIFS,
   TEXT_ALIGNS,
@@ -134,6 +135,7 @@ export const themeOptionsSchema = z.object({
   textAlign: z.enum(keys(TEXT_ALIGNS)).optional(),
   milestoneBadge: z.enum(keys(MILESTONE_BADGES)).optional(),
   cardAccents: z.array(z.enum(keys(CARD_ACCENTS))).max(3).optional(),
+  pageDecor: z.enum(keys(PAGE_DECORS)).optional(),
   stationery: stationerySchema.optional(),
 });
 
@@ -249,6 +251,9 @@ function normalizeOptions(raw: unknown, palette: Palette): ThemeOptions {
     !MILESTONE_BADGES.some((b) => b.key === cleaned.milestoneBadge)
   ) {
     delete cleaned.milestoneBadge;
+  }
+  if (cleaned.pageDecor !== undefined && !PAGE_DECORS.some((p) => p.key === cleaned.pageDecor)) {
+    delete cleaned.pageDecor;
   }
   if (cleaned.cardAccents !== undefined) {
     cleaned.cardAccents = Array.isArray(cleaned.cardAccents)

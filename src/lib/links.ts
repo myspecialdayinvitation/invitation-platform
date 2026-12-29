@@ -135,3 +135,33 @@ export const PUBLIC_SITE_ORIGIN = 'https://myspecialdayinvitation.github.io';
 export function publicInvitationUrl(slug: string): string {
   return `${PUBLIC_SITE_ORIGIN}${import.meta.env.BASE_URL.replace(/\/$/, '')}/invite/${slug}`;
 }
+
+/**
+ * Turns a Facebook username, @handle, m.me/..., messenger.com/t/... or
+ * facebook.com/... URL into a clean https://m.me/<handle> link.
+ */
+export function normalizeMessengerUrl(raw: string): string | null {
+  const input = raw.trim();
+  if (!input) return null;
+  let handle = input.replace(/^@/, '');
+  if (/^https?:\/\//i.test(handle) || /^(www\.)?(m\.me|messenger\.com|facebook\.com|fb\.com)\//i.test(handle)) {
+    try {
+      const u = new URL(/^https?:\/\//i.test(handle) ? handle : `https://${handle}`);
+      const host = u.hostname.replace(/^www\.|^m\.|^mobile\./, '').toLowerCase();
+      const segs = u.pathname.split('/').filter(Boolean);
+      if (host === 'm.me' || host === 'fb.com') handle = segs[0] ?? '';
+      else if (host === 'messenger.com') handle = segs[0] === 't' ? (segs[1] ?? '') : (segs[0] ?? '');
+      else if (host === 'facebook.com') {
+        if (segs[0] === 'profile.php') handle = u.searchParams.get('id') ?? '';
+        else handle = segs[0] ?? '';
+      } else {
+        return null;
+      }
+    } catch {
+      return null;
+    }
+  }
+  handle = handle.replace(/[/?#].*$/, '').trim();
+  if (!/^[A-Za-z0-9._-]{3,80}$/.test(handle)) return null;
+  return `https://m.me/${handle}`;
+}

@@ -26,6 +26,7 @@ import { themeVars, UI_FONT_STYLESHEET, useFontStylesheets } from './themeVars';
 import { formatEventDate } from '@/lib/time';
 import { StationeryStage } from './stationery/Stage';
 import { DetailsBlock, RsvpHolder, StickyBar } from './stationery/Blocks';
+import { PageMarginDecor } from './stationery/birthdayElements';
 import { MusicPlayer } from './music';
 import { OpeningScreen } from './Opening';
 import { MusicButton, Particles } from './Overlays';
@@ -317,6 +318,11 @@ export function InvitationRenderer({
         />
         {!sealed ? (
           <div className="sc-page">
+            <PageMarginDecor
+              kind={theme.options.pageDecor ?? 'auto'}
+              fallbackOrnament={theme.options.ornament}
+              fallbackAccents={theme.options.cardAccents ?? []}
+            />
             <div className="sc-blocks">
               {empty ? <FallbackCard /> : null}
               {blocks.map((s) => {

@@ -72,7 +72,7 @@ export function DetailsBlock({ section, content }: SectionProps) {
           <p className="sc-directions__label">
             <Navigation aria-hidden="true" /> Get directions
           </p>
-          <Directions target={target} />
+          <Directions target={target} copyText={[name, address].filter(Boolean).join(', ')} />
         </div>
       ) : null}
       {note ? <p className="sc-note">{note}</p> : null}

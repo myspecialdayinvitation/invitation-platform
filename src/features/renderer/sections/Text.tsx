@@ -160,15 +160,33 @@ export function CelebrantSection({ section, content }: SectionProps) {
     .map((p) => ({
       name: str(p.name),
       role: str(p.role),
+      nickname: str(p.nickname),
+      milestone: str(p.milestone),
       photo: isHttpUrl(p.photo) ? str(p.photo) : '',
       photoMeta: readMeta(p.photoMeta),
       bio: str(p.bio),
+      favorites: str(p.favorites)
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .slice(0, 8),
+      funFact: str(p.funFact),
     }))
-    .filter((p) => p.name || p.photo || p.bio);
+    .filter((p) => p.name || p.photo || p.bio || p.milestone || p.favorites.length || p.funFact);
   if (!people.length) {
     const n = displayNames(model);
     if (n.kind !== 'title')
-      people = n.parts.map((name) => ({ name, role: '', photo: '', photoMeta: undefined, bio: '' }));
+      people = n.parts.map((name) => ({
+        name,
+        role: '',
+        nickname: '',
+        milestone: '',
+        photo: '',
+        photoMeta: undefined,
+        bio: '',
+        favorites: [],
+        funFact: '',
+      }));
   }
   if (!people.length)
     return <EmptySection section={section} hint="Add people here or names in Event info." />;
@@ -176,24 +194,46 @@ export function CelebrantSection({ section, content }: SectionProps) {
     <SectionShell section={section}>
       <ul className={`inv-people inv-people--${Math.min(people.length, 3)}`}>
         {people.map((p, i) => (
-          <li key={i} className="inv-person">
-            {p.photo ? (
-              <Img
-                className="inv-person__photo"
-                src={p.photo}
-                alt={p.name || p.photoMeta?.alt || 'Photo'}
-                width={400}
-                height={400}
-                meta={p.photoMeta}
-              />
-            ) : (
-              <span className="inv-person__mono" aria-hidden="true">
-                {(p.name.match(/\p{L}/u)?.[0] ?? '♥').toUpperCase()}
-              </span>
-            )}
+          <li key={i} className="inv-person inv-person--spotlight" data-testid="celebrant-card">
+            <div className="inv-person__frame">
+              {p.photo ? (
+                <Img
+                  className="inv-person__photo"
+                  src={p.photo}
+                  alt={p.name || p.photoMeta?.alt || 'Photo'}
+                  width={400}
+                  height={400}
+                  meta={p.photoMeta}
+                />
+              ) : (
+                <span className="inv-person__mono" aria-hidden="true">
+                  {(p.name.match(/\p{L}/u)?.[0] ?? '♥').toUpperCase()}
+                </span>
+              )}
+              {p.milestone ? <span className="inv-person__badge">{p.milestone}</span> : null}
+            </div>
             {p.role && <p className="inv-eyebrow">{p.role}</p>}
             {p.name && <h3 className="inv-h3 inv-person__name">{p.name}</h3>}
+            {p.nickname && <p className="inv-person__nick">“{p.nickname}”</p>}
             {p.bio && <Prose text={p.bio} className="inv-muted" />}
+            {p.favorites.length > 0 ? (
+              <div className="inv-person__favs" aria-label="Favorite things">
+                <p className="inv-person__favs-label">Favorite things</p>
+                <ul className="inv-person__chips">
+                  {p.favorites.map((fav) => (
+                    <li key={fav} className="inv-person__chip">
+                      {fav}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {p.funFact ? (
+              <blockquote className="inv-person__fact">
+                <span className="inv-person__fact-label">Fun fact</span>
+                <p>{p.funFact}</p>
+              </blockquote>
+            ) : null}
           </li>
         ))}
       </ul>

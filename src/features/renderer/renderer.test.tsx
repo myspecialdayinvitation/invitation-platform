@@ -18,6 +18,7 @@ import { SYSTEM_TEMPLATES } from '@/lib/catalog/templates';
 import { InvitationRenderer } from './InvitationRenderer';
 import { sampleRenderModel } from './sample';
 import { contrastRatio, ensureContrast } from './helpers';
+import { normalizeMessengerUrl } from '@/lib/links';
 
 let n = 0;
 function sec(
@@ -167,7 +168,7 @@ describe('InvitationRenderer', () => {
     expect(sectionOrder(container)).toEqual([]);
     unmount();
     render(<InvitationRenderer model={model(sections)} mode="preview" />);
-    expect(screen.getByText(/Add photos in the Content step/)).toBeInTheDocument();
+    expect(screen.getByText(/Add photos or videos in the Content step/)).toBeInTheDocument();
   });
 
   describe('countdown phases', () => {
@@ -503,6 +504,88 @@ describe('stationery (card & envelope) layout', () => {
       expect(tpl?.theme.options.milestoneBadge).not.toBe('none');
       expect(tpl?.theme.options.cardAccents?.length).toBeGreaterThan(0);
     }
+  });
+
+  it('renders Page 2 scattered margin decor matching the card or explicit choice', () => {
+    const m = model(
+      [sec('welcome'), sec('countdown')],
+      { start_at: START, end_at: END, venue_name: 'Garden Pavilion' },
+      { options: { ...DEFAULT_THEME.options, opening: 'stationery', ornament: 'crown', pageDecor: 'auto' } },
+    );
+    const { unmount } = render(<InvitationRenderer model={m} mode="preview" skipOpening />);
+    expect(screen.getByTestId('page-margin-decor')).toHaveAttribute('data-decor', 'clouds');
+    expect(screen.getByTestId('countdown-frame')).toHaveAttribute('data-frame', m.theme.options.frame);
+    unmount();
+    const mNone = model(
+      [sec('welcome')],
+      {},
+      { options: { ...DEFAULT_THEME.options, opening: 'stationery', ornament: 'crown', pageDecor: 'none' } },
+    );
+    render(<InvitationRenderer model={mNone} mode="preview" skipOpening />);
+    expect(screen.queryByTestId('page-margin-decor')).toBeNull();
+  });
+
+  it('renders enriched Meet the Celebrant fields (nickname, milestone, favorites, fun fact)', () => {
+    const m = st([
+      sec('celebrant', {
+        people: [
+          {
+            name: 'Amara',
+            role: 'Birthday Girl',
+            nickname: 'Little Princess',
+            milestone: 'Turning 1!',
+            favorites: 'Strawberries, Music, Peek-a-boo',
+            funFact: 'She loves clapping to Happy Birthday.',
+          },
+        ],
+      }),
+    ]);
+    render(<InvitationRenderer model={m} mode="preview" skipOpening />);
+    const card = screen.getByTestId('celebrant-card');
+    expect(card).toHaveTextContent('Turning 1!');
+    expect(card).toHaveTextContent('Little Princess');
+    expect(card).toHaveTextContent('Strawberries');
+    expect(card).toHaveTextContent('Peek-a-boo');
+    expect(card).toHaveTextContent('She loves clapping to Happy Birthday.');
+  });
+
+  it('renders framed collage gallery with photos and embedded video (no autoplay with sound)', () => {
+    const m = st([
+      sec('gallery', {
+        layout: 'collage',
+        images: [
+          { url: 'https://example.com/a.jpg', alt: 'First smile' },
+          { url: 'https://example.com/b.jpg', alt: 'Cake smash' },
+        ],
+        videos: [{ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', title: 'First year montage' }],
+      }),
+    ]);
+    render(<InvitationRenderer model={m} mode="preview" skipOpening />);
+    const collage = screen.getByTestId('gallery-collage');
+    expect(collage).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open photo: First smile' })).toBeInTheDocument();
+    // YouTube uses a click-to-play facade before creating an iframe (never autoplays with sound).
+    expect(screen.getByRole('button', { name: 'Play video: First year montage' })).toBeInTheDocument();
+    expect(collage.querySelector('iframe')).toBeNull();
+  });
+
+  it('renders Messenger RSVP confirmation option and normalizes handles cleanly', () => {
+    expect(normalizeMessengerUrl('anna.santos')).toBe('https://m.me/anna.santos');
+    expect(normalizeMessengerUrl('@anna.santos')).toBe('https://m.me/anna.santos');
+    expect(normalizeMessengerUrl('https://www.messenger.com/t/anna.santos')).toBe('https://m.me/anna.santos');
+    expect(normalizeMessengerUrl('https://facebook.com/anna.santos')).toBe('https://m.me/anna.santos');
+    expect(normalizeMessengerUrl('not valid!!')).toBeNull();
+
+    const m = st([
+      sec('rsvp', {
+        messengerEnabled: true,
+        messengerHandle: 'anna.santos',
+        messengerNote: 'Message Mommy Anna instead!',
+      }),
+    ]);
+    render(<InvitationRenderer model={m} mode="preview" skipOpening />);
+    expect(screen.getByTestId('rsvp-messenger-btn')).toBeInTheDocument();
+    expect(screen.getByText('Message Mommy Anna instead!')).toBeInTheDocument();
   });
 });
 
