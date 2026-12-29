@@ -69,6 +69,7 @@ test.describe('invitation renderer (template samples)', () => {
   });
 
   test('every template renders without errors or horizontal overflow at 360px', async ({ page }) => {
+    test.setTimeout(120_000); // 14 templates, each with its opening animation
     await page.setViewportSize({ width: 360, height: 780 });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
