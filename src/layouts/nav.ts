@@ -142,7 +142,7 @@ export const NAV_GROUPS: NavGroup[] = [
         to: '/admin/trash',
         icon: Trash2,
         milestone: 'M3',
-        ready: false,
+        ready: true,
         description: 'Restore or permanently delete removed invitations.',
       },
       {

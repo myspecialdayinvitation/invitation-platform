@@ -131,7 +131,7 @@ export function DesignStep({
   return (
     <div className="space-y-5">
       <SectionCard title="Colors" description="Start from a palette, then fine-tune any color.">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Palettes">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-3" role="radiogroup" aria-label="Palettes">
           {PALETTE_CHOICES.map((p) => {
             const active = samePalette(p.palette, theme.palette);
             return (
