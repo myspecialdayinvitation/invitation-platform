@@ -1,0 +1,314 @@
+import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  DEFAULT_RSVP,
+  EMPTY_EVENT,
+  type EventInfo,
+  type RenderModel,
+  type SectionInstance,
+} from '@/features/invitations/model';
+import { DEFAULT_THEME, type ThemeSettings } from '@/features/theme/model';
+import { SYSTEM_TEMPLATES } from '@/lib/catalog/templates';
+import { InvitationRenderer } from './InvitationRenderer';
+import { sampleRenderModel } from './sample';
+import { contrastRatio, ensureContrast } from './helpers';
+
+let n = 0;
+function sec(
+  type: string,
+  content: Record<string, unknown> = {},
+  extra: Partial<SectionInstance> = {},
+): SectionInstance {
+  n += 1;
+  return { id: `s${n}`, type, title: `${type} title`, is_visible: true, content, ...extra };
+}
+
+function model(
+  sections: SectionInstance[],
+  event: Partial<EventInfo> = {},
+  theme: Partial<ThemeSettings> = {},
+): RenderModel {
+  return {
+    invitation: {
+      id: 'inv-1',
+      slug: 'sofia-turns-one',
+      title: "Sofia's Party",
+      status: 'draft',
+      categoryGroup: 'birthdays',
+    },
+    event: { ...EMPTY_EVENT, celebrant_name: 'Sofia', ...event },
+    theme: { ...DEFAULT_THEME, animation_level: 'none', ...theme },
+    sections,
+    program: [],
+    rsvp: { ...DEFAULT_RSVP },
+  };
+}
+
+const START = '2027-02-14T07:00:00.000Z'; // 3:00 PM Manila
+const END = '2027-02-14T11:00:00.000Z';
+
+function sectionOrder(container: HTMLElement): string[] {
+  return [...container.querySelectorAll<HTMLElement>('[data-section]')].map((el) => el.dataset.section ?? '');
+}
+
+describe('InvitationRenderer', () => {
+  it('renders visible sections in order and skips hidden ones', () => {
+    const m = model(
+      [
+        sec('hero', { headline: '' }),
+        sec('welcome', { body: 'Hidden message' }, { is_visible: false }),
+        sec('custom_text', { body: 'Hello there' }),
+        sec('footer', { signature: 'Mommy & Daddy' }),
+      ],
+      { start_at: START, end_at: END },
+    );
+    const { container } = render(
+      <InvitationRenderer model={m} mode="public" now={new Date('2027-01-01T00:00:00Z')} />,
+    );
+    expect(sectionOrder(container)).toEqual(['hero', 'custom_text', 'footer']);
+    expect(screen.queryByText('Hidden message')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sofia');
+    expect(screen.getByTestId('invitation')).toHaveAttribute('data-mode', 'public');
+  });
+
+  it('shows couple names for weddings', () => {
+    const m = model([sec('hero')], {
+      celebrant_name: null,
+      couple_name_1: 'Isabel',
+      couple_name_2: 'Rafael',
+    });
+    render(<InvitationRenderer model={m} mode="public" />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Isabel.*and.*Rafael/);
+  });
+
+  it('hides placeholder sections in public mode and labels them in preview', () => {
+    const sections = [sec('hero'), sec('rsvp'), sec('wishes'), sec('qr_code')];
+    const { container, unmount } = render(<InvitationRenderer model={model(sections)} mode="public" />);
+    expect(screen.queryByTestId('placeholder-rsvp')).toBeNull();
+    expect(sectionOrder(container)).toEqual(['hero']);
+    unmount();
+    render(<InvitationRenderer model={model(sections)} mode="preview" />);
+    expect(screen.getByTestId('placeholder-rsvp')).toHaveTextContent('RSVP form - available in M6');
+    expect(screen.getByTestId('placeholder-wishes')).toHaveTextContent('Wishes wall - available in M6');
+    expect(screen.getByTestId('placeholder-qr_code')).toHaveTextContent('QR code - available in M7');
+  });
+
+  it('renders empty sections as hints only in preview', () => {
+    const sections = [sec('gallery', { images: [] })];
+    const { container, unmount } = render(<InvitationRenderer model={model(sections)} mode="public" />);
+    expect(sectionOrder(container)).toEqual([]);
+    unmount();
+    render(<InvitationRenderer model={model(sections)} mode="preview" />);
+    expect(screen.getByText(/Add photos in the Content step/)).toBeInTheDocument();
+  });
+
+  describe('countdown phases', () => {
+    const sections = [sec('countdown', { liveMessage: 'Party time!', endedMessage: 'Thanks for coming!' })];
+    const ev = { start_at: START, end_at: END };
+
+    it('upcoming shows days/hours/minutes/seconds', () => {
+      render(
+        <InvitationRenderer
+          model={model(sections, ev)}
+          mode="public"
+          now={new Date('2027-02-12T06:58:30Z')}
+        />,
+      );
+      const cd = screen.getByTestId('countdown');
+      expect(cd).toHaveAttribute('data-phase', 'upcoming');
+      expect(cd.querySelector('[data-unit="days"]')).toHaveTextContent('2');
+      expect(cd.querySelector('[data-unit="hours"]')).toHaveTextContent('00');
+      expect(cd.querySelector('[data-unit="minutes"]')).toHaveTextContent('01');
+      expect(cd.querySelector('[data-unit="seconds"]')).toHaveTextContent('30');
+    });
+
+    it('hides seconds when showSeconds is off', () => {
+      const s = [sec('countdown', { showSeconds: false })];
+      render(
+        <InvitationRenderer model={model(s, ev)} mode="public" now={new Date('2027-02-01T00:00:00Z')} />,
+      );
+      expect(screen.getByTestId('countdown').querySelector('[data-unit="seconds"]')).toBeNull();
+    });
+
+    it('live and ended show the configured messages', () => {
+      const { unmount } = render(
+        <InvitationRenderer
+          model={model(sections, ev)}
+          mode="public"
+          now={new Date('2027-02-14T08:00:00Z')}
+        />,
+      );
+      expect(screen.getByTestId('countdown')).toHaveAttribute('data-phase', 'live');
+      expect(screen.getByText('Party time!')).toBeInTheDocument();
+      unmount();
+      render(
+        <InvitationRenderer
+          model={model(sections, ev)}
+          mode="public"
+          now={new Date('2027-02-15T00:00:00Z')}
+        />,
+      );
+      expect(screen.getByTestId('countdown')).toHaveAttribute('data-phase', 'ended');
+      expect(screen.getByText('Thanks for coming!')).toBeInTheDocument();
+    });
+
+    it('unscheduled is hidden publicly and hinted in preview', () => {
+      const { unmount } = render(<InvitationRenderer model={model(sections)} mode="public" />);
+      expect(screen.queryByTestId('countdown')).toBeNull();
+      unmount();
+      render(<InvitationRenderer model={model(sections)} mode="preview" />);
+      expect(screen.getByTestId('countdown')).toHaveAttribute('data-phase', 'unscheduled');
+    });
+  });
+
+  describe('venue directions', () => {
+    const links = () => ({
+      google: screen.getByRole('link', { name: /Google Maps/ }).getAttribute('href') ?? '',
+      apple: screen.getByRole('link', { name: /Apple Maps/ }).getAttribute('href') ?? '',
+      waze: screen.getByRole('link', { name: /Waze/ }).getAttribute('href') ?? '',
+    });
+
+    it('uses event latitude/longitude when set', () => {
+      render(
+        <InvitationRenderer
+          model={model([sec('venue')], {
+            venue_name: 'The Garden Pavilion',
+            address: 'Makati',
+            latitude: 14.5547,
+            longitude: 121.0244,
+          })}
+          mode="public"
+        />,
+      );
+      const l = links();
+      expect(l.google).toBe('https://www.google.com/maps/dir/?api=1&destination=14.5547%2C121.0244');
+      expect(l.apple).toBe('https://maps.apple.com/?daddr=14.5547%2C121.0244');
+      expect(l.waze).toBe('https://waze.com/ul?ll=14.5547%2C121.0244&navigate=yes');
+      expect(screen.getByTitle(/Map of The Garden Pavilion/)).toHaveAttribute('loading', 'lazy');
+    });
+
+    it('parses coordinates from the maps link', () => {
+      render(
+        <InvitationRenderer
+          model={model([sec('venue')], {
+            venue_name: 'Hall',
+            maps_url: 'https://www.google.com/maps/place/X/@14.6,121.05,17z',
+          })}
+          mode="public"
+        />,
+      );
+      expect(links().waze).toBe('https://waze.com/ul?ll=14.6%2C121.05&navigate=yes');
+    });
+
+    it('falls back to venue + address query', () => {
+      render(
+        <InvitationRenderer
+          model={model([sec('venue')], { venue_name: 'Blue Hall', address: 'Pasay City' })}
+          mode="public"
+        />,
+      );
+      const l = links();
+      expect(l.google).toContain('destination=Blue%20Hall%2C%20Pasay%20City');
+      expect(l.waze).toBe('https://waze.com/ul?q=Blue%20Hall%2C%20Pasay%20City&navigate=yes');
+    });
+  });
+
+  it('event details shows time in the event time zone and calendar buttons', () => {
+    render(
+      <InvitationRenderer
+        model={model([sec('event_details')], { start_at: START, end_at: END, time_zone: 'Asia/Manila' })}
+        mode="public"
+      />,
+    );
+    expect(screen.getByText('Sunday, February 14, 2027')).toBeInTheDocument();
+    expect(screen.getByText(/3:00\s?PM – 7:00\s?PM/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Google Calendar/ }).getAttribute('href')).toContain(
+      'calendar.google.com',
+    );
+    expect(screen.getByRole('button', { name: /Apple \/ Outlook/ })).toBeInTheDocument();
+  });
+
+  it('video never autoplays before a click', () => {
+    const { container } = render(
+      <InvitationRenderer
+        model={model([
+          sec('custom_video', { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', caption: 'Our film' }),
+          sec('video', { videos: [{ url: 'https://vimeo.com/123456789', title: 'Vimeo clip' }] }),
+        ])}
+        mode="public"
+      />,
+    );
+    expect(container.innerHTML).not.toMatch(/autoplay=1/);
+    expect(container.querySelector('iframe[src*="youtube"]')).toBeNull();
+    const vimeo = container.querySelector<HTMLIFrameElement>('iframe[src*="vimeo"]');
+    expect(vimeo?.getAttribute('src')).not.toMatch(/autoplay/);
+    expect(vimeo).toHaveAttribute('loading', 'lazy');
+    fireEvent.click(screen.getByRole('button', { name: /Play video: Our film/ }));
+    const yt = container.querySelector<HTMLIFrameElement>('iframe[src*="youtube-nocookie.com"]');
+    expect(yt).not.toBeNull();
+  });
+
+  it('lightbox supports keyboard navigation, counter and Escape', async () => {
+    const images = ['a', 'b', 'c'].map((x) => ({
+      url: `https://example.com/${x}.jpg`,
+      alt: `Photo ${x}`,
+      caption: '',
+    }));
+    render(<InvitationRenderer model={model([sec('gallery', { images })])} mode="public" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open photo: Photo a' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Photo viewer' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(within(dialog).getByText('1 / 3')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: /Close/ })).toHaveFocus();
+    fireEvent.keyDown(dialog, { key: 'ArrowRight' });
+    expect(within(dialog).getByText('2 / 3')).toBeInTheDocument();
+    fireEvent.keyDown(dialog, { key: 'ArrowLeft' });
+    fireEvent.keyDown(dialog, { key: 'ArrowLeft' });
+    expect(within(dialog).getByText('3 / 3')).toBeInTheDocument();
+    expect(within(dialog).getByRole('img')).toHaveAttribute('alt', 'Photo c');
+    // focus trap: Tab from the last button wraps to the first
+    const buttons = within(dialog).getAllByRole('button');
+    buttons[buttons.length - 1]!.focus();
+    fireEvent.keyDown(dialog, { key: 'Tab' });
+    expect(buttons[0]).toHaveFocus();
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'Photo viewer' })).toBeNull();
+  });
+
+  it('opening screen opens on click and can be skipped', async () => {
+    const sections = [sec('cover', { eyebrow: 'You are invited', seal: 'S' }), sec('hero')];
+    const m = model(sections, {}, { options: { ...DEFAULT_THEME.options, opening: 'envelope' } });
+    const { unmount } = render(<InvitationRenderer model={m} mode="preview" skipOpening />);
+    expect(screen.queryByTestId('open-invitation')).toBeNull();
+    unmount();
+    render(<InvitationRenderer model={m} mode="public" />);
+    const btn = screen.getByTestId('open-invitation');
+    expect(btn).toHaveAccessibleName(/Open the invitation/);
+    expect(document.body.style.overflow).toBe('hidden');
+    await act(async () => {
+      fireEvent.click(btn);
+    });
+    await waitFor(() => expect(screen.queryByTestId('open-invitation')).toBeNull());
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('renders every system template sample without errors', () => {
+    for (const t of SYSTEM_TEMPLATES) {
+      const m = sampleRenderModel(t.slug);
+      const { container, unmount } = render(<InvitationRenderer model={m} mode="public" skipOpening />);
+      const order = sectionOrder(container);
+      expect(order[0]).toBe('hero');
+      expect(order).not.toContain('rsvp');
+      expect(container.querySelector('h1')?.textContent?.length).toBeGreaterThan(0);
+      unmount();
+    }
+  });
+});
+
+describe('contrast helper', () => {
+  it('nudges colors until they meet the ratio', () => {
+    const c = ensureContrast('#C9A24A', '#FFFFFF', 4.5);
+    expect(contrastRatio(c, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(ensureContrast('#2B2A28', '#FFFFFF', 4.5)).toBe('#2B2A28');
+  });
+});

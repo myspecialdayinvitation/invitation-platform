@@ -21,7 +21,10 @@ export function PublicInvitationPage() {
       model.event.couple_name_1 && model.event.couple_name_2
         ? `${model.event.couple_name_1} & ${model.event.couple_name_2}`
         : model.event.celebrant_name;
-    document.title = names && !model.invitation.title.includes(names) ? `${model.invitation.title} · ${names}` : model.invitation.title;
+    document.title =
+      names && !model.invitation.title.includes(names)
+        ? `${model.invitation.title} · ${names}`
+        : model.invitation.title;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const prevColor = meta?.content;
     if (meta) meta.content = model.theme.palette.background;
@@ -35,7 +38,10 @@ export function PublicInvitationPage() {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#faf8f5]" aria-busy="true">
         <span className="sr-only">Loading invitation…</span>
-        <span className="size-8 animate-spin rounded-full border-2 border-[#d8cfc2] border-t-[#8a3a4a]" aria-hidden />
+        <span
+          className="size-8 animate-spin rounded-full border-2 border-[#d8cfc2] border-t-[#8a3a4a]"
+          aria-hidden
+        />
       </div>
     );
   }
@@ -72,7 +78,8 @@ export function PublicInvitationPage() {
           className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#1f1a16] px-4 py-2 text-center text-sm text-white"
         >
           <span>
-            Admin preview - this invitation is <strong>{model.invitation.status}</strong>. Guests can’t see it yet.
+            Admin preview - this invitation is <strong>{model.invitation.status}</strong>. Guests can’t see it
+            yet.
           </span>
           <Link to={`/admin/invitations/${model.invitation.id}/edit?step=publish`} className="underline">
             Open in editor

@@ -1,0 +1,255 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { parseVideoUrl } from '@/lib/links';
+import { useRenderer } from '../context';
+import { isHttpUrl, items, str } from '../helpers';
+import { Lightbox, type LightboxImage } from '../Lightbox';
+import { EmptySection, Img, SectionShell, type SectionProps } from './shared';
+
+// ---------------------------------------------------------------------------
+// Gallery
+// ---------------------------------------------------------------------------
+export function GallerySection({ section, content }: SectionProps) {
+  const images: LightboxImage[] = items(content.images)
+    .filter((i) => isHttpUrl(i.url))
+    .map((i, n) => ({
+      src: str(i.url),
+      caption: str(i.caption),
+      alt: str(i.alt) || str(i.caption) || `Photo ${n + 1}`,
+    }));
+  const [open, setOpen] = useState<number | null>(null);
+  if (!images.length) return <EmptySection section={section} hint="Add photos in the Content step." />;
+  const layout = content.layout === 'carousel' || content.layout === 'slideshow' ? content.layout : 'grid';
+  return (
+    <SectionShell section={section}>
+      {layout === 'grid' && <GalleryGrid images={images} onOpen={setOpen} />}
+      {layout === 'carousel' && <GalleryCarousel images={images} onOpen={setOpen} />}
+      {layout === 'slideshow' && <GallerySlideshow images={images} onOpen={setOpen} paused={open !== null} />}
+      {open !== null && (
+        <Lightbox images={images} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
+      )}
+    </SectionShell>
+  );
+}
+
+function Thumb({ img, i, onOpen }: { img: LightboxImage; i: number; onOpen: (i: number) => void }) {
+  return (
+    <button
+      type="button"
+      className="inv-thumb"
+      onClick={() => onOpen(i)}
+      aria-label={`Open photo: ${img.alt}`}
+    >
+      <Img src={img.src} alt="" />
+    </button>
+  );
+}
+
+function GalleryGrid({ images, onOpen }: { images: LightboxImage[]; onOpen: (i: number) => void }) {
+  return (
+    <ul className="inv-gallery" data-count={Math.min(images.length, 7)}>
+      {images.map((img, i) => (
+        <li key={`${img.src}-${i}`}>
+          <Thumb img={img} i={i} onOpen={onOpen} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function GalleryCarousel({ images, onOpen }: { images: LightboxImage[]; onOpen: (i: number) => void }) {
+  const track = useRef<HTMLUListElement | null>(null);
+  const scroll = (dir: number) => {
+    const el = track.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
+  return (
+    <div className="inv-carousel">
+      <ul className="inv-carousel__track" ref={track} tabIndex={0} aria-label="Photos (scroll sideways)">
+        {images.map((img, i) => (
+          <li key={`${img.src}-${i}`} className="inv-carousel__slide">
+            <Thumb img={img} i={i} onOpen={onOpen} />
+            {img.caption && <p className="inv-caption">{img.caption}</p>}
+          </li>
+        ))}
+      </ul>
+      {images.length > 1 && (
+        <div className="inv-carousel__nav">
+          <button
+            type="button"
+            className="inv-icon-btn"
+            aria-label="Scroll photos left"
+            onClick={() => scroll(-1)}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="inv-icon-btn"
+            aria-label="Scroll photos right"
+            onClick={() => scroll(1)}
+          >
+            <ChevronRight aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GallerySlideshow({
+  images,
+  onOpen,
+  paused: externallyPaused,
+}: {
+  images: LightboxImage[];
+  onOpen: (i: number) => void;
+  paused: boolean;
+}) {
+  const { motion, decorative } = useRenderer();
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const canAuto = motion === 'lively' && !decorative && images.length > 1;
+  const current = Math.min(index, images.length - 1);
+  useEffect(() => {
+    if (!canAuto || paused || externallyPaused) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % images.length), 4500);
+    return () => window.clearInterval(id);
+  }, [canAuto, paused, externallyPaused, images.length]);
+  const go = (d: number) => setIndex((i) => (i + d + images.length) % images.length);
+  const img = images[current];
+  return (
+    <div className="inv-slideshow" aria-roledescription="slideshow" aria-label="Photo slideshow">
+      <div className="inv-slideshow__stage">
+        {images.map((im, i) => (
+          <button
+            key={`${im.src}-${i}`}
+            type="button"
+            className={`inv-slide${i === current ? 'is-active' : ''}`}
+            onClick={() => onOpen(i)}
+            aria-label={`Open photo: ${im.alt}`}
+            aria-hidden={i !== current}
+            tabIndex={i === current ? 0 : -1}
+          >
+            <Img src={im.src} alt="" width={1200} height={900} />
+          </button>
+        ))}
+      </div>
+      {img?.caption && <p className="inv-caption">{img.caption}</p>}
+      {images.length > 1 && (
+        <div className="inv-slideshow__controls">
+          <button type="button" className="inv-icon-btn" aria-label="Previous photo" onClick={() => go(-1)}>
+            <ChevronLeft aria-hidden="true" />
+          </button>
+          <span className="inv-slideshow__count" aria-live="polite">
+            {current + 1} / {images.length}
+          </span>
+          {canAuto && (
+            <button
+              type="button"
+              className="inv-icon-btn"
+              aria-pressed={paused}
+              aria-label={paused ? 'Resume slideshow' : 'Pause slideshow'}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+            </button>
+          )}
+          <button type="button" className="inv-icon-btn" aria-label="Next photo" onClick={() => go(1)}>
+            <ChevronRight aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Video (never autoplays with sound before a click)
+// ---------------------------------------------------------------------------
+export function VideoPlayer({ url, title }: { url: string; title: string }) {
+  const { decorative } = useRenderer();
+  const [playing, setPlaying] = useState(false);
+  const v = parseVideoUrl(url);
+  if (!v) return null;
+  const label = title || 'Video';
+  if (v.provider === 'youtube') {
+    if (playing && !decorative) {
+      return (
+        <div className="inv-video">
+          <iframe
+            src={`${v.embedUrl}&autoplay=1`}
+            title={label}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+      );
+    }
+    return (
+      <div className="inv-video">
+        <button
+          type="button"
+          className="inv-video__facade"
+          onClick={() => setPlaying(true)}
+          aria-label={`Play video: ${label}`}
+        >
+          <img src={v.thumbnailUrl} alt="" loading="lazy" decoding="async" width={480} height={360} />
+          <span className="inv-video__play" aria-hidden="true">
+            <Play />
+          </span>
+        </button>
+      </div>
+    );
+  }
+  if (decorative) return <div className="inv-video inv-video--ph" aria-hidden="true" />;
+  return (
+    <div className="inv-video">
+      <iframe
+        src={v.embedUrl}
+        title={label}
+        loading="lazy"
+        allow="fullscreen; picture-in-picture"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    </div>
+  );
+}
+
+export function VideoSection({ section, content }: SectionProps) {
+  const videos = items(content.videos)
+    .map((v) => ({ url: str(v.url), title: str(v.title) }))
+    .filter((v) => parseVideoUrl(v.url));
+  if (!videos.length)
+    return <EmptySection section={section} hint="Add YouTube or Vimeo links in the Content step." />;
+  return (
+    <SectionShell section={section}>
+      <div className="inv-videos">
+        {videos.map((v, i) => (
+          <figure key={`${v.url}-${i}`} className="inv-video-fig">
+            <VideoPlayer url={v.url} title={v.title} />
+            {v.title && <figcaption className="inv-caption">{v.title}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </SectionShell>
+  );
+}
+
+export function CustomVideoSection({ section, content }: SectionProps) {
+  const url = str(content.url);
+  if (!parseVideoUrl(url))
+    return <EmptySection section={section} hint="Add a YouTube or Vimeo link in the Content step." />;
+  const caption = str(content.caption);
+  return (
+    <SectionShell section={section}>
+      <figure className="inv-video-fig">
+        <VideoPlayer url={url} title={caption || section.title || 'Featured video'} />
+        {caption && <figcaption className="inv-caption">{caption}</figcaption>}
+      </figure>
+    </SectionShell>
+  );
+}
