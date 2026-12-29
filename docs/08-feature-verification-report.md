@@ -11,15 +11,15 @@ Status of **every requirement in the product specification (sections 2–18)**, 
 
 ## Evidence: final test runs
 
-| Suite                                                             | Command                                            | Result                         |
-| ----------------------------------------------------------------- | -------------------------------------------------- | ------------------------------ |
-| Unit + component (Vitest)                                         | `npm test`                                         | **184 / 184 passed (14 files)**                 |
-| Database (pgTAP: RLS, constraints, functions)                     | `npm run test:db`                                  | **232 / 232 assertions passed (5 files)**                  |
-| End-to-end (Playwright, local Supabase, Desktop Chrome + Pixel 7) | `npm run test:e2e`                                 | **56 / 56 passed in one full run (15 spec files: 49 desktop + 7 mobile), 6.2 min**                    |
-| Live smoke (deployed site, read-only)                             | `npx playwright test -c playwright.live.config.ts` | **see “Live verification” below**                   |
-| Lint / types                                                      | `npm run lint`, `npm run typecheck`                | clean                          |
-| Dependency audit                                                  | `npm audit`                                        | 0 vulnerabilities              |
-| Secret scan (full git history)                                    | `gitleaks git`                                     | no leaks (35 commits) |
+| Suite                                                             | Command                                            | Result                                                                             |
+| ----------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Unit + component (Vitest)                                         | `npm test`                                         | **184 / 184 passed (14 files)**                                                    |
+| Database (pgTAP: RLS, constraints, functions)                     | `npm run test:db`                                  | **232 / 232 assertions passed (5 files)**                                          |
+| End-to-end (Playwright, local Supabase, Desktop Chrome + Pixel 7) | `npm run test:e2e`                                 | **56 / 56 passed in one full run (15 spec files: 49 desktop + 7 mobile), 6.2 min** |
+| Live smoke (deployed site, read-only)                             | `npx playwright test -c playwright.live.config.ts` | **see “Live verification” below**                                                  |
+| Lint / types                                                      | `npm run lint`, `npm run typecheck`                | clean                                                                              |
+| Dependency audit                                                  | `npm audit`                                        | 0 vulnerabilities                                                                  |
+| Secret scan (full git history)                                    | `gitleaks git`                                     | no leaks (35 commits)                                                              |
 
 Test files referenced below: `e2e/*.spec.ts` (Playwright), `src/**/*.test.ts(x)` (Vitest), `supabase/tests/*.test.sql` (pgTAP).
 
@@ -233,3 +233,12 @@ All seven phases delivered (M1–M8). Phase 7 deployment: GitHub Pages workflow 
 2. **Instant link-preview refresh (optional):** create a fine-grained GitHub token (this repository only, _Contents: read and write_) and add it as the Supabase secret `GITHUB_DISPATCH_TOKEN`. Without it previews refresh within ~30 minutes.
 3. **Backups:** download a backup from _Backup & recovery_ regularly and store it privately.
 4. **Privacy:** review the `/privacy` text with whoever acts as your Data Protection Officer; set the retention days in Settings.
+
+## Live verification (deployed site, 2026-12-29)
+
+- Supabase (project `wqydewbxutnlazshutxq`, `ap-northeast-1`): migrations `20261229001000` and `20261229001100` applied through the Management API; Edge Functions `submit-rsvp` (v2) and `trigger-publish` (v1) deployed, `verify_jwt=false` (each verifies what it needs itself).
+- Remote checks with the public anon key: anon REST lists only public invitations; `wishes` is not readable by anon except the granted display columns (`guest_id` → permission denied); `submit-rsvp` action `invitation` works; `trigger-publish` refuses non-admins (403); CORS allows only the Pages origin.
+- GitHub Actions deploy of `main`: lint, unit tests, build, **“Pre-render link previews”** and **“Security headers check”** steps green.
+- `https://myspecialdayinvitation.github.io/invitation-platform/invite/amara-turns-one/` is a generated static page with `og:title` “Amara's 1st Birthday · Amara Celeste”, the default preview image (the invitation has no cover/hero photo) and a correct canonical/og:url.
+- Live smoke `e2e-live/smoke.spec.ts` (read-only, desktop + mobile): **8 / 8 passed** — admin redirect to login + CSP meta, OG page boots the SPA without CSP violations, friendly not-found page, public privacy notice, default images and SPA redirect scripts deployed. No data was created on the live project.
+- Not verified live: instant link-preview refresh (no `GITHUB_DISPATCH_TOKEN`), email (no Resend key), real Messenger/Viber/WhatsApp crawler rendering of the preview (only the HTML tags were checked).

@@ -40,7 +40,14 @@ test('pre-rendered link-preview page has Open Graph tags and boots the invitatio
   const open = page.getByTestId('open-invitation');
   if (await open.isVisible({ timeout: 10_000 }).catch(() => false)) await open.click();
   await expect(page.getByTestId('invitation')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole('heading', { level: 1 })).not.toBeEmpty();
+  // the SPA loaded the invitation from Supabase (works even for an invitation with no sections yet)
+  await expect(page).not.toHaveTitle('My Special Day', { timeout: 15_000 });
+  expect(await page.title()).toBe(
+    html
+      .match(/<title>([^<]*)<\/title>/)![1]!
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&'),
+  );
   expect(csp).toEqual([]);
 });
 
