@@ -1,0 +1,36 @@
+name: Keep Supabase active
+
+# Free Supabase projects pause after 7 days without activity. This makes a
+# tiny read-only request twice a week. It only uses the PUBLIC anon key
+# (repository variables) and reads data that is public by design.
+on:
+  schedule:
+    - cron: '17 3 * * 1,4' # Mondays and Thursdays, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Repository variables VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be set."
+            exit 1
+          fi
+          status=$(curl -sS -o /tmp/body.json -w '%{http_code}' \
+            "$SUPABASE_URL/rest/v1/invitations?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY")
+          echo "HTTP $status"
+          if [ "$status" != "200" ]; then
+            cat /tmp/body.json
+            echo "::error::Supabase did not respond with 200. If the project is paused, restore it from the Supabase dashboard."
+            exit 1
+          fi
