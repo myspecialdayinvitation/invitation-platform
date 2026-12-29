@@ -21,7 +21,7 @@ test.describe('dashboard', () => {
 
     await nav.getByRole('link', { name: /Invitations/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Invitations' })).toBeVisible();
-    await expect(page.getByText('Coming in milestone M3')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New invitation' })).toBeVisible();
 
     await nav.getByRole('link', { name: /Media library/ }).click();
     await expect(page.getByText('Coming in milestone M5')).toBeVisible();
