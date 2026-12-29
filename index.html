@@ -291,6 +291,9 @@
       main { padding-top: 48px; }
       .details { grid-template-columns: 1fr 1fr; }
     }
+    @media (max-width: 600px) {
+      .music-btn { width: 44px; height: 44px; font-size: 1.1rem; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); opacity: .9; }
+    }
     @media (max-width: 380px) {
       .countdown { gap: 6px; }
       .grid-2 { grid-template-columns: 1fr; }
