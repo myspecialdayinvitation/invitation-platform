@@ -49,6 +49,13 @@ export const SECTION_TYPES = [
   { key: 'thank_you', label: 'Thank-you note', essential: false },
   { key: 'qr_code', label: 'QR code', essential: false },
   { key: 'reminders', label: 'Reminders / house rules', essential: false },
+  // added in M4
+  { key: 'story', label: 'Our story / first-year story', essential: false },
+  { key: 'ceremony', label: 'Ceremony details', essential: false },
+  { key: 'reception', label: 'Reception details', essential: false },
+  { key: 'custom_text', label: 'Custom text', essential: false },
+  { key: 'custom_image', label: 'Custom image', essential: false },
+  { key: 'custom_video', label: 'Custom video', essential: false },
 ] as const satisfies readonly SectionTypeDef[];
 
 export type SectionTypeKey = (typeof SECTION_TYPES)[number]['key'];

@@ -92,6 +92,13 @@ export const FONT_PAIR_PRESETS = [
     body: { family: 'Lora', weights: [400, 500], fallback: 'serif' },
     mood: 'Warm and rustic - barn weddings, intimate dinners',
   },
+  {
+    key: 'yeseva-one-poppins',
+    label: 'Yeseva One + Poppins',
+    heading: { family: 'Yeseva One', weights: [400], fallback: 'serif' },
+    body: { family: 'Poppins', weights: [300, 400, 500], fallback: 'sans-serif' },
+    mood: 'Sunny and bold - tropical, beach and resort parties',
+  },
 ] as const satisfies readonly FontPairPreset[];
 
 export type FontPairKey = (typeof FONT_PAIR_PRESETS)[number]['key'];
