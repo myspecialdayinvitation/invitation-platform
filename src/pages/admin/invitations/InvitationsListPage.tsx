@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Search,
   Share2,
+  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react';
@@ -37,20 +38,14 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui/Feedback';
 import { ActionsMenu } from '@/components/ui/Menu';
+import { SubTabs } from '@/components/ui/SubTabs';
+import { EVENT_TABS } from '@/layouts/areaTabs';
 import { EventWhen, StatusBadge } from './bits';
 import { DuplicateDialog, TypedDeleteDialog } from './dialogs';
 import { ShareDialog } from '@/features/sharing/ShareWidgets';
 import { eventSummaryLine } from '@/features/sharing/og';
 import { publicInvitationUrl } from '@/lib/links';
 import { requestSiteRebuild } from '@/lib/publishHook';
-
-const TABS: { key: InvitationTab; label: string; to: string }[] = [
-  { key: 'all', label: 'All', to: '/admin/invitations' },
-  { key: 'drafts', label: 'Drafts', to: '/admin/invitations/drafts' },
-  { key: 'published', label: 'Published', to: '/admin/invitations/published' },
-  { key: 'archived', label: 'Archived', to: '/admin/invitations/archived' },
-  { key: 'trash', label: 'Trash', to: '/admin/trash' },
-];
 
 const SORTS: { value: InvitationSort; label: string }[] = [
   { value: 'updated_desc', label: 'Recently edited' },
@@ -136,6 +131,9 @@ export function InvitationsListPage() {
   };
 
   const filtersActive = !!(search || categoryId || from || to);
+  const filterCount = [categoryId, from, to].filter(Boolean).length + (sort !== 'updated_desc' ? 1 : 0);
+  // Phones: category, sort and dates fold away behind "Filters" (open when any is set).
+  const [showFilters, setShowFilters] = useState(filterCount > 0);
   const rows = list.data?.rows ?? [];
   const total = list.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -149,7 +147,7 @@ export function InvitationsListPage() {
     [categories.data],
   );
 
-  const title = tab === 'trash' ? 'Trash' : 'Invitations';
+  const title = tab === 'trash' ? 'Trash' : 'My events';
 
   return (
     <>
@@ -158,51 +156,55 @@ export function InvitationsListPage() {
         description={
           tab === 'trash'
             ? 'Invitations moved to the trash. Restore them or delete them permanently.'
-            : 'Create, edit, publish and organise your invitations.'
+            : 'All your invitations: drafts, live and archived.'
         }
         actions={
-          <Button icon={<Plus className="size-4" />} onClick={() => navigate('/admin/invitations/new')}>
+          <Button
+            icon={<Plus className="size-4" />}
+            className="max-lg:hidden"
+            onClick={() => navigate('/admin/invitations/new')}
+          >
             New invitation
           </Button>
         }
       />
 
-      <nav aria-label="Invitation status" className="-mx-1 mb-4 flex gap-1 overflow-x-auto px-1 pb-1">
-        {TABS.map((t) => (
-          <Link
-            key={t.key}
-            to={{ pathname: t.to, search: '' }}
-            aria-current={t.key === tab ? 'page' : undefined}
-            className={cn(
-              'rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
-              t.key === tab ? 'bg-ink text-white' : 'text-ink-soft hover:bg-sunken',
-            )}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+      <SubTabs label="Invitation status" tabs={EVENT_TABS} className="mb-6" />
 
       <Card>
-        <div className="border-line grid gap-3 border-b px-4 py-3.5 sm:px-5 md:grid-cols-[1fr_auto_auto]">
-          <label className="relative">
-            <span className="sr-only">Search invitations</span>
-            <Search
-              className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-              aria-hidden
-            />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search by title or link"
-              className="border-line-strong bg-surface focus:border-accent focus:ring-accent/15 h-10 w-full rounded-xl border pr-3 pl-9 text-sm focus:ring-3 focus:outline-none"
-            />
-          </label>
+        <div className="border-line grid gap-3 border-b px-4 py-4 sm:px-6 md:grid-cols-[1fr_auto_auto]">
+          <div className="flex gap-2">
+            <label className="relative flex-1">
+              <span className="sr-only">Search invitations</span>
+              <Search
+                className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+                aria-hidden
+              />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search by title or link"
+                className="border-line-strong bg-surface focus:border-accent focus:ring-accent/12 h-11 w-full rounded-lg border pr-3 pl-9 text-sm focus:ring-3 focus:outline-none"
+              />
+            </label>
+            <Button
+              variant="secondary"
+              className="md:hidden"
+              icon={<SlidersHorizontal className="size-4" />}
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters((v) => !v)}
+            >
+              Filters{filterCount ? ` (${filterCount})` : ''}
+            </Button>
+          </div>
           <select
             value={categoryId}
             onChange={(e) => setParam('category', e.target.value)}
-            className="border-line-strong bg-surface h-10 rounded-xl border px-3 text-sm"
+            className={cn(
+              'border-line-strong bg-surface h-11 rounded-lg border px-3 text-sm',
+              !showFilters && 'max-md:hidden',
+            )}
             aria-label="Filter by category"
           >
             <option value="">All categories</option>
@@ -219,7 +221,10 @@ export function InvitationsListPage() {
           <select
             value={sort}
             onChange={(e) => setParam('sort', e.target.value)}
-            className="border-line-strong bg-surface h-10 rounded-xl border px-3 text-sm"
+            className={cn(
+              'border-line-strong bg-surface h-11 rounded-lg border px-3 text-sm',
+              !showFilters && 'max-md:hidden',
+            )}
             aria-label="Sort invitations"
           >
             {SORTS.map((s) => (
@@ -228,14 +233,19 @@ export function InvitationsListPage() {
               </option>
             ))}
           </select>
-          <div className="flex flex-wrap items-center gap-2 text-sm md:col-span-3">
+          <div
+            className={cn(
+              'flex flex-wrap items-center gap-2 text-sm md:col-span-3',
+              !showFilters && 'max-md:hidden',
+            )}
+          >
             <span className="text-muted">Event date</span>
             <input
               type="date"
               aria-label="Event date from"
               value={from}
               onChange={(e) => setParam('from', e.target.value)}
-              className="border-line-strong bg-surface h-9 rounded-lg border px-2 text-sm"
+              className="border-line-strong bg-surface h-10 rounded-lg border px-2 text-sm"
             />
             <span className="text-muted">to</span>
             <input
@@ -243,7 +253,7 @@ export function InvitationsListPage() {
               aria-label="Event date to"
               value={to}
               onChange={(e) => setParam('to', e.target.value)}
-              className="border-line-strong bg-surface h-9 rounded-lg border px-2 text-sm"
+              className="border-line-strong bg-surface h-10 rounded-lg border px-2 text-sm"
             />
             {filtersActive ? (
               <Button
@@ -313,7 +323,7 @@ export function InvitationsListPage() {
                 key={item.id}
                 data-testid="invitation-row"
                 data-slug={item.slug}
-                className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-5"
+                className="flex flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:px-6"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -436,7 +446,7 @@ export function InvitationsListPage() {
         )}
 
         {list.data && total > PAGE_SIZE ? (
-          <div className="border-line flex items-center justify-between gap-3 border-t px-4 py-3 text-sm sm:px-5">
+          <div className="border-line flex items-center justify-between gap-3 border-t px-4 py-3 text-sm sm:px-6">
             <span className="text-muted">
               Page {page} of {pages}
             </span>

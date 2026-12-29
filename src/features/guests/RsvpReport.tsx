@@ -16,13 +16,13 @@ function Stat({
   testId?: string;
 }) {
   return (
-    <Card className="p-4">
-      <p className="text-muted text-xs font-medium tracking-wide uppercase">{label}</p>
-      <p className="font-display text-ink mt-1 text-2xl" data-testid={testId}>
+    <div className="px-5 py-4">
+      <p className="text-muted text-sm">{label}</p>
+      <p className="text-ink mt-1 text-2xl font-medium tracking-tight" data-testid={testId}>
         {value}
       </p>
       {hint ? <p className="text-muted mt-0.5 text-xs">{hint}</p> : null}
-    </Card>
+    </div>
   );
 }
 
@@ -44,8 +44,8 @@ function Breakdown({
 }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
-    <Card className="space-y-3 p-4">
-      <h3 className="text-ink text-sm font-semibold">{title}</h3>
+    <Card className="space-y-3 p-5">
+      <h3 className="text-ink text-[0.9375rem] font-medium">{title}</h3>
       {rows.length === 0 ? (
         <p className="text-muted text-sm">{empty}</p>
       ) : (
@@ -78,7 +78,7 @@ export function RsvpReport({
   const rate = responseRate(stats);
   return (
     <div className="space-y-5" data-testid="rsvp-report">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <Card className="divide-line [&>*:nth-child(n+5)]:md:border-line grid grid-cols-2 divide-x divide-y overflow-hidden md:grid-cols-4 md:divide-y-0 [&>*:nth-child(n+5)]:md:border-t">
         <Stat
           label="Invited guests"
           value={stats.guests_total}
@@ -86,12 +86,12 @@ export function RsvpReport({
           testId="stat-invited"
         />
         <Stat
-          label="Attending"
+          label="Coming"
           value={stats.accepted}
           hint={`${stats.attendees_expected} people expected`}
           testId="stat-accepted"
         />
-        <Stat label="Declined" value={stats.declined} testId="stat-declined" />
+        <Stat label="Not coming" value={stats.declined} testId="stat-declined" />
         <Stat
           label="Maybe"
           value={stats.maybe}
@@ -99,7 +99,7 @@ export function RsvpReport({
           testId="stat-maybe"
         />
         <Stat
-          label="Pending"
+          label="Waiting for a reply"
           value={stats.guests_pending}
           hint="Guests on the list who have not replied"
           testId="stat-pending"
@@ -111,20 +111,20 @@ export function RsvpReport({
           testId="stat-rate"
         />
         <Stat
-          label="Total responses"
+          label="Replies"
           value={stats.responses_total}
           hint={`${stats.responses_public} via public link`}
           testId="stat-responses"
         />
         <Stat label="Checked in" value={stats.checked_in_guests} hint={`${stats.checked_in_people} people`} />
-      </div>
+      </Card>
       <div className="grid gap-4 lg:grid-cols-3">
         <Breakdown title="Meal preferences (people)" rows={stats.meals} empty="No meal choices yet." />
         <Breakdown title="Dietary notes" rows={stats.dietary} empty="No dietary notes yet." />
-        <Card className="space-y-3 p-4">
-          <h3 className="text-ink text-sm font-semibold">Recent submissions</h3>
+        <Card className="space-y-3 p-5">
+          <h3 className="text-ink text-[0.9375rem] font-medium">Recent replies</h3>
           {stats.recent.length === 0 ? (
-            <p className="text-muted text-sm">No RSVPs yet.</p>
+            <p className="text-muted text-sm">No replies yet.</p>
           ) : (
             <ul className="space-y-2" data-testid="recent-rsvps">
               {stats.recent.map((r) => (

@@ -110,7 +110,7 @@ export function GuestListPage() {
         description={
           <>
             <Link to="/admin/guests" className="text-accent hover:underline">
-              Guests &amp; RSVPs
+              Guests
             </Link>{' '}
             · {inv?.status ?? '…'}
             {inv?.visibility === 'private' ? ' · private (guest code required)' : ''}
@@ -422,7 +422,7 @@ function GuestsTab({
       ) : (
         <div className="border-line bg-surface overflow-x-auto rounded-2xl border">
           <table className="w-full text-sm" data-testid="guest-table">
-            <thead className="bg-canvas text-muted text-left text-xs uppercase">
+            <thead className="bg-canvas text-muted text-left text-sm">
               <tr>
                 <th className="w-10 px-3 py-2">
                   <input

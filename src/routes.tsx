@@ -92,6 +92,10 @@ const pageRoutes: RouteObject[] = [
         lazy: lazyPage(() => import('@/pages/admin/invitations/UpcomingEventsPage'), 'UpcomingEventsPage'),
       },
       {
+        path: 'designs',
+        lazy: lazyPage(() => import('@/pages/admin/design/DesignsHubPage'), 'DesignsHubPage'),
+      },
+      {
         path: 'templates',
         lazy: lazyPage(() => import('@/pages/admin/templates/TemplatesPage'), 'TemplatesPage'),
       },

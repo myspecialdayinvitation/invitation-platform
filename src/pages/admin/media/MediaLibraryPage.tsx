@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog, Dialog } from '@/components/ui/Dialog';
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui/Feedback';
+import { SubTabs } from '@/components/ui/SubTabs';
+import { DESIGN_TABS } from '@/layouts/areaTabs';
 import { TextField } from '@/components/ui/Field';
 import { useAsync } from '@/hooks/useAsync';
 import { addEmbed, deleteMedia, listMedia, MediaInUseError, type MediaItem } from '@/lib/api/media';
@@ -141,6 +143,7 @@ export function MediaLibraryPage() {
           </>
         }
       />
+      <SubTabs label="Designs" tabs={DESIGN_TABS} />
       <nav className="border-line mb-5 flex gap-1 overflow-x-auto border-b" aria-label="Media sections">
         {TABS.map((t) => (
           <NavLink

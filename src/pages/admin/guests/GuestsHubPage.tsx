@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Download, Search, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui/Feedback';
+import { SubTabs } from '@/components/ui/SubTabs';
+import { GUEST_TABS } from '@/layouts/areaTabs';
 import { useAsync } from '@/hooks/useAsync';
 import { fetchRsvpStats, listInvitationOptions, listResponses } from '@/lib/api/guests';
 import { formatDateTime } from '@/lib/utils';
@@ -38,8 +40,8 @@ export function GuestsHubPage() {
   return (
     <>
       <PageHeader
-        title="Guests & RSVPs"
-        description="Guest lists, personal links, responses and check-in for each invitation. Guest data is only visible to administrators."
+        title="Guests"
+        description="Guest lists, personal links, replies and check-in for each event. Only you can see guest details."
         actions={
           <Button
             variant="secondary"
@@ -47,10 +49,11 @@ export function GuestsHubPage() {
             loading={exporting}
             onClick={() => void exportAll()}
           >
-            Export all responses
+            Export all replies
           </Button>
         }
       />
+      <SubTabs label="Guests" tabs={GUEST_TABS} />
       <section className="space-y-3" aria-labelledby="overall">
         <h2 id="overall" className="text-ink text-base font-semibold">
           All invitations

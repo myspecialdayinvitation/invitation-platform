@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { downloadDataUrl, downloadText, qrFileName, qrPngDataUrl, qrSvg } from './qr';
+import { recordShareActivity } from './shareTracking';
 import {
   GUEST_TEMPLATES,
   SHARE_TARGETS,
@@ -33,7 +34,17 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-function CopyButton({ text, label, testId }: { text: string; label: string; testId?: string }) {
+function CopyButton({
+  text,
+  label,
+  testId,
+  onCopied,
+}: {
+  text: string;
+  label: string;
+  testId?: string;
+  onCopied?: () => void;
+}) {
   const [done, setDone] = useState(false);
   return (
     <Button
@@ -45,6 +56,7 @@ function CopyButton({ text, label, testId }: { text: string; label: string; test
         void copyText(text).then((ok) => {
           if (!ok) return toast.error('Copy failed - select the text and copy it manually.');
           setDone(true);
+          onCopied?.();
           toast.success(`${label} copied`);
           window.setTimeout(() => setDone(false), 2000);
         })
@@ -135,7 +147,10 @@ export function QrCodePanel({
             icon={<Download className="size-4" />}
             data-testid="qr-download-png"
             onClick={() =>
-              void qrPngDataUrl(url, { size: 1024, dark }).then((d) => downloadDataUrl(d, `${name}.png`))
+              void qrPngDataUrl(url, { size: 1024, dark }).then((d) => {
+                downloadDataUrl(d, `${name}.png`);
+                recordShareActivity(slug, 'qr');
+              })
             }
           >
             PNG (1024 px)
@@ -146,7 +161,10 @@ export function QrCodePanel({
             icon={<Download className="size-4" />}
             data-testid="qr-download-svg"
             onClick={() =>
-              void qrSvg(url, { dark }).then((svg) => downloadText(svg, `${name}.svg`, 'image/svg+xml'))
+              void qrSvg(url, { dark }).then((svg) => {
+                downloadText(svg, `${name}.svg`, 'image/svg+xml');
+                recordShareActivity(slug, 'qr');
+              })
             }
           >
             SVG (print)
@@ -195,7 +213,9 @@ export function SharePanel({
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
+  const markShared = () => recordShareActivity(slug, 'shared');
   const open = (href: string) => {
+    markShared();
     if (/^https?:/i.test(href)) window.open(href, '_blank', 'noopener,noreferrer');
     else window.location.assign(href);
   };
@@ -221,7 +241,7 @@ export function SharePanel({
             data-testid="share-url"
           />
           <div className="flex gap-2">
-            <CopyButton text={url} label="Link" testId="share-copy-link" />
+            <CopyButton text={url} label="Link" testId="share-copy-link" onCopied={markShared} />
             {canNativeShare ? (
               <Button
                 size="sm"
@@ -229,7 +249,7 @@ export function SharePanel({
                 onClick={() =>
                   void navigator
                     .share({ title, text: message.replace(url, '').trim(), url })
-                    .catch(() => undefined)
+                    .then(markShared, () => undefined)
                 }
               >
                 Share…
@@ -275,7 +295,7 @@ export function SharePanel({
           data-testid="share-message"
         />
         <div className="mt-2">
-          <CopyButton text={message} label="Message" testId="share-copy-message" />
+          <CopyButton text={message} label="Message" testId="share-copy-message" onCopied={markShared} />
         </div>
       </div>
 

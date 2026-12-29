@@ -234,7 +234,7 @@ export function CategoriesPage() {
               <section key={g.key} aria-labelledby={`group-${g.key}`}>
                 <h2
                   id={`group-${g.key}`}
-                  className="border-line bg-canvas/70 text-muted border-b px-5 py-2 text-xs font-semibold tracking-[0.1em] uppercase"
+                  className="border-line bg-canvas text-ink-soft border-b px-6 py-2.5 text-sm font-medium"
                 >
                   {categoryGroupLabel(g.key)} <span className="font-normal">({g.items.length})</span>
                 </h2>

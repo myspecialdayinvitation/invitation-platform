@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, Check, Loader2, MapPin } from 'lucide-react';
 import { SelectField, TextAreaField, TextField } from '@/components/ui/Field';
 import { Card } from '@/components/ui/Feedback';
+import { MoreOptions } from '@/components/ui/MoreOptions';
 import { isShortMapsLink, parseLatLngFromMapsUrl } from '@/lib/links';
 import { listTimeZones, toZonedWallTime, zonedWallTimeToUtc } from '@/lib/time';
 import { slugify } from '@/lib/utils';
@@ -93,10 +94,26 @@ export function EventStep({
       `/invite/${draft.invitation.slug || '…'}`
     );
 
+  const moreErrors = (
+    [
+      'event_label',
+      'host_names',
+      'message',
+      'latitude',
+      'longitude',
+      'dress_code',
+      'motif',
+      'instructions',
+      'contact_name',
+      'contact_phone',
+      'contact_email',
+    ] as const
+  ).some((k) => !!errs[k]);
+
   return (
-    <div className="space-y-5">
-      <Card className="space-y-4 p-5">
-        <h3 className="font-display text-lg font-medium">Basics</h3>
+    <div className="space-y-6">
+      <Card className="space-y-5 p-6">
+        <h3 className="text-lg font-medium">The basics</h3>
         <TextField
           label="Invitation title"
           required
@@ -115,56 +132,6 @@ export function EventStep({
             }));
           }}
         />
-        <TextField
-          label="Invitation link"
-          required
-          value={draft.invitation.slug}
-          error={
-            validation.slug ??
-            (slugState === 'taken' ? 'This link is already used by another invitation.' : undefined)
-          }
-          hint={slugHint}
-          spellCheck={false}
-          autoCapitalize="off"
-          onChange={(e) => {
-            setSlugTouched(true);
-            const slug = e.target.value.toLowerCase().replace(/\s+/g, '-');
-            onChange((d) => ({ ...d, invitation: { ...d.invitation, slug } }));
-          }}
-        />
-        {draft.invitation.status === 'published' ? (
-          <p className="bg-warning-soft text-warning flex items-start gap-2 rounded-xl px-3 py-2 text-sm">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-            This invitation is live. Changing the link breaks links you already shared.
-          </p>
-        ) : null}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label="Event label"
-            placeholder="e.g. 1st Birthday, Wedding, Graduation"
-            value={s(ev.event_label)}
-            error={errs.event_label}
-            onChange={(e) => setEvent({ event_label: n(e.target.value) })}
-          />
-          <SelectField
-            label="Visibility"
-            value={draft.invitation.visibility}
-            hint="Private: only guests with their personal link (?g=CODE from the guest list) can open it; link previews stay generic."
-            onChange={(e) =>
-              onChange((d) => ({
-                ...d,
-                invitation: { ...d.invitation, visibility: e.target.value as 'public' | 'private' },
-              }))
-            }
-          >
-            <option value="public">Public - anyone with the link</option>
-            <option value="private">Private</option>
-          </SelectField>
-        </div>
-      </Card>
-
-      <Card className="space-y-4 p-5">
-        <h3 className="font-display text-lg font-medium">{couple ? 'The couple' : 'Celebrant & hosts'}</h3>
         {couple ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField
@@ -190,23 +157,49 @@ export function EventStep({
           />
         )}
         <TextField
-          label="Hosted by"
-          placeholder="e.g. Mommy Anna & Daddy Mark"
-          value={s(ev.host_names)}
-          error={errs.host_names}
-          onChange={(e) => setEvent({ host_names: n(e.target.value) })}
+          label="Invitation link"
+          required
+          value={draft.invitation.slug}
+          error={
+            validation.slug ??
+            (slugState === 'taken' ? 'This link is already used by another invitation.' : undefined)
+          }
+          hint={slugHint}
+          spellCheck={false}
+          autoCapitalize="off"
+          onChange={(e) => {
+            setSlugTouched(true);
+            const slug = e.target.value.toLowerCase().replace(/\s+/g, '-');
+            onChange((d) => ({ ...d, invitation: { ...d.invitation, slug } }));
+          }}
         />
-        <TextAreaField
-          label="Invitation message"
-          rows={4}
-          value={s(ev.message)}
-          error={errs.message}
-          onChange={(e) => setEvent({ message: n(e.target.value) })}
-        />
+        {draft.invitation.status === 'published' ? (
+          <p className="bg-warning-soft text-warning flex items-start gap-2 rounded-xl px-3 py-2 text-sm">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            This invitation is live. Changing the link breaks links you already shared.
+          </p>
+        ) : null}
       </Card>
 
-      <Card className="space-y-4 p-5">
-        <h3 className="font-display text-lg font-medium">Date & time</h3>
+      <Card className="space-y-5 p-6">
+        <h3 className="text-lg font-medium">When &amp; where</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            label="Starts"
+            type="datetime-local"
+            value={wall(ev.start_at)}
+            error={errs.start_at}
+            onChange={(e) => setWall('start_at', e.target.value)}
+          />
+          <TextField
+            label="Ends (optional)"
+            type="datetime-local"
+            value={wall(ev.end_at)}
+            min={wall(ev.start_at) || undefined}
+            error={errs.end_at}
+            onChange={(e) => setWall('end_at', e.target.value)}
+          />
+        </div>
         <SelectField
           label="Time zone"
           value={ev.time_zone}
@@ -229,27 +222,6 @@ export function EventStep({
             ))}
           </optgroup>
         </SelectField>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label="Starts"
-            type="datetime-local"
-            value={wall(ev.start_at)}
-            error={errs.start_at}
-            onChange={(e) => setWall('start_at', e.target.value)}
-          />
-          <TextField
-            label="Ends (optional)"
-            type="datetime-local"
-            value={wall(ev.end_at)}
-            min={wall(ev.start_at) || undefined}
-            error={errs.end_at}
-            onChange={(e) => setWall('end_at', e.target.value)}
-          />
-        </div>
-      </Card>
-
-      <Card className="space-y-4 p-5">
-        <h3 className="font-display text-lg font-medium">Venue</h3>
         <TextField
           label="Venue name"
           value={s(ev.venue_name)}
@@ -283,8 +255,105 @@ export function EventStep({
           }
           onChange={(e) => setMapsUrl(e.target.value)}
         />
+      </Card>
+
+      <MoreOptions
+        forceOpen={moreErrors}
+        hint="Visibility, hosts and message, dress code, contact person and map pin"
+      >
+        <div className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              label="Event label"
+              placeholder="e.g. 1st Birthday, Wedding, Graduation"
+              value={s(ev.event_label)}
+              error={errs.event_label}
+              onChange={(e) => setEvent({ event_label: n(e.target.value) })}
+            />
+            <SelectField
+              label="Visibility"
+              value={draft.invitation.visibility}
+              hint="Private: only guests with their personal link (?g=CODE from the guest list) can open it; link previews stay generic."
+              onChange={(e) =>
+                onChange((d) => ({
+                  ...d,
+                  invitation: { ...d.invitation, visibility: e.target.value as 'public' | 'private' },
+                }))
+              }
+            >
+              <option value="public">Public - anyone with the link</option>
+              <option value="private">Private</option>
+            </SelectField>
+          </div>
+          <TextField
+            label="Hosted by"
+            placeholder="e.g. Mommy Anna & Daddy Mark"
+            value={s(ev.host_names)}
+            error={errs.host_names}
+            onChange={(e) => setEvent({ host_names: n(e.target.value) })}
+          />
+          <TextAreaField
+            label="Invitation message"
+            rows={4}
+            value={s(ev.message)}
+            error={errs.message}
+            onChange={(e) => setEvent({ message: n(e.target.value) })}
+          />
+        </div>
+        <div className="space-y-5">
+          <h4 className="text-ink text-[0.9375rem] font-medium">Details for guests</h4>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              label="Dress code"
+              placeholder="e.g. Pink, white or gold attire"
+              value={s(ev.dress_code)}
+              error={errs.dress_code}
+              onChange={(e) => setEvent({ dress_code: n(e.target.value) })}
+            />
+            <TextField
+              label="Theme / motif"
+              placeholder="e.g. Royal garden"
+              value={s(ev.motif)}
+              error={errs.motif}
+              onChange={(e) => setEvent({ motif: n(e.target.value) })}
+            />
+          </div>
+          <TextAreaField
+            label="Special instructions"
+            rows={3}
+            value={s(ev.instructions)}
+            error={errs.instructions}
+            onChange={(e) => setEvent({ instructions: n(e.target.value) })}
+          />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <TextField
+              label="Contact person"
+              value={s(ev.contact_name)}
+              error={errs.contact_name}
+              onChange={(e) => setEvent({ contact_name: n(e.target.value) })}
+            />
+            <TextField
+              label="Contact phone"
+              type="tel"
+              inputMode="tel"
+              value={s(ev.contact_phone)}
+              error={errs.contact_phone}
+              onChange={(e) => setEvent({ contact_phone: n(e.target.value) })}
+            />
+            <TextField
+              label="Contact email"
+              type="email"
+              inputMode="email"
+              value={s(ev.contact_email)}
+              error={errs.contact_email}
+              onChange={(e) => setEvent({ contact_email: n(e.target.value) })}
+            />
+          </div>
+        </div>
         <details className="text-sm">
-          <summary className="text-ink-soft cursor-pointer select-none">Set coordinates manually</summary>
+          <summary className="text-ink-soft min-h-11 cursor-pointer content-center select-none">
+            Set the map pin manually
+          </summary>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <TextField
               label="Latitude"
@@ -302,58 +371,7 @@ export function EventStep({
             />
           </div>
         </details>
-      </Card>
-
-      <Card className="space-y-4 p-5">
-        <h3 className="font-display text-lg font-medium">Details for guests</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label="Dress code"
-            placeholder="e.g. Pink, white or gold attire"
-            value={s(ev.dress_code)}
-            error={errs.dress_code}
-            onChange={(e) => setEvent({ dress_code: n(e.target.value) })}
-          />
-          <TextField
-            label="Theme / motif"
-            placeholder="e.g. Royal garden"
-            value={s(ev.motif)}
-            error={errs.motif}
-            onChange={(e) => setEvent({ motif: n(e.target.value) })}
-          />
-        </div>
-        <TextAreaField
-          label="Special instructions"
-          rows={3}
-          value={s(ev.instructions)}
-          error={errs.instructions}
-          onChange={(e) => setEvent({ instructions: n(e.target.value) })}
-        />
-        <div className="grid gap-4 sm:grid-cols-3">
-          <TextField
-            label="Contact person"
-            value={s(ev.contact_name)}
-            error={errs.contact_name}
-            onChange={(e) => setEvent({ contact_name: n(e.target.value) })}
-          />
-          <TextField
-            label="Contact phone"
-            type="tel"
-            inputMode="tel"
-            value={s(ev.contact_phone)}
-            error={errs.contact_phone}
-            onChange={(e) => setEvent({ contact_phone: n(e.target.value) })}
-          />
-          <TextField
-            label="Contact email"
-            type="email"
-            inputMode="email"
-            value={s(ev.contact_email)}
-            error={errs.contact_email}
-            onChange={(e) => setEvent({ contact_email: n(e.target.value) })}
-          />
-        </div>
-      </Card>
+      </MoreOptions>
     </div>
   );
 }

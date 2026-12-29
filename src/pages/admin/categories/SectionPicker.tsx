@@ -129,7 +129,7 @@ export function SectionPicker({ value, onChange, error, disabled }: SectionPicke
       {available.length > 0 ? (
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-muted text-xs font-semibold tracking-wide uppercase">Add a section</p>
+            <p className="text-ink-soft text-sm font-medium">Add a section</p>
             <button
               type="button"
               className="text-accent hover:text-accent-hover text-xs font-medium"

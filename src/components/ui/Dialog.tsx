@@ -67,8 +67,8 @@ export function Dialog({
       {open ? (
         <div className="flex max-h-[min(90dvh,860px)] flex-col">
           <div className="border-line flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-6">
-            <div>
-              <h2 id={titleId} className="font-display text-lg font-medium">
+            <div className="min-w-0 pt-1.5">
+              <h2 id={titleId} className="text-lg leading-snug font-medium">
                 {title}
               </h2>
               {description ? (
@@ -80,7 +80,7 @@ export function Dialog({
             <Button
               variant="ghost"
               size="icon"
-              className="-mr-2 size-9"
+              className="-mr-2 rounded-full"
               aria-label="Close dialog"
               onClick={onClose}
               disabled={!dismissible}
@@ -90,7 +90,7 @@ export function Dialog({
           </div>
           <div className="overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
           {footer ? (
-            <div className="border-line bg-canvas/60 flex flex-col-reverse gap-2 border-t px-5 py-3.5 sm:flex-row sm:justify-end sm:px-6">
+            <div className="border-line bg-canvas flex flex-col-reverse gap-2 border-t px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
               {footer}
             </div>
           ) : null}

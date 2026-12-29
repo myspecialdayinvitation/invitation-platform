@@ -265,7 +265,7 @@ function AddSectionDialog({
           onClick={() => onAdd(d.type)}
           aria-label={`Add ${d.label}`}
           className={cn(
-            'flex h-full w-full flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-50',
+            'flex h-full w-full flex-col items-start gap-0.5 rounded-lg border px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-50',
             highlight
               ? 'border-accent/40 bg-accent-soft/60 hover:border-accent'
               : 'border-line hover:border-ink/25',
@@ -288,7 +288,7 @@ function AddSectionDialog({
       <div className="space-y-5">
         {rec.length ? (
           <section>
-            <h3 className="text-accent-ink mb-2 flex items-center gap-1.5 text-sm font-semibold">
+            <h3 className="text-accent-ink mb-2 flex items-center gap-1.5 text-[0.9375rem] font-medium">
               <Sparkles className="size-4" aria-hidden /> Recommended for this occasion
             </h3>
             <ul className="grid gap-2 sm:grid-cols-2">{rec.map((d) => item(d, true))}</ul>
@@ -296,14 +296,14 @@ function AddSectionDialog({
         ) : null}
         {snippets.data && snippets.data.length ? (
           <section>
-            <h3 className="text-ink-soft mb-2 text-sm font-semibold">Your reusable sections</h3>
+            <h3 className="text-ink-soft mb-2 text-[0.9375rem] font-medium">Your reusable sections</h3>
             <ul className="grid gap-2 sm:grid-cols-2">
               {snippets.data.map((s) => (
                 <li key={s.id}>
                   <button
                     type="button"
                     onClick={() => onAddSnippet(s)}
-                    className="border-line hover:border-ink/25 flex w-full flex-col items-start rounded-xl border px-3 py-2.5 text-left"
+                    className="border-line hover:border-ink/25 flex w-full flex-col items-start rounded-lg border px-3 py-2.5 text-left"
                   >
                     <span className="text-ink text-sm font-medium">{s.name}</span>
                     <span className="text-muted text-xs">{getSectionDef(s.type)?.label ?? s.type}</span>
@@ -314,7 +314,7 @@ function AddSectionDialog({
           </section>
         ) : null}
         <section>
-          <h3 className="text-ink-soft mb-2 text-sm font-semibold">All sections</h3>
+          <h3 className="text-ink-soft mb-2 text-[0.9375rem] font-medium">All sections</h3>
           <ul className="grid gap-2 sm:grid-cols-2">{others.map((d) => item(d, false))}</ul>
         </section>
       </div>
@@ -397,10 +397,10 @@ export function ContentStep({
 
   return (
     <div className="space-y-5">
-      <Card className="p-4 sm:p-5">
+      <Card className="p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-lg font-medium">Sections</h3>
+            <h3 className="text-lg font-medium">Sections</h3>
             <p className="text-muted text-sm">
               Drag the handle (or focus it and use Space + arrow keys) to reorder. Hidden sections stay saved
               but guests don’t see them.

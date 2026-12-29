@@ -15,11 +15,11 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="Settings"
-        description="Integrations, privacy, data retention and sign-in security."
+        title="Account settings"
+        description="Email, guest privacy, data retention and sign-in security."
       />
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="space-y-3 p-5" data-testid="email-status">
+        <Card className="space-y-3 p-6" data-testid="email-status">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 font-medium">
               <Mail className="size-4" aria-hidden /> Email notifications
@@ -48,7 +48,7 @@ export function SettingsPage() {
             <div className="text-ink-soft space-y-2 text-sm">
               <p>
                 <strong>Email notifications: not configured.</strong> No emails are sent. New RSVPs still
-                appear under Notifications (bell icon) and in Guests &amp; RSVPs.
+                appear under Notifications (bell icon) and in Guests.
               </p>
               <p>To turn emails on, the site owner needs to:</p>
               <ol className="list-decimal space-y-1 pl-5">
@@ -73,7 +73,7 @@ export function SettingsPage() {
           )}
         </Card>
 
-        <Card className="space-y-3 p-5">
+        <Card className="scroll-mt-24 space-y-3 p-6" id="privacy">
           <h2 className="flex items-center gap-2 font-medium">
             <ShieldCheck className="size-4" aria-hidden /> Guest privacy (RA 10173)
           </h2>
@@ -94,7 +94,7 @@ export function SettingsPage() {
               <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="text-accent underline">
                 privacy notice
               </Link>
-              . For access or deletion requests use the guest’s menu in Guests &amp; RSVPs (Export / Erase).
+              . For access or deletion requests use the guest’s menu in Guests (Export / Erase).
             </li>
           </ul>
         </Card>
@@ -102,7 +102,7 @@ export function SettingsPage() {
         <RetentionCard />
         <SessionCard />
 
-        <Card className="space-y-2 p-5">
+        <Card className="space-y-2 p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-medium">Backups (export / restore)</h2>
             <Link to="/admin/backup" className="text-accent text-sm font-medium underline">

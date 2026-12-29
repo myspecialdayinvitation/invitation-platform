@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Feedback';
 import { SelectField, TextAreaField, TextField } from '@/components/ui/Field';
 import { DEFAULT_PRIVACY_NOTICE } from '@/features/rsvp/model';
+import { MoreOptions } from '@/components/ui/MoreOptions';
 import { Toggle } from '@/components/ui/Toggle';
 import { toZonedWallTime, zonedWallTimeToUtc } from '@/lib/time';
 import {
@@ -45,15 +46,21 @@ export function RsvpStep({
     set({ custom_questions: next });
   };
 
+  const moreErrors =
+    !!errors.attendance_options ||
+    !!errors.privacy_notice ||
+    !!errors.confirmation_message ||
+    Object.keys(errors).some((k) => k.startsWith('custom_questions.'));
+
   return (
-    <div className="space-y-5">
-      <p className="bg-gold-soft text-ink-soft flex items-start gap-2 rounded-xl px-4 py-3 text-sm">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        Guests answer with the RSVP section on the public page. Add guests and their personal links (guest
-        codes) under Guests &amp; RSVPs. Try the form with “Test RSVP” in the Publish step.
+    <div className="space-y-6">
+      <p className="text-ink-soft flex items-start gap-2 text-sm">
+        <Info className="text-muted mt-0.5 size-4 shrink-0" aria-hidden />
+        Guests reply with the RSVP form on your invitation. Add guests and their personal links under Guests,
+        and try the form with “Test RSVP” in the last step.
       </p>
 
-      <Card className="space-y-2 p-5">
+      <Card className="space-y-2 p-6">
         <Toggle
           label="Collect RSVPs for this invitation"
           checked={rsvp.enabled}
@@ -71,8 +78,8 @@ export function RsvpStep({
 
       {rsvp.enabled ? (
         <>
-          <Card className="space-y-4 p-5">
-            <h3 className="font-display text-lg font-medium">Responses</h3>
+          <Card className="space-y-4 p-6">
+            <h3 className="text-lg font-medium">Replies</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
                 label="RSVP deadline (optional)"
@@ -114,8 +121,14 @@ export function RsvpStep({
               Guests on your list always get their own seat limit (allowed seats, plus-one) from the guest
               list. Private invitations always require a guest code.
             </p>
+          </Card>
+
+          <MoreOptions
+            forceOpen={moreErrors}
+            hint="Answer choices, what to ask guests, privacy notice and custom questions"
+          >
             <fieldset>
-              <legend className="text-ink-soft mb-1 text-sm font-medium">Attendance options</legend>
+              <legend className="text-ink mb-1 text-[0.9375rem] font-medium">Answer choices</legend>
               {ATTENDANCE.map((a) => (
                 <Toggle
                   key={a.key}
@@ -138,207 +151,208 @@ export function RsvpStep({
                 </p>
               ) : null}
             </fieldset>
-          </Card>
 
-          <Card className="space-y-1 p-5">
-            <h3 className="font-display mb-2 text-lg font-medium">Information to collect</h3>
-            <Toggle
-              label="Email address"
-              checked={rsvp.collect_email}
-              onChange={(v) => set({ collect_email: v })}
-            />
-            <Toggle
-              label="Phone number"
-              checked={rsvp.collect_phone}
-              onChange={(v) => set({ collect_phone: v })}
-            />
-            <Toggle
-              label="Meal choice"
-              checked={rsvp.collect_meal}
-              onChange={(v) => set({ collect_meal: v })}
-            />
-            {rsvp.collect_meal ? (
-              <MealOptions value={rsvp.meal_options} onChange={(meal_options) => set({ meal_options })} />
-            ) : null}
-            <Toggle
-              label="Dietary restrictions"
-              checked={rsvp.collect_dietary}
-              onChange={(v) => set({ collect_dietary: v })}
-            />
-            <Toggle
-              label="Special requests"
-              checked={rsvp.collect_requests}
-              onChange={(v) => set({ collect_requests: v })}
-            />
-            <Toggle
-              label="Message to the hosts"
-              checked={rsvp.collect_message}
-              onChange={(v) => set({ collect_message: v })}
-            />
-          </Card>
-
-          <Card className="space-y-4 p-5">
-            <h3 className="font-display text-lg font-medium">Privacy &amp; confirmation</h3>
-            <TextAreaField
-              label="Privacy notice (shown next to the consent checkbox)"
-              rows={4}
-              maxLength={2000}
-              value={rsvp.privacy_notice ?? DEFAULT_PRIVACY_NOTICE}
-              error={errors.privacy_notice}
-              hint="Guests must tick “I agree” before sending. Default text references the Philippine Data Privacy Act (RA 10173)."
-              onChange={(e) =>
-                set({ privacy_notice: e.target.value === DEFAULT_PRIVACY_NOTICE ? null : e.target.value })
-              }
-            />
-            <TextAreaField
-              label="Message after a guest replies (optional)"
-              rows={2}
-              maxLength={1000}
-              value={rsvp.confirmation_message ?? ''}
-              error={errors.confirmation_message}
-              onChange={(e) => set({ confirmation_message: e.target.value || null })}
-            />
-            <Toggle
-              label="Email guests a confirmation (when they give an email)"
-              checked={rsvp.email_guest_confirmation}
-              onChange={(email_guest_confirmation) => set({ email_guest_confirmation })}
-            />
-            <p className="text-muted -mt-1 text-xs">
-              Only sent when email is configured (Settings → Email notifications). Until then nothing is sent.
-            </p>
-          </Card>
-
-          <Card className="space-y-4 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-lg font-medium">Custom questions</h3>
-              <Button
-                size="sm"
-                variant="secondary"
-                icon={<Plus className="size-3.5" />}
-                disabled={rsvp.custom_questions.length >= 20}
-                onClick={() =>
-                  set({
-                    custom_questions: [
-                      ...rsvp.custom_questions,
-                      { id: newId(), label: '', type: 'text', required: false, options: [] },
-                    ],
-                  })
-                }
-              >
-                Add question
-              </Button>
+            <div className="space-y-1">
+              <h4 className="text-ink mb-2 text-[0.9375rem] font-medium">Information to collect</h4>
+              <Toggle
+                label="Email address"
+                checked={rsvp.collect_email}
+                onChange={(v) => set({ collect_email: v })}
+              />
+              <Toggle
+                label="Phone number"
+                checked={rsvp.collect_phone}
+                onChange={(v) => set({ collect_phone: v })}
+              />
+              <Toggle
+                label="Meal choice"
+                checked={rsvp.collect_meal}
+                onChange={(v) => set({ collect_meal: v })}
+              />
+              {rsvp.collect_meal ? (
+                <MealOptions value={rsvp.meal_options} onChange={(meal_options) => set({ meal_options })} />
+              ) : null}
+              <Toggle
+                label="Dietary restrictions"
+                checked={rsvp.collect_dietary}
+                onChange={(v) => set({ collect_dietary: v })}
+              />
+              <Toggle
+                label="Special requests"
+                checked={rsvp.collect_requests}
+                onChange={(v) => set({ collect_requests: v })}
+              />
+              <Toggle
+                label="Message to the hosts"
+                checked={rsvp.collect_message}
+                onChange={(v) => set({ collect_message: v })}
+              />
             </div>
-            {rsvp.custom_questions.length === 0 ? (
-              <p className="text-muted text-sm">
-                No custom questions. Add text, multiple-choice or yes/no questions.
+
+            <div className="space-y-4">
+              <h4 className="text-ink text-[0.9375rem] font-medium">Privacy &amp; confirmation</h4>
+              <TextAreaField
+                label="Privacy notice (shown next to the consent checkbox)"
+                rows={4}
+                maxLength={2000}
+                value={rsvp.privacy_notice ?? DEFAULT_PRIVACY_NOTICE}
+                error={errors.privacy_notice}
+                hint="Guests must tick “I agree” before sending. Default text references the Philippine Data Privacy Act (RA 10173)."
+                onChange={(e) =>
+                  set({ privacy_notice: e.target.value === DEFAULT_PRIVACY_NOTICE ? null : e.target.value })
+                }
+              />
+              <TextAreaField
+                label="Message after a guest replies (optional)"
+                rows={2}
+                maxLength={1000}
+                value={rsvp.confirmation_message ?? ''}
+                error={errors.confirmation_message}
+                onChange={(e) => set({ confirmation_message: e.target.value || null })}
+              />
+              <Toggle
+                label="Email guests a confirmation (when they give an email)"
+                checked={rsvp.email_guest_confirmation}
+                onChange={(email_guest_confirmation) => set({ email_guest_confirmation })}
+              />
+              <p className="text-muted -mt-1 text-xs">
+                Only sent when email is configured (Settings → Email notifications). Until then nothing is
+                sent.
               </p>
-            ) : null}
-            <ol className="space-y-3">
-              {rsvp.custom_questions.map((q, i) => (
-                <li key={q.id} className="border-line rounded-xl border p-3" data-testid="custom-question">
-                  <div className="grid gap-3 sm:grid-cols-[1fr_11rem]">
-                    <TextField
-                      label={`Question ${i + 1}`}
-                      value={q.label}
-                      error={errors[`custom_questions.${i}.label`]}
-                      onChange={(e) => setQ(q.id, { label: e.target.value })}
-                    />
-                    <SelectField
-                      label="Answer type"
-                      value={q.type}
-                      onChange={(e) => {
-                        const type = e.target.value as CustomQuestion['type'];
-                        setQ(q.id, {
-                          type,
-                          options: type === 'choice' ? (q.options.length ? q.options : ['', '']) : [],
-                        });
-                      }}
-                    >
-                      <option value="text">Text</option>
-                      <option value="choice">Multiple choice</option>
-                      <option value="yes_no">Yes / No</option>
-                    </SelectField>
-                  </div>
-                  {q.type === 'choice' ? (
-                    <div className="mt-3 space-y-2">
-                      {q.options.map((o, oi) => (
-                        <div key={oi} className="flex items-center gap-2">
-                          <input
-                            aria-label={`Choice ${oi + 1} for question ${i + 1}`}
-                            value={o}
-                            onChange={(e) =>
-                              setQ(q.id, {
-                                options: q.options.map((x, xi) => (xi === oi ? e.target.value : x)),
-                              })
-                            }
-                            className="border-line-strong bg-surface h-10 flex-1 rounded-xl border px-3"
-                          />
-                          <button
-                            type="button"
-                            aria-label={`Remove choice ${oi + 1}`}
-                            onClick={() => setQ(q.id, { options: q.options.filter((_, xi) => xi !== oi) })}
-                            className="text-muted hover:text-danger rounded-lg p-2"
-                          >
-                            <Trash2 className="size-4" />
-                          </button>
-                        </div>
-                      ))}
-                      {errors[`custom_questions.${i}.options`] ? (
-                        <p role="alert" className="text-danger text-sm">
-                          {errors[`custom_questions.${i}.options`]}
-                        </p>
-                      ) : null}
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        icon={<Plus className="size-3.5" />}
-                        disabled={q.options.length >= 20}
-                        onClick={() => setQ(q.id, { options: [...q.options, ''] })}
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-ink text-[0.9375rem] font-medium">Custom questions</h4>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={<Plus className="size-3.5" />}
+                  disabled={rsvp.custom_questions.length >= 20}
+                  onClick={() =>
+                    set({
+                      custom_questions: [
+                        ...rsvp.custom_questions,
+                        { id: newId(), label: '', type: 'text', required: false, options: [] },
+                      ],
+                    })
+                  }
+                >
+                  Add question
+                </Button>
+              </div>
+              {rsvp.custom_questions.length === 0 ? (
+                <p className="text-muted text-sm">
+                  No custom questions. Add text, multiple-choice or yes/no questions.
+                </p>
+              ) : null}
+              <ol className="space-y-3">
+                {rsvp.custom_questions.map((q, i) => (
+                  <li key={q.id} className="border-line rounded-xl border p-3" data-testid="custom-question">
+                    <div className="grid gap-3 sm:grid-cols-[1fr_11rem]">
+                      <TextField
+                        label={`Question ${i + 1}`}
+                        value={q.label}
+                        error={errors[`custom_questions.${i}.label`]}
+                        onChange={(e) => setQ(q.id, { label: e.target.value })}
+                      />
+                      <SelectField
+                        label="Answer type"
+                        value={q.type}
+                        onChange={(e) => {
+                          const type = e.target.value as CustomQuestion['type'];
+                          setQ(q.id, {
+                            type,
+                            options: type === 'choice' ? (q.options.length ? q.options : ['', '']) : [],
+                          });
+                        }}
                       >
-                        Add choice
-                      </Button>
+                        <option value="text">Text</option>
+                        <option value="choice">Multiple choice</option>
+                        <option value="yes_no">Yes / No</option>
+                      </SelectField>
                     </div>
-                  ) : null}
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <Toggle
-                      label="Required"
-                      checked={q.required}
-                      onChange={(required) => setQ(q.id, { required })}
-                      className="mr-auto py-0"
-                    />
-                    <button
-                      type="button"
-                      className="text-muted hover:bg-sunken rounded-lg p-2 disabled:opacity-40"
-                      disabled={i === 0}
-                      onClick={() => moveQ(i, -1)}
-                      aria-label={`Move question ${i + 1} up`}
-                    >
-                      <ArrowUp className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      className="text-muted hover:bg-sunken rounded-lg p-2 disabled:opacity-40"
-                      disabled={i === rsvp.custom_questions.length - 1}
-                      onClick={() => moveQ(i, 1)}
-                      aria-label={`Move question ${i + 1} down`}
-                    >
-                      <ArrowDown className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      className="text-muted hover:bg-danger-soft hover:text-danger rounded-lg p-2"
-                      onClick={() =>
-                        set({ custom_questions: rsvp.custom_questions.filter((x) => x.id !== q.id) })
-                      }
-                      aria-label={`Remove question ${i + 1}`}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Card>
+                    {q.type === 'choice' ? (
+                      <div className="mt-3 space-y-2">
+                        {q.options.map((o, oi) => (
+                          <div key={oi} className="flex items-center gap-2">
+                            <input
+                              aria-label={`Choice ${oi + 1} for question ${i + 1}`}
+                              value={o}
+                              onChange={(e) =>
+                                setQ(q.id, {
+                                  options: q.options.map((x, xi) => (xi === oi ? e.target.value : x)),
+                                })
+                              }
+                              className="border-line-strong bg-surface h-10 flex-1 rounded-lg border px-3"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Remove choice ${oi + 1}`}
+                              onClick={() => setQ(q.id, { options: q.options.filter((_, xi) => xi !== oi) })}
+                              className="text-muted hover:text-danger rounded-lg p-2"
+                            >
+                              <Trash2 className="size-4" />
+                            </button>
+                          </div>
+                        ))}
+                        {errors[`custom_questions.${i}.options`] ? (
+                          <p role="alert" className="text-danger text-sm">
+                            {errors[`custom_questions.${i}.options`]}
+                          </p>
+                        ) : null}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          icon={<Plus className="size-3.5" />}
+                          disabled={q.options.length >= 20}
+                          onClick={() => setQ(q.id, { options: [...q.options, ''] })}
+                        >
+                          Add choice
+                        </Button>
+                      </div>
+                    ) : null}
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <Toggle
+                        label="Required"
+                        checked={q.required}
+                        onChange={(required) => setQ(q.id, { required })}
+                        className="mr-auto py-0"
+                      />
+                      <button
+                        type="button"
+                        className="text-muted hover:bg-sunken rounded-lg p-2 disabled:opacity-40"
+                        disabled={i === 0}
+                        onClick={() => moveQ(i, -1)}
+                        aria-label={`Move question ${i + 1} up`}
+                      >
+                        <ArrowUp className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        className="text-muted hover:bg-sunken rounded-lg p-2 disabled:opacity-40"
+                        disabled={i === rsvp.custom_questions.length - 1}
+                        onClick={() => moveQ(i, 1)}
+                        aria-label={`Move question ${i + 1} down`}
+                      >
+                        <ArrowDown className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        className="text-muted hover:bg-danger-soft hover:text-danger rounded-lg p-2"
+                        onClick={() =>
+                          set({ custom_questions: rsvp.custom_questions.filter((x) => x.id !== q.id) })
+                        }
+                        aria-label={`Remove question ${i + 1}`}
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </MoreOptions>
         </>
       ) : null}
     </div>
@@ -347,7 +361,7 @@ export function RsvpStep({
 
 function MealOptions({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   return (
-    <div className="bg-canvas/60 mb-2 space-y-2 rounded-xl p-3">
+    <div className="bg-canvas mb-2 space-y-2 rounded-xl p-3">
       <span className="text-ink-soft text-xs font-medium">Meal options</span>
       {value.map((m, i) => (
         <div key={i} className="flex gap-2">
@@ -355,7 +369,7 @@ function MealOptions({ value, onChange }: { value: string[]; onChange: (v: strin
             aria-label={`Meal option ${i + 1}`}
             value={m}
             onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))}
-            className="border-line-strong bg-surface h-10 flex-1 rounded-xl border px-3"
+            className="border-line-strong bg-surface h-10 flex-1 rounded-lg border px-3"
           />
           <button
             type="button"

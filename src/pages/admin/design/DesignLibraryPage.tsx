@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Card, PageHeader } from '@/components/ui/Feedback';
+import { SubTabs } from '@/components/ui/SubTabs';
+import { DESIGN_TABS } from '@/layouts/areaTabs';
 import { FONT_PAIR_PRESETS, getFontPair, googleFontsUrl } from '@/lib/catalog/fontPairs';
 import { SYSTEM_TEMPLATES } from '@/lib/catalog/templates';
 import {
@@ -51,6 +53,7 @@ export function DesignLibraryPage() {
         title="Design library"
         description="The building blocks used by templates and the theme editor (Design step of the wizard)."
       />
+      <SubTabs label="Designs" tabs={DESIGN_TABS} />
       <div
         role="tablist"
         aria-label="Design library"

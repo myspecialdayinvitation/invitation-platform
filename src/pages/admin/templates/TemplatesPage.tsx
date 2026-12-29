@@ -15,6 +15,8 @@ import { toAppError } from '@/lib/errors';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog, Dialog } from '@/components/ui/Dialog';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui/Feedback';
+import { SubTabs } from '@/components/ui/SubTabs';
+import { DESIGN_TABS } from '@/layouts/areaTabs';
 import { SelectField, TextAreaField, TextField } from '@/components/ui/Field';
 import { Toggle } from '@/components/ui/Toggle';
 import { TemplatePreviewThumb } from '@/features/renderer';
@@ -138,6 +140,7 @@ export function TemplatesPage() {
         title="Templates"
         description="Starting points for new invitations. Creating an invitation copies the template, so templates and invitations stay independent."
       />
+      <SubTabs label="Designs" tabs={DESIGN_TABS} />
       <Card className="mb-5">
         <div className="grid gap-3 px-4 py-3.5 sm:px-5 md:grid-cols-[1fr_auto_auto]">
           <label className="relative">

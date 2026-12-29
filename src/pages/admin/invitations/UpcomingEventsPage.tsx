@@ -5,6 +5,8 @@ import { fetchUpcomingEvents } from '@/lib/api/invitations';
 import { computeCountdown } from '@/lib/time';
 import { pluralize } from '@/lib/utils';
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui/Feedback';
+import { SubTabs } from '@/components/ui/SubTabs';
+import { EVENT_TABS } from '@/layouts/areaTabs';
 import { EventWhen } from './bits';
 
 function daysLeft(startIso: string | null): string {
@@ -19,9 +21,10 @@ export function UpcomingEventsPage() {
   return (
     <>
       <PageHeader
-        title="Upcoming events"
-        description="Published invitations whose event has not started yet, soonest first."
+        title="My events"
+        description="Live invitations whose event has not started yet, soonest first."
       />
+      <SubTabs label="Invitation status" tabs={EVENT_TABS} className="mb-6" />
       <Card>
         {list.status === 'error' && !list.data ? (
           <ErrorState message={list.error.message} onRetry={list.reload} />
@@ -43,7 +46,7 @@ export function UpcomingEventsPage() {
                 key={item.id}
                 data-testid="upcoming-row"
                 data-slug={item.slug}
-                className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center"
+                className="flex flex-col gap-2 px-4 py-5 sm:flex-row sm:items-center sm:px-6"
               >
                 <div className="min-w-0 flex-1">
                   <Link

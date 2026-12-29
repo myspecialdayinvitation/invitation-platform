@@ -3,7 +3,14 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthContext, computeIsAdmin, type AuthContextValue, type Profile } from './AuthContext';
 import { RequireAdmin } from './RequireAdmin';
-import { findNavItem, NAV_ITEMS } from '@/layouts/nav';
+import {
+  ACCOUNT_LINKS,
+  MORE_GROUPS,
+  NAV_ITEMS,
+  PRIMARY_TABS,
+  findNavItem,
+  sectionForPath,
+} from '@/layouts/nav';
 import { ComingSoonPage } from '@/pages/admin/ComingSoonPage';
 
 const adminProfile: Profile = {
@@ -89,9 +96,49 @@ describe('computeIsAdmin', () => {
 
 describe('navigation', () => {
   it('maps paths to nav items', () => {
-    expect(findNavItem('/admin')?.label).toBe('Dashboard');
+    expect(findNavItem('/admin')?.label).toBe('Home');
     expect(findNavItem('/admin/categories/')?.label).toBe('Event categories');
-    expect(findNavItem('/admin/invitations/123/edit')?.label).toBe('Invitations');
+    expect(findNavItem('/admin/invitations/123/edit')?.label).toBe('My events');
+    expect(findNavItem('/admin/media/videos')?.label).toBe('Media library');
+  });
+
+  it('maps every path to one top-level area (active tab)', () => {
+    expect(sectionForPath('/admin')).toBe('home');
+    expect(sectionForPath('/admin/invitations/drafts')).toBe('events');
+    expect(sectionForPath('/admin/upcoming')).toBe('events');
+    expect(sectionForPath('/admin/trash')).toBe('events');
+    expect(sectionForPath('/admin/guests/abc/check-in')).toBe('guests');
+    expect(sectionForPath('/admin/wishes')).toBe('guests');
+    expect(sectionForPath('/admin/designs')).toBe('designs');
+    expect(sectionForPath('/admin/templates')).toBe('designs');
+    expect(sectionForPath('/admin/media/photos')).toBe('designs');
+    expect(sectionForPath('/admin/settings')).toBe('account');
+    expect(sectionForPath('/admin/backup')).toBe('account');
+  });
+
+  it('keeps every page reachable on desktop and on mobile', () => {
+    const desktop = new Set([...PRIMARY_TABS.map((t) => t.to), ...ACCOUNT_LINKS.map((i) => i.to)]);
+    // pages reached through in-area sub-tabs on desktop
+    for (const to of [
+      '/admin/upcoming',
+      '/admin/wishes',
+      '/admin/templates',
+      '/admin/design',
+      '/admin/sections',
+      '/admin/media',
+      '/admin/notifications',
+    ])
+      desktop.add(to);
+    const mobile = new Set([
+      '/admin',
+      '/admin/invitations',
+      '/admin/guests',
+      ...MORE_GROUPS.flatMap((g) => g.items.map((i) => i.to)),
+    ]);
+    for (const item of NAV_ITEMS) {
+      expect(desktop.has(item.to) || item.to === '/admin/designs', `desktop: ${item.label}`).toBe(true);
+      expect(mobile.has(item.to) || item.section === 'designs', `mobile: ${item.label}`).toBe(true);
+    }
   });
 
   it('every unbuilt page names its milestone honestly', () => {

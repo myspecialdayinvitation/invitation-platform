@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui/Feedback';
+import { SubTabs } from '@/components/ui/SubTabs';
+import { GUEST_TABS } from '@/layouts/areaTabs';
 import { Segmented } from '@/components/ui/Toggle';
 import { useAsync } from '@/hooks/useAsync';
 import {
@@ -52,6 +54,7 @@ export function WishesPage() {
         title="Wishes"
         description="Guests can leave wishes on invitations that include a Wishes wall section. A wish appears publicly only after you approve it; hidden wishes stay private."
       />
+      <SubTabs label="Guests" tabs={GUEST_TABS} />
       <div className="mb-4 max-w-md">
         <Segmented
           label="Show"

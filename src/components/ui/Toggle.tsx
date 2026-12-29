@@ -19,12 +19,12 @@ export function Toggle({
 }) {
   const id = useId();
   return (
-    <div className={cn('flex items-start justify-between gap-4 py-2', className)}>
+    <div className={cn('flex items-center justify-between gap-4 py-2', className)}>
       <div className="min-w-0">
         <label htmlFor={id} className="text-ink text-sm font-medium">
           {label}
         </label>
-        {description ? <p className="text-muted text-xs">{description}</p> : null}
+        {description ? <p className="text-muted mt-0.5 text-sm">{description}</p> : null}
       </div>
       <button
         id={id}
@@ -65,10 +65,10 @@ export function Segmented<T extends string>({
   const id = useId();
   return (
     <div className="space-y-1.5">
-      <span id={id} className="text-ink-soft block text-sm font-medium">
+      <span id={id} className="text-ink block text-sm font-medium">
         {label}
       </span>
-      <div role="radiogroup" aria-labelledby={id} className="bg-sunken flex flex-wrap gap-1 rounded-xl p-1">
+      <div role="radiogroup" aria-labelledby={id} className="bg-sunken flex flex-wrap gap-1 rounded-lg p-1">
         {options.map((o) => (
           <button
             key={o.value}
@@ -77,9 +77,9 @@ export function Segmented<T extends string>({
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
             className={cn(
-              'min-h-9 flex-1 rounded-lg px-3 py-1.5 text-sm whitespace-nowrap',
+              'min-h-9 flex-1 rounded-md px-3 py-1.5 text-sm whitespace-nowrap pointer-coarse:min-h-11',
               value === o.value
-                ? 'bg-surface text-ink font-medium shadow-sm'
+                ? 'bg-surface text-ink ring-line font-medium ring-1'
                 : 'text-ink-soft hover:text-ink',
             )}
           >

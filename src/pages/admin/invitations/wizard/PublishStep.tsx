@@ -131,9 +131,9 @@ export function PublishStep({
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1fr_22rem]">
-      <Card className="space-y-4 p-4 sm:p-5">
+      <Card className="space-y-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-display text-lg font-medium">Preview</h3>
+          <h3 className="text-lg font-medium">Preview</h3>
           <DeviceToggle value={device} onChange={setDevice} onReplay={() => setReplayKey((k) => k + 1)} />
         </div>
         <PreviewFrame
@@ -150,9 +150,9 @@ export function PublishStep({
       </Card>
 
       <div className="space-y-5">
-        <Card className="space-y-4 p-5">
+        <Card className="space-y-4 p-6">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-lg font-medium">Publish</h3>
+            <h3 className="text-lg font-medium">Publish</h3>
             {status === 'published' ? (
               <Badge tone="success">Live</Badge>
             ) : status === 'archived' ? (
@@ -208,7 +208,7 @@ export function PublishStep({
                 value={url}
                 aria-label="Public link"
                 onFocus={(e) => e.currentTarget.select()}
-                className="border-line-strong bg-sunken text-ink-soft h-10 min-w-0 flex-1 rounded-xl border px-3 text-sm"
+                className="border-line-strong bg-sunken text-ink-soft h-10 min-w-0 flex-1 rounded-lg border px-3 text-sm"
               />
               <Button
                 variant="secondary"
@@ -234,8 +234,8 @@ export function PublishStep({
           </div>
         </Card>
 
-        <Card className="space-y-3 p-5" data-testid="test-rsvp-card">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
+        <Card className="space-y-3 p-6" data-testid="test-rsvp-card">
+          <h3 className="flex items-center gap-2 text-[0.9375rem] font-medium">
             <FlaskConical className="size-4" aria-hidden /> Test RSVP
           </h3>
           <p className="text-muted text-sm">
@@ -294,8 +294,8 @@ export function PublishStep({
           visibility={draft.invitation.visibility}
         />
 
-        <Card className="space-y-2 p-5">
-          <h3 className="text-ink text-sm font-semibold">Reuse this design</h3>
+        <Card className="space-y-2 p-6">
+          <h3 className="text-ink text-[0.9375rem] font-medium">Reuse this design</h3>
           <p className="text-muted text-sm">
             Save the current design and sections as a new template. The template is an independent copy.
           </p>

@@ -47,7 +47,7 @@ export function CategoryPicker({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search occasions (e.g. wedding, baptism)"
-            className="border-line-strong bg-surface focus:border-accent focus:ring-accent/15 h-10 w-full rounded-xl border pr-3 pl-9 text-sm focus:ring-3 focus:outline-none"
+            className="border-line-strong bg-surface focus:border-accent focus:ring-accent/12 h-11 w-full rounded-lg border pr-3 pl-9 text-sm focus:ring-3 focus:outline-none"
           />
         </label>
         <Button
@@ -62,9 +62,7 @@ export function CategoryPicker({
       <div className="space-y-4" role="radiogroup" aria-label="Occasion">
         {groups.map((g) => (
           <fieldset key={g.key}>
-            <legend className="text-muted mb-2 text-xs font-semibold tracking-[0.1em] uppercase">
-              {g.label}
-            </legend>
+            <legend className="text-ink-soft mb-2 text-sm font-medium">{g.label}</legend>
             <div className="flex flex-wrap gap-2">
               {g.items.map((c) => {
                 const active = c.id === value;

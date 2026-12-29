@@ -8,6 +8,8 @@ import { relativeTime } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog, Dialog } from '@/components/ui/Dialog';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui/Feedback';
+import { SubTabs } from '@/components/ui/SubTabs';
+import { DESIGN_TABS } from '@/layouts/areaTabs';
 import { TextField } from '@/components/ui/Field';
 import { getSectionDef } from '@/features/sections/registry';
 
@@ -48,6 +50,7 @@ export function ReusableSectionsPage() {
         title="Reusable sections"
         description="Sections you saved from the builder (Content step → “Save as reusable section”). Insert them into any invitation via “Add section”. Inserting makes a copy."
       />
+      <SubTabs label="Designs" tabs={DESIGN_TABS} />
       <Card>
         {list.status === 'error' && !list.data ? (
           <ErrorState message={list.error.message} onRetry={list.reload} />

@@ -64,7 +64,7 @@ export function ActionsMenu({ label, items }: { label: string; items: MenuItem[]
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="text-ink-soft hover:bg-sunken hover:text-ink inline-flex size-9 items-center justify-center rounded-lg"
+        className="text-ink-soft hover:bg-sunken hover:text-ink inline-flex size-9 items-center justify-center rounded-lg pointer-coarse:size-11"
       >
         <MoreHorizontal className="size-4" />
       </button>
@@ -75,7 +75,7 @@ export function ActionsMenu({ label, items }: { label: string; items: MenuItem[]
           role="menu"
           aria-label={label}
           onKeyDown={onKeyDown}
-          className="border-line bg-surface shadow-pop absolute right-0 z-30 mt-1 min-w-48 rounded-xl border p-1"
+          className="border-line bg-surface shadow-pop absolute right-0 z-30 mt-1 min-w-52 rounded-xl border p-1.5"
         >
           {visible.map((item) => (
             <button
@@ -88,7 +88,7 @@ export function ActionsMenu({ label, items }: { label: string; items: MenuItem[]
                 item.onSelect();
               }}
               className={cn(
-                'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm disabled:opacity-50',
+                'flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm disabled:opacity-50 pointer-coarse:min-h-11',
                 item.tone === 'danger' ? 'text-danger hover:bg-danger-soft' : 'text-ink hover:bg-sunken',
               )}
             >

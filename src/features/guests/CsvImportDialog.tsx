@@ -241,7 +241,7 @@ export function CsvImportDialog({
           <div className="border-line overflow-x-auto rounded-xl border">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Preview of the first rows</caption>
-              <thead className="bg-canvas text-muted text-xs uppercase">
+              <thead className="bg-canvas text-muted text-sm">
                 <tr>
                   <th className="px-3 py-2">Row</th>
                   <th className="px-3 py-2">Name</th>

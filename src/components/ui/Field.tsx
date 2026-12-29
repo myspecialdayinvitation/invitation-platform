@@ -9,8 +9,8 @@ import {
 import { cn } from '@/lib/utils';
 
 const CONTROL =
-  'block w-full rounded-xl border bg-surface px-3.5 text-ink placeholder:text-muted/70 transition-colors ' +
-  'focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 disabled:bg-sunken disabled:text-muted ' +
+  'block w-full rounded-lg border bg-surface px-3.5 text-ink placeholder:text-muted/80 transition-colors ' +
+  'hover:border-ink/30 focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/12 disabled:bg-sunken disabled:text-muted ' +
   '[&[readonly]]:bg-sunken [&[readonly]]:text-ink-soft';
 
 interface FieldShellProps {
@@ -26,7 +26,7 @@ interface FieldShellProps {
 export function FieldShell({ id, label, hint, error, required, children, className }: FieldShellProps) {
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label htmlFor={id} className="text-ink-soft block text-sm font-medium">
+      <label htmlFor={id} className="text-ink block text-sm font-medium">
         {label}
         {required ? (
           <span className="text-danger" aria-hidden>

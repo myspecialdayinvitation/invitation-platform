@@ -122,7 +122,7 @@ function ScalarInput({
             id={id}
             value={(value as string) ?? spec.default}
             onChange={(e) => onChange(e.target.value)}
-            className="border-line-strong bg-surface h-11 w-full rounded-xl border px-3"
+            className="border-line-strong bg-surface h-11 w-full rounded-lg border px-3"
           >
             {spec.options.map((o) => (
               <option key={o.value} value={o.value}>
@@ -198,7 +198,7 @@ function SortableItem({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        'border-line bg-canvas/50 rounded-xl border p-3',
+        'border-line bg-canvas rounded-xl border p-3',
         isDragging && 'shadow-pop bg-surface relative z-10',
       )}
       data-testid="list-item"
@@ -214,7 +214,7 @@ function SortableItem({
           >
             <GripVertical className="size-4" aria-hidden />
           </button>
-          <span className="text-muted text-xs font-semibold tracking-wide uppercase">{label}</span>
+          <span className="text-ink-soft text-sm font-medium">{label}</span>
         </div>
         <div className="flex gap-1">
           <button

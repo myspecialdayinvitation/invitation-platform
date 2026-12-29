@@ -1,0 +1,18 @@
+{
+  "name": "My Special Day",
+  "short_name": "My Special Day",
+  "description": "Digital invitations, guest lists and replies for your celebrations.",
+  "id": "./admin",
+  "start_url": "./admin",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#5B2A4E",
+  "background_color": "#FBF8F5",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

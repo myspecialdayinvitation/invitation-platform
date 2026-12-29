@@ -15,6 +15,12 @@ import {
   PALETTE_PRESETS,
   SECTION_SPACINGS,
   TEXTURES,
+  BACKDROPS,
+  CARD_SHAPES,
+  LINER_PATTERNS,
+  SEAL_STYLES,
+  STAMP_MOTIFS,
+  type Stationery,
   type DecorationToggle,
   type Palette,
   type TextureKey,
@@ -22,8 +28,15 @@ import {
 } from '@/lib/catalog/theme';
 import { HEX_COLOR } from '@/features/sections/fields';
 import { useStylesheets } from '@/features/theme/fonts';
-import { AVAILABLE_FONT_FAMILIES, type AdvancedTypography, type ThemeSettings } from '@/features/theme/model';
+import {
+  AVAILABLE_FONT_FAMILIES,
+  themeStationery,
+  type AdvancedTypography,
+  type ThemeSettings,
+} from '@/features/theme/model';
 import { cn } from '@/lib/utils';
+import type { RenderModel } from '@/features/invitations/model';
+import { CardThumb } from '@/features/renderer/stationery/CardThumb';
 import type { FieldErrors } from './validation';
 
 const ALL_FONT_URLS = FONT_PAIR_PRESETS.map((p) => googleFontsUrl(p));
@@ -119,10 +132,13 @@ export function DesignStep({
   theme,
   errors,
   onChange,
+  previewModel,
 }: {
   theme: ThemeSettings;
   errors: FieldErrors;
   onChange: (updater: (t: ThemeSettings) => ThemeSettings) => void;
+  /** current invitation, for the card & envelope preview */
+  previewModel?: RenderModel;
 }) {
   useStylesheets(ALL_FONT_URLS);
   const set = (patch: Partial<ThemeSettings>) => onChange((t) => ({ ...t, ...patch }));
@@ -139,6 +155,7 @@ export function DesignStep({
 
   return (
     <div className="space-y-5">
+      <StationeryPanel theme={theme} onChange={onChange} previewModel={previewModel} />
       <SectionCard title="Colors" description="Start from a palette, then fine-tune any color.">
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-3" role="radiogroup" aria-label="Palettes">
           {PALETTE_CHOICES.map((p) => {
@@ -536,5 +553,208 @@ function RangeField({
         className="accent-accent w-full"
       />
     </label>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Card & envelope (stationery)
+// ---------------------------------------------------------------------------
+const STATIONERY_PRESETS: { key: string; label: string; st: Stationery }[] = SYSTEM_TEMPLATES.flatMap((t) =>
+  t.theme.options.stationery ? [{ key: t.slug, label: t.name, st: t.theme.options.stationery }] : [],
+);
+
+function sameStationery(a: Stationery, b: Stationery): boolean {
+  return (Object.keys(a) as (keyof Stationery)[]).every(
+    (k) => String(a[k]).toLowerCase() === String(b[k]).toLowerCase(),
+  );
+}
+
+function EnvelopeSwatch({ st }: { st: Stationery }) {
+  return (
+    <span className="relative block h-9 w-12 shrink-0" aria-hidden>
+      <span
+        className="absolute inset-x-0 bottom-0 h-7 rounded-[3px]"
+        style={{ background: st.envelopeColor }}
+      />
+      <span
+        className="absolute inset-x-1 top-0 h-5"
+        style={{ background: st.linerColor, clipPath: 'polygon(0 100%, 100% 100%, 50% 0)' }}
+      />
+      <span
+        className="absolute inset-x-0 bottom-0 h-7"
+        style={{ background: st.envelopeColor, clipPath: 'polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%)' }}
+      />
+      <span
+        className="absolute right-1 bottom-1 h-5 w-4 rounded-[1px] shadow-sm"
+        style={{ background: st.cardColor }}
+      />
+      {st.seal !== 'none' ? (
+        <span
+          className="absolute top-[18px] left-1/2 size-2.5 -translate-x-1/2 rounded-full"
+          style={{ background: st.sealColor }}
+        />
+      ) : null}
+    </span>
+  );
+}
+
+function StationeryPanel({
+  theme,
+  onChange,
+  previewModel,
+}: {
+  theme: ThemeSettings;
+  onChange: (updater: (t: ThemeSettings) => ThemeSettings) => void;
+  previewModel?: RenderModel;
+}) {
+  const st = themeStationery(theme);
+  const [more, setMore] = useState(false);
+  const enabled = theme.options.opening === 'stationery';
+  const setSt = (patch: Partial<Stationery>) =>
+    onChange((t) => ({
+      ...t,
+      options: { ...t.options, stationery: { ...themeStationery(t), ...patch } },
+    }));
+  return (
+    <SectionCard
+      title="Card & envelope"
+      description="Guests first see a sealed envelope; it opens and the card slides out on top of your event page."
+    >
+      <div className="grid gap-5 md:grid-cols-[1fr_auto]">
+        <div className="space-y-4">
+          <Toggle
+            label="Open with the card & envelope"
+            checked={enabled}
+            onChange={(on) =>
+              onChange((t) => ({ ...t, options: { ...t.options, opening: on ? 'stationery' : 'fade' } }))
+            }
+          />
+          <div>
+            <p className="text-ink-soft mb-2 text-sm font-medium" id="st-presets">
+              Envelope style
+            </p>
+            <div
+              className="grid grid-cols-2 gap-2 lg:grid-cols-3"
+              role="radiogroup"
+              aria-labelledby="st-presets"
+            >
+              {STATIONERY_PRESETS.map((p) => {
+                const active = sameStationery(p.st, st);
+                return (
+                  <button
+                    key={p.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setSt({ ...p.st })}
+                    className={cn(
+                      'flex min-h-11 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left text-sm',
+                      active ? 'border-accent bg-accent-soft' : 'border-line hover:border-ink/25',
+                    )}
+                  >
+                    <EnvelopeSwatch st={p.st} />
+                    <span className="min-w-0 truncate">{p.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <OptionSelect
+              label="Liner pattern"
+              value={st.liner}
+              options={LINER_PATTERNS}
+              onChange={(v) => setSt({ liner: v })}
+            />
+            <OptionSelect
+              label="Card shape"
+              value={st.cardShape}
+              options={CARD_SHAPES}
+              onChange={(v) => setSt({ cardShape: v })}
+            />
+          </div>
+          <button
+            type="button"
+            className="text-ink-soft hover:text-ink inline-flex min-h-11 items-center gap-1.5 text-sm font-medium"
+            aria-expanded={more}
+            onClick={() => setMore((m) => !m)}
+          >
+            <ChevronDown className={cn('size-4 transition-transform', more && 'rotate-180')} aria-hidden />
+            More options
+          </button>
+          {more ? (
+            <div className="space-y-4" data-testid="stationery-more">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <ColorInput
+                  label="Envelope"
+                  value={st.envelopeColor}
+                  onChange={(v) => setSt({ envelopeColor: v })}
+                />
+                <ColorInput
+                  label="Card paper"
+                  value={st.cardColor}
+                  onChange={(v) => setSt({ cardColor: v })}
+                />
+                <ColorInput
+                  label="Liner background"
+                  value={st.linerColor}
+                  onChange={(v) => setSt({ linerColor: v })}
+                />
+                <ColorInput
+                  label="Liner pattern"
+                  value={st.linerInk}
+                  onChange={(v) => setSt({ linerInk: v })}
+                />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <OptionSelect
+                  label="Seal"
+                  value={st.seal}
+                  options={SEAL_STYLES}
+                  onChange={(v) => setSt({ seal: v })}
+                />
+                {st.seal !== 'none' ? (
+                  <ColorInput
+                    label="Seal color"
+                    value={st.sealColor}
+                    onChange={(v) => setSt({ sealColor: v })}
+                  />
+                ) : (
+                  <span />
+                )}
+                <OptionSelect
+                  label="Backdrop"
+                  value={st.backdrop}
+                  options={BACKDROPS}
+                  onChange={(v) => setSt({ backdrop: v })}
+                />
+                <ColorInput
+                  label="Backdrop color"
+                  value={st.backdropColor}
+                  onChange={(v) => setSt({ backdropColor: v })}
+                />
+              </div>
+              <Toggle label="Postage stamp" checked={st.stamp} onChange={(on) => setSt({ stamp: on })} />
+              {st.stamp ? (
+                <OptionSelect
+                  label="Stamp picture"
+                  value={st.stampMotif}
+                  options={STAMP_MOTIFS}
+                  onChange={(v) => setSt({ stampMotif: v })}
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        {previewModel ? (
+          <div
+            className="bg-sunken flex items-center justify-center self-start rounded-xl p-4"
+            data-testid="stationery-preview"
+          >
+            <CardThumb model={{ ...previewModel, theme }} width={190} />
+          </div>
+        ) : null}
+      </div>
+    </SectionCard>
   );
 }
