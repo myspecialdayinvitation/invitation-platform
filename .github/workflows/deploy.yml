@@ -3,9 +3,14 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # Sent by the Supabase "publish" Edge Function (M7) to rebuild link-preview pages.
+  # Sent by the Supabase `trigger-publish` Edge Function (only when the secret
+  # GITHUB_DISPATCH_TOKEN is configured there) to refresh link-preview pages.
   repository_dispatch:
     types: [publish]
+  # Fallback refresh of link previews (published/unpublished invitations).
+  # Note: GitHub pauses scheduled workflows after 60 days without repository activity.
+  schedule:
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -43,10 +48,13 @@ jobs:
 
       - run: npm ci
 
+      # Code checks run for code changes; content refreshes (schedule / publish) skip them.
       - name: Lint
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: npm run lint
 
       - name: Unit tests
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: npm test
 
       - name: Build
@@ -54,6 +62,16 @@ jobs:
 
       - name: SPA fallback check
         run: test -f dist/404.html && test -f dist/index.html
+
+      # Static /invite/<slug>/index.html pages with Open Graph tags for link
+      # previews (public, published invitations only; anon key + RLS).
+      - name: Pre-render link previews
+        run: node scripts/prerender-invitations.ts dist
+
+      - name: Security headers check
+        run: |
+          grep -q 'http-equiv="Content-Security-Policy"' dist/index.html
+          ! grep -REn '<script>[^<]' dist/index.html dist/404.html
 
       - uses: actions/configure-pages@v6
 
