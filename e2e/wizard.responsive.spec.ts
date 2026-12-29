@@ -10,7 +10,9 @@ test.beforeAll(() => cleanupE2eData());
 test.afterAll(() => cleanupE2eData());
 
 async function noHorizontalScroll(page: import('@playwright/test').Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
@@ -32,7 +34,11 @@ test('mobile: create an invitation through the wizard and preview it', async ({ 
   await page.getByRole('button', { name: 'Preview & publish' }).click();
   await expect(page.getByTestId('preview-frame')).toBeVisible();
   await noHorizontalScroll(page);
-  expect(sql(`select celebrant_name from public.event_details d join public.invitations i on i.id = d.invitation_id where i.slug = 'e2e-mobile-party';`)).toBe('Miko');
+  expect(
+    sql(
+      `select celebrant_name from public.event_details d join public.invitations i on i.id = d.invitation_id where i.slug = 'e2e-mobile-party';`,
+    ),
+  ).toBe('Miko');
 });
 
 test('mobile: public invitation fits the screen and opens', async ({ browser }) => {

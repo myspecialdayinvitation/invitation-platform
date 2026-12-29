@@ -47,7 +47,8 @@ export function EventStep({
   const zones = useMemo(() => listTimeZones(), []);
   const otherZones = useMemo(() => zones.filter((z) => !COMMON_ZONES.includes(z)), [zones]);
 
-  const setEvent = (patch: Partial<EventInfo>) => onChange((d) => ({ ...d, event: { ...d.event, ...patch } }));
+  const setEvent = (patch: Partial<EventInfo>) =>
+    onChange((d) => ({ ...d, event: { ...d.event, ...patch } }));
 
   const wall = (iso: string | null) => (iso ? toZonedWallTime(iso, ev.time_zone) : '');
   const setWall = (key: 'start_at' | 'end_at', value: string) => {

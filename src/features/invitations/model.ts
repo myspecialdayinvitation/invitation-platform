@@ -98,7 +98,13 @@ export interface InvitationDraft {
 
 /** What the renderer needs (preview + public page use the same shape). */
 export interface RenderModel {
-  invitation: { id: string; slug: string; title: string; status: InvitationStatus; categoryGroup?: string | null };
+  invitation: {
+    id: string;
+    slug: string;
+    title: string;
+    status: InvitationStatus;
+    categoryGroup?: string | null;
+  };
   event: EventInfo;
   theme: ThemeSettings;
   sections: SectionInstance[];
@@ -303,7 +309,10 @@ export const eventInfoSchema = z
     motif: optText(200, 'Motif'),
     instructions: optText(4000, 'Instructions'),
     contact_name: optText(200, 'Contact name'),
-    contact_phone: optText(30, 'Phone').refine((v) => v === null || PHONE.test(v), 'Enter a valid phone number'),
+    contact_phone: optText(30, 'Phone').refine(
+      (v) => v === null || PHONE.test(v),
+      'Enter a valid phone number',
+    ),
     contact_email: optText(200, 'Email').refine((v) => v === null || EMAIL.test(v), 'Enter a valid email'),
   })
   .superRefine((v, ctx) => {

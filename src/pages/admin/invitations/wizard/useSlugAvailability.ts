@@ -25,4 +25,3 @@ export function useSlugAvailability(slug: string, invitationId: string): SlugSta
   if (!valid) return 'idle';
   return state.slug === slug ? state.value : 'checking';
 }
-

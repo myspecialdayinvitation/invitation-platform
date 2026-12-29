@@ -16,4 +16,17 @@ export default defineConfig({
   },
   server: { port: 5173, strictPort: true, host: '127.0.0.1' },
   preview: { port: 4173, strictPort: true, host: '127.0.0.1' },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Long-lived vendor chunks: cached across deploys, so updates only re-download app code.
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/ },
+            { name: 'vendor-supabase', test: /node_modules[\\/](@supabase|iceberg-js|tslib)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 });

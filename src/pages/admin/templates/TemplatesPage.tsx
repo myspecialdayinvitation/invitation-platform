@@ -4,7 +4,12 @@ import { ExternalLink, LayoutTemplate, Pencil, Search, Trash2 } from 'lucide-rea
 import { toast } from 'sonner';
 import { useAsync } from '@/hooks/useAsync';
 import { fetchCategories } from '@/lib/api/categories';
-import { deleteCustomTemplate, fetchTemplates, updateCustomTemplate, type TemplateRow } from '@/lib/api/templates';
+import {
+  deleteCustomTemplate,
+  fetchTemplates,
+  updateCustomTemplate,
+  type TemplateRow,
+} from '@/lib/api/templates';
 import { CATEGORY_GROUPS } from '@/lib/catalog/categories';
 import { toAppError } from '@/lib/errors';
 import { Button } from '@/components/ui/Button';
@@ -35,7 +40,12 @@ function EditTemplateDialog({
     if (name.trim().length < 2) return setError('Name must be at least 2 characters');
     setBusy(true);
     try {
-      await updateCustomTemplate(template.id, { name, description, categoryId: categoryId || null, isActive: active });
+      await updateCustomTemplate(template.id, {
+        name,
+        description,
+        categoryId: categoryId || null,
+        isActive: active,
+      });
       toast.success('Template updated');
       onSaved();
     } catch (err) {
@@ -63,8 +73,19 @@ function EditTemplateDialog({
       }
     >
       <div className="space-y-4">
-        <TextField label="Name" value={name} error={error} onChange={(e) => setName(e.target.value)} required />
-        <TextAreaField label="Description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <TextField
+          label="Name"
+          value={name}
+          error={error}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
+        <TextAreaField
+          label="Description"
+          rows={2}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
         <SelectField label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">No category</option>
           {(categories.data ?? []).map((c) => (
@@ -80,8 +101,8 @@ function EditTemplateDialog({
           onChange={setActive}
         />
         <p className="text-muted text-xs">
-          To change the design itself, create an invitation from this template, edit it, then use “Save as template”.
-          Editing a template never changes invitations already created from it.
+          To change the design itself, create an invitation from this template, edit it, then use “Save as
+          template”. Editing a template never changes invitations already created from it.
         </p>
       </div>
     </Dialog>
@@ -179,7 +200,10 @@ export function TemplatesPage() {
           />
         </Card>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" aria-label="Templates">
+        <ul
+          className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+          aria-label="Templates"
+        >
           {filtered.map((t) => (
             <li
               key={t.id}
@@ -188,7 +212,11 @@ export function TemplatesPage() {
               className="border-line bg-surface shadow-card flex flex-col overflow-hidden rounded-2xl border"
             >
               <div className="bg-sunken aspect-[4/5] w-full overflow-hidden">
-                <TemplatePreviewThumb templateSlug={t.slug} themeJson={t.theme_json} sectionsJson={t.sections_json} />
+                <TemplatePreviewThumb
+                  templateSlug={t.slug}
+                  themeJson={t.theme_json}
+                  sectionsJson={t.sections_json}
+                />
               </div>
               <div className="flex flex-1 flex-col gap-2 p-3.5">
                 <div>

@@ -42,7 +42,8 @@ export function PublishStep({
   const publish = async () => {
     setBusy(true);
     try {
-      if (!(await flush())) throw new Error('Your latest changes could not be saved. Fix the errors and try again.');
+      if (!(await flush()))
+        throw new Error('Your latest changes could not be saved. Fix the errors and try again.');
       await publishInvitation(draft.invitation.id);
       const now = new Date().toISOString();
       onStatusChange('published', now);
@@ -137,7 +138,9 @@ export function PublishStep({
             </Button>
           )}
           {status === 'archived' ? (
-            <p className="text-muted text-xs">Restore this invitation from the Archived list before publishing.</p>
+            <p className="text-muted text-xs">
+              Restore this invitation from the Archived list before publishing.
+            </p>
           ) : null}
 
           <div className="space-y-1.5">
@@ -194,7 +197,11 @@ export function PublishStep({
           <p className="text-muted text-sm">
             Save the current design and sections as a new template. The template is an independent copy.
           </p>
-          <Button variant="secondary" icon={<LayoutTemplate className="size-4" />} onClick={() => setTplOpen(true)}>
+          <Button
+            variant="secondary"
+            icon={<LayoutTemplate className="size-4" />}
+            onClick={() => setTplOpen(true)}
+          >
             Save as template
           </Button>
         </Card>
@@ -277,7 +284,12 @@ export function SaveAsTemplateDialog({
           }}
           autoFocus
         />
-        <TextAreaField label="Description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <TextAreaField
+          label="Description"
+          rows={2}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+        />
         <SelectField label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">No category</option>
           {categories.map((c) => (

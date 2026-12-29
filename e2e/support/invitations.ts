@@ -43,7 +43,9 @@ export function seedInvitation(opts: {
 }
 
 export async function expectSaved(page: Page): Promise<void> {
-  await expect(page.getByTestId('autosave-status')).toHaveAttribute('data-status', 'saved', { timeout: 15_000 });
+  await expect(page.getByTestId('autosave-status')).toHaveAttribute('data-status', 'saved', {
+    timeout: 15_000,
+  });
 }
 
 export function sectionOrder(invitationId: string): string[] {

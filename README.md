@@ -7,11 +7,13 @@ Digital invitations with an admin studio, hosted for free on **GitHub Pages** wi
 
 ## Status
 
-| Milestone             | Scope                                                                                                                                                  | State                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| M1 Foundation         | Vite + React + TS (strict), Tailwind, Supabase schema/RLS/functions, seed (categories, 14 templates, font pairs), CI/deploy                            | ✅                                            |
-| M2 Auth & admin shell | Login, password reset / invite set-password, admin-only routes, responsive shell, dashboard (real stats + activity), event-category CRUD, activity log | ✅                                            |
-| M3–M8                 | Invitations & wizard, builder/templates, media, guests & RSVP, public site, hardening                                                                  | Planned — pages show “Coming in milestone Mx” |
+| Milestone             | Scope                                                                                                                                                                                                                          | State                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| M1 Foundation         | Vite + React + TS (strict), Tailwind, Supabase schema/RLS/functions, seed (categories, 14 templates, font pairs), CI/deploy                                                                                                    | ✅                                            |
+| M2 Auth & admin shell | Login, password reset / invite set-password, admin-only routes, responsive shell, dashboard (real stats + activity), event-category CRUD, activity log                                                                         | ✅                                            |
+| M3 Invitations        | Lists (all/drafts/published/archived/trash) with search, filters, sort, pagination; duplicate, archive/restore, soft & permanent delete; upcoming events; 6-step wizard with autosave                                          | ✅                                            |
+| M4 Builder            | 43 section types (zod-validated jsonb), drag-and-drop/keyboard reordering, theme editor (presets first, advanced typography collapsed), 14 distinct templates, live device preview, shared public renderer at `/invite/<slug>` | ✅                                            |
+| M5–M8                 | Media library, guests & RSVP (form goes live in M6), link previews/QR (M7), hardening                                                                                                                                          | Planned — pages show “Coming in milestone Mx” |
 
 ## Architecture
 
@@ -33,7 +35,10 @@ src/
   auth/            AuthProvider (session + profile/role), RequireAdmin guard
   layouts/         AdminLayout (sidebar + mobile drawer), AuthLayout, nav.ts
   pages/auth/      Login, ForgotPassword, ResetPassword (also used by invite links)
-  pages/admin/     Dashboard, Categories (CRUD), ActivityLog, ComingSoon
+  pages/admin/     Dashboard, Categories, ActivityLog, invitations/ (lists + wizard/), templates/, design/
+  pages/public/    PublicInvitationPage (/invite/:slug), TemplateSamplePage (/preview/template/:slug)
+  features/        renderer/ (shared public renderer), sections/ (section library + field DSL),
+                   theme/ (theme model), invitations/ (draft model, autosave)
   lib/             supabase client, env validation, errors, zod schemas, catalog data, api/*
 supabase/
   migrations/      schema, RLS, functions (dashboard_stats, duplicate_invitation, audit), storage
@@ -79,7 +84,7 @@ Pages must use **Source: GitHub Actions** (Settings → Pages).
 
 ### Applying database changes to production
 
-Migrations in `supabase/migrations/` are applied in filename order (e.g. `npx supabase db push` after `npx supabase link`, or via the Supabase SQL editor), followed by `supabase/seed.sql` once. Never create the local dev admin on production.
+New migrations can be applied to the remote project with `SUPABASE_ACCESS_TOKEN=… scripts/apply-remote-migration.sh supabase/migrations/<file>.sql` (Management API; records the version in `supabase_migrations.schema_migrations`). Migrations in `supabase/migrations/` are applied in filename order (e.g. `npx supabase db push` after `npx supabase link`, or via the Supabase SQL editor), followed by `supabase/seed.sql` once. Never create the local dev admin on production.
 
 ### Production auth settings
 

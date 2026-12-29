@@ -55,7 +55,9 @@ export async function fetchInvitations(
   p: InvitationListParams,
 ): Promise<{ rows: InvitationListItem[]; total: number }> {
   const needsEventJoin = !!(p.from || p.to);
-  const select = needsEventJoin ? LIST_SELECT.replace('event:event_details(', 'event:event_details!inner(') : LIST_SELECT;
+  const select = needsEventJoin
+    ? LIST_SELECT.replace('event:event_details(', 'event:event_details!inner(')
+    : LIST_SELECT;
   let q = requireSupabase().from('invitations').select(select, { count: 'exact' });
 
   if (p.tab === 'trash') q = q.not('deleted_at', 'is', null);
@@ -169,7 +171,11 @@ export interface LoadedInvitation {
 }
 
 export async function fetchInvitationDraft(id: string): Promise<LoadedInvitation | null> {
-  const { data, error } = await requireSupabase().from('invitations').select(FULL_SELECT).eq('id', id).maybeSingle();
+  const { data, error } = await requireSupabase()
+    .from('invitations')
+    .select(FULL_SELECT)
+    .eq('id', id)
+    .maybeSingle();
   if (error) throw error;
   if (!data) return null;
   const r = data as unknown as FullRow;
@@ -191,7 +197,12 @@ export async function fetchInvitationBySlug(slug: string): Promise<RenderModel |
   if (!data) return null;
   const d = rowToDraft({ ...(data as unknown as FullRow), category: null });
   return {
-    invitation: { id: d.invitation.id, slug: d.invitation.slug, title: d.invitation.title, status: d.invitation.status },
+    invitation: {
+      id: d.invitation.id,
+      slug: d.invitation.slug,
+      title: d.invitation.title,
+      status: d.invitation.status,
+    },
     event: d.event,
     theme: d.theme,
     sections: d.sections,
@@ -238,15 +249,18 @@ async function updateInvitation(id: string, patch: TablesUpdate<'invitations'>):
     .update(patch, { count: 'exact' })
     .eq('id', id);
   if (error) throw error;
-  if (count === 0) throw new Error('The invitation was not found or you do not have permission to change it.');
+  if (count === 0)
+    throw new Error('The invitation was not found or you do not have permission to change it.');
 }
 
 export const publishInvitation = (id: string) =>
   updateInvitation(id, { status: 'published', published_at: new Date().toISOString() });
-export const unpublishInvitation = (id: string) => updateInvitation(id, { status: 'draft', published_at: null });
+export const unpublishInvitation = (id: string) =>
+  updateInvitation(id, { status: 'draft', published_at: null });
 export const archiveInvitation = (id: string) => updateInvitation(id, { status: 'archived' });
 /** Archived -> draft (never straight back to published, so nothing goes live by surprise). */
-export const unarchiveInvitation = (id: string) => updateInvitation(id, { status: 'draft', published_at: null });
+export const unarchiveInvitation = (id: string) =>
+  updateInvitation(id, { status: 'draft', published_at: null });
 export const trashInvitation = (id: string) => updateInvitation(id, { deleted_at: new Date().toISOString() });
 export const restoreFromTrash = (id: string) => updateInvitation(id, { deleted_at: null });
 
@@ -267,7 +281,10 @@ export async function deleteInvitationPermanently(item: {
 }
 
 export async function duplicateInvitation(sourceId: string, newSlug: string): Promise<string> {
-  const { data, error } = await requireSupabase().rpc('duplicate_invitation', { src: sourceId, new_slug: newSlug });
+  const { data, error } = await requireSupabase().rpc('duplicate_invitation', {
+    src: sourceId,
+    new_slug: newSlug,
+  });
   if (error) throw error;
   return data;
 }

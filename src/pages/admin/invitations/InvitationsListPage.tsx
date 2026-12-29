@@ -284,7 +284,10 @@ export function InvitationsListPage() {
               }
               action={
                 tab === 'trash' ? undefined : (
-                  <Button icon={<Plus className="size-4" />} onClick={() => navigate('/admin/invitations/new')}>
+                  <Button
+                    icon={<Plus className="size-4" />}
+                    onClick={() => navigate('/admin/invitations/new')}
+                  >
                     New invitation
                   </Button>
                 )
@@ -293,7 +296,10 @@ export function InvitationsListPage() {
           )
         ) : (
           <ul
-            className={cn('divide-line divide-y', list.status === 'loading' && 'opacity-60 transition-opacity')}
+            className={cn(
+              'divide-line divide-y',
+              list.status === 'loading' && 'opacity-60 transition-opacity',
+            )}
             aria-label="Invitations"
           >
             {rows.map((item) => (
@@ -367,9 +373,14 @@ export function InvitationsListPage() {
                           {
                             label: item.status === 'published' ? 'View live page' : 'Preview',
                             icon: <ExternalLink className="size-4" />,
-                            onSelect: () => window.open(`${import.meta.env.BASE_URL}invite/${item.slug}`, '_blank'),
+                            onSelect: () =>
+                              window.open(`${import.meta.env.BASE_URL}invite/${item.slug}`, '_blank'),
                           },
-                          { label: 'Duplicate', icon: <Copy className="size-4" />, onSelect: () => setDup(item) },
+                          {
+                            label: 'Duplicate',
+                            icon: <Copy className="size-4" />,
+                            onSelect: () => setDup(item),
+                          },
                           {
                             label: 'Archive',
                             icon: <Archive className="size-4" />,
@@ -476,8 +487,8 @@ export function InvitationsListPage() {
         tone="primary"
         description={
           <>
-            <strong>{pending?.item.title}</strong> will be taken offline and kept in Archived. Restoring brings it
-            back as a draft.
+            <strong>{pending?.item.title}</strong> will be taken offline and kept in Archived. Restoring
+            brings it back as a draft.
           </>
         }
         confirmLabel="Archive"
@@ -496,9 +507,10 @@ export function InvitationsListPage() {
         onClose={() => setToDelete(null)}
         onConfirm={() =>
           toDelete &&
-          void run(() => deleteInvitationPermanently(toDelete), `Deleted “${toDelete.title}” permanently`).then(
-            (ok) => ok && setToDelete(null),
-          )
+          void run(
+            () => deleteInvitationPermanently(toDelete),
+            `Deleted “${toDelete.title}” permanently`,
+          ).then((ok) => ok && setToDelete(null))
         }
       />
     </>

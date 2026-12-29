@@ -30,7 +30,12 @@ function PaletteStrip({ palette }: { palette: Palette }) {
   return (
     <div className="flex h-12 overflow-hidden rounded-xl border border-black/5">
       {PALETTE_KEYS.map((k) => (
-        <div key={k} className="flex-1" style={{ background: palette[k] }} title={`${PALETTE_LABELS[k]} ${palette[k]}`} />
+        <div
+          key={k}
+          className="flex-1"
+          style={{ background: palette[k] }}
+          title={`${PALETTE_LABELS[k]} ${palette[k]}`}
+        />
       ))}
     </div>
   );
@@ -46,7 +51,11 @@ export function DesignLibraryPage() {
         title="Design library"
         description="The building blocks used by templates and the theme editor (Design step of the wizard)."
       />
-      <div role="tablist" aria-label="Design library" className="-mx-1 mb-4 flex gap-1 overflow-x-auto px-1 pb-1">
+      <div
+        role="tablist"
+        aria-label="Design library"
+        className="-mx-1 mb-4 flex gap-1 overflow-x-auto px-1 pb-1"
+      >
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -74,7 +83,9 @@ export function DesignLibraryPage() {
                   <div className="flex items-baseline justify-between gap-2">
                     <h3
                       className="text-ink text-xl"
-                      style={fp ? { fontFamily: `'${fp.heading.family}', ${fp.heading.fallback}` } : undefined}
+                      style={
+                        fp ? { fontFamily: `'${fp.heading.family}', ${fp.heading.fallback}` } : undefined
+                      }
                     >
                       {t.name}
                     </h3>
@@ -117,19 +128,20 @@ export function DesignLibraryPage() {
 
       {tab === 'palettes' ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="tabpanel">
-          {[...PALETTE_PRESETS, ...SYSTEM_TEMPLATES.map((t) => ({ key: t.slug, label: t.name, palette: t.theme.palette }))].map(
-            (p) => (
-              <li key={p.key}>
-                <Card className="space-y-2 p-4">
-                  <h3 className="text-ink text-sm font-medium">{p.label}</h3>
-                  <PaletteStrip palette={p.palette} />
-                  <p className="text-muted font-mono text-[11px] leading-relaxed">
-                    {PALETTE_KEYS.map((k) => p.palette[k]).join(' · ')}
-                  </p>
-                </Card>
-              </li>
-            ),
-          )}
+          {[
+            ...PALETTE_PRESETS,
+            ...SYSTEM_TEMPLATES.map((t) => ({ key: t.slug, label: t.name, palette: t.theme.palette })),
+          ].map((p) => (
+            <li key={p.key}>
+              <Card className="space-y-2 p-4">
+                <h3 className="text-ink text-sm font-medium">{p.label}</h3>
+                <PaletteStrip palette={p.palette} />
+                <p className="text-muted font-mono text-[11px] leading-relaxed">
+                  {PALETTE_KEYS.map((k) => p.palette[k]).join(' · ')}
+                </p>
+              </Card>
+            </li>
+          ))}
         </ul>
       ) : null}
 
@@ -144,7 +156,10 @@ export function DesignLibraryPage() {
                 >
                   Sofia &amp; Miguel
                 </p>
-                <p className="text-ink-soft text-sm" style={{ fontFamily: `'${p.body.family}', ${p.body.fallback}` }}>
+                <p
+                  className="text-ink-soft text-sm"
+                  style={{ fontFamily: `'${p.body.family}', ${p.body.fallback}` }}
+                >
                   Join us for an afternoon of love, laughter and cake. Saturday, 14 February, 3:00 PM.
                 </p>
                 <p className="text-muted text-xs">
@@ -178,7 +193,9 @@ export function DesignLibraryPage() {
                   return (
                     <li key={i.key} className="flex justify-between gap-3">
                       <span>{i.label}</span>
-                      <span className="text-muted truncate text-xs">{users.map((u) => u.name).join(', ')}</span>
+                      <span className="text-muted truncate text-xs">
+                        {users.map((u) => u.name).join(', ')}
+                      </span>
                     </li>
                   );
                 })}

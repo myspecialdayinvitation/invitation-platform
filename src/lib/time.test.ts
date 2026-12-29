@@ -12,13 +12,19 @@ import {
 
 describe('zonedWallTimeToUtc / toZonedWallTime', () => {
   it('converts Asia/Manila (UTC+8, no DST)', () => {
-    expect(zonedWallTimeToUtc('2027-02-14T15:00', 'Asia/Manila').toISOString()).toBe('2027-02-14T07:00:00.000Z');
+    expect(zonedWallTimeToUtc('2027-02-14T15:00', 'Asia/Manila').toISOString()).toBe(
+      '2027-02-14T07:00:00.000Z',
+    );
     expect(toZonedWallTime('2027-02-14T07:00:00Z', 'Asia/Manila')).toBe('2027-02-14T15:00');
   });
 
   it('converts America/New_York in winter (EST) and summer (EDT)', () => {
-    expect(zonedWallTimeToUtc('2027-01-10T18:30', 'America/New_York').toISOString()).toBe('2027-01-10T23:30:00.000Z');
-    expect(zonedWallTimeToUtc('2027-07-04T18:30', 'America/New_York').toISOString()).toBe('2027-07-04T22:30:00.000Z');
+    expect(zonedWallTimeToUtc('2027-01-10T18:30', 'America/New_York').toISOString()).toBe(
+      '2027-01-10T23:30:00.000Z',
+    );
+    expect(zonedWallTimeToUtc('2027-07-04T18:30', 'America/New_York').toISOString()).toBe(
+      '2027-07-04T22:30:00.000Z',
+    );
   });
 
   it('round-trips every hour across the 2027 New York DST transitions', () => {
@@ -41,7 +47,9 @@ describe('zonedWallTimeToUtc / toZonedWallTime', () => {
 
   it('picks the earlier instant for an ambiguous fall-back time', () => {
     // 01:30 happens twice on 2027-11-07 in New York; first is EDT (UTC-4)
-    expect(zonedWallTimeToUtc('2027-11-07T01:30', 'America/New_York').toISOString()).toBe('2027-11-07T05:30:00.000Z');
+    expect(zonedWallTimeToUtc('2027-11-07T01:30', 'America/New_York').toISOString()).toBe(
+      '2027-11-07T05:30:00.000Z',
+    );
   });
 
   it('reports offsets', () => {

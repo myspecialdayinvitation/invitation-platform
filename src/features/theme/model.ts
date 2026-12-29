@@ -74,8 +74,14 @@ const FONT_FAMILIES: string[] = [
 export const AVAILABLE_FONT_FAMILIES: readonly string[] = FONT_FAMILIES;
 
 export const advancedTypographySchema = z.object({
-  headingFamily: z.string().refine((f) => FONT_FAMILIES.includes(f), 'Unknown font').optional(),
-  bodyFamily: z.string().refine((f) => FONT_FAMILIES.includes(f), 'Unknown font').optional(),
+  headingFamily: z
+    .string()
+    .refine((f) => FONT_FAMILIES.includes(f), 'Unknown font')
+    .optional(),
+  bodyFamily: z
+    .string()
+    .refine((f) => FONT_FAMILIES.includes(f), 'Unknown font')
+    .optional(),
   baseSize: z.number().min(14).max(20).optional(),
   headingScale: z.number().min(0.8).max(1.4).optional(),
   letterSpacing: z.number().min(-0.02).max(0.3).optional(),
@@ -138,7 +144,8 @@ export function normalizeTheme(raw: unknown): ThemeSettings {
     const p = schema.safeParse(value);
     return p.success ? p.data : fallback;
   };
-  const legacyAnim = r.animation_level === 'moderate' || r.animation_level === 'rich' ? 'lively' : r.animation_level;
+  const legacyAnim =
+    r.animation_level === 'moderate' || r.animation_level === 'rich' ? 'lively' : r.animation_level;
   const palette = { ...DEFAULT_PALETTE, ...obj(r.palette) };
   return {
     palette: pick(paletteSchema, palette, DEFAULT_PALETTE),
@@ -236,7 +243,9 @@ export function resolveFonts(theme: ThemeSettings): ResolvedFonts {
   }
   const defaultWeight =
     headingFamily === preset.heading.family
-      ? (preset.heading.weights.includes(500 as never) ? 500 : preset.heading.weights[0])
+      ? preset.heading.weights.includes(500 as never)
+        ? 500
+        : preset.heading.weights[0]
       : 400;
   return {
     heading: `'${headingFamily}', ${familyFallback(headingFamily)}`,

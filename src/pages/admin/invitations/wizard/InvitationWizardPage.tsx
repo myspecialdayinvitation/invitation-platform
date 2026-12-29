@@ -102,7 +102,10 @@ function Stepper({
                 </span>
                 {s.label}
                 {errs ? (
-                  <span className="bg-danger rounded-full px-1.5 text-xs text-white" aria-label={`${errs} errors`}>
+                  <span
+                    className="bg-danger rounded-full px-1.5 text-xs text-white"
+                    aria-label={`${errs} errors`}
+                  >
                     {errs}
                   </span>
                 ) : null}
@@ -125,7 +128,9 @@ function AutosaveIndicator({ state }: { state: AutosaveState }) {
     saved: (
       <span className="text-success inline-flex items-center gap-1.5">
         <CheckCircle2 className="size-3.5" aria-hidden /> Saved
-        {state.savedAt ? <span className="text-muted hidden sm:inline">· {relativeTime(state.savedAt)}</span> : null}
+        {state.savedAt ? (
+          <span className="text-muted hidden sm:inline">· {relativeTime(state.savedAt)}</span>
+        ) : null}
       </span>
     ),
     dirty: <span className="text-muted">Unsaved changes</span>,
@@ -144,7 +149,13 @@ function AutosaveIndicator({ state }: { state: AutosaveState }) {
     ),
   } as const;
   return (
-    <span className="text-sm" role="status" aria-live="polite" data-testid="autosave-status" data-status={state.status}>
+    <span
+      className="text-sm"
+      role="status"
+      aria-live="polite"
+      data-testid="autosave-status"
+      data-status={state.status}
+    >
       {map[state.status]}
     </span>
   );
@@ -306,7 +317,9 @@ function CreateFlow() {
           </Card>
           <div className="bg-canvas/90 sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-3 border-t border-transparent px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
             {!category ? <span className="text-muted text-sm">Choose an occasion</span> : null}
-            {category && !ready ? <span className="text-muted text-sm">Choose a template or blank design</span> : null}
+            {category && !ready ? (
+              <span className="text-muted text-sm">Choose a template or blank design</span>
+            ) : null}
             <Button
               size="lg"
               icon={<ArrowRight className="size-4" />}
@@ -377,17 +390,18 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
   const next = () => {
     const errs = stepErrorCount(validation, step) + (step === 'event' && slugState === 'taken' ? 1 : 0);
     if (errs) {
-      toast.error(`Please fix ${errs === 1 ? 'the highlighted error' : `${errs} errors`} on this step first.`);
+      toast.error(
+        `Please fix ${errs === 1 ? 'the highlighted error' : `${errs} errors`} on this step first.`,
+      );
       return;
     }
     const n = STEPS[idx + 1];
     if (n) goto(n.key);
   };
 
-  const errorCounts = Object.fromEntries(STEPS.map((s) => [s.key, stepErrorCount(validation, s.key)])) as Record<
-    StepKey,
-    number
-  >;
+  const errorCounts = Object.fromEntries(
+    STEPS.map((s) => [s.key, stepErrorCount(validation, s.key)]),
+  ) as Record<StepKey, number>;
   if (slugState === 'taken') errorCounts.event += 1;
 
   const model = useMemo(() => toRenderModel(draft, categoryGroup), [draft, categoryGroup]);
@@ -411,7 +425,9 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
             <StatusBadge item={{ status: draft.invitation.status, deleted_at: null }} />
           </div>
           {draft.invitation.status === 'published' ? (
-            <p className="text-muted text-xs">This invitation is live - saved changes appear to guests right away.</p>
+            <p className="text-muted text-xs">
+              This invitation is live - saved changes appear to guests right away.
+            </p>
           ) : null}
         </div>
         <div className="flex items-center gap-3">
@@ -420,11 +436,15 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
             variant="secondary"
             icon={<Save className="size-4" />}
             onClick={() =>
-              void autosave.flush().then((ok) =>
-                ok
-                  ? toast.success('Draft saved')
-                  : toast.error(canSave ? 'Could not save. Try again.' : 'Fix the highlighted errors to save.'),
-              )
+              void autosave
+                .flush()
+                .then((ok) =>
+                  ok
+                    ? toast.success('Draft saved')
+                    : toast.error(
+                        canSave ? 'Could not save. Try again.' : 'Fix the highlighted errors to save.',
+                      ),
+                )
             }
             loading={autosave.status === 'saving'}
           >
@@ -445,7 +465,9 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
                   <CategoryPicker
                     categories={categories.data}
                     value={draft.invitation.category_id}
-                    onChange={(id) => update((d) => ({ ...d, invitation: { ...d.invitation, category_id: id } }))}
+                    onChange={(id) =>
+                      update((d) => ({ ...d, invitation: { ...d.invitation, category_id: id } }))
+                    }
                     onCreated={(c) => {
                       categories.reload();
                       update((d) => ({ ...d, invitation: { ...d.invitation, category_id: c.id } }));
@@ -458,8 +480,8 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
               <Card className="p-5">
                 <h3 className="font-display text-lg font-medium">Switch template</h3>
                 <p className="text-muted mb-3 text-sm">
-                  Applying a template copies its design (and optionally its sections) into this invitation. Your event
-                  details stay as they are.
+                  Applying a template copies its design (and optionally its sections) into this invitation.
+                  Your event details stay as they are.
                 </p>
                 {templates.data ? (
                   <TemplateGallery
@@ -505,7 +527,9 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
                   const footer = d.sections.findIndex((s) => s.type === 'footer');
                   const s = makeSection('rsvp');
                   const sections =
-                    footer >= 0 ? [...d.sections.slice(0, footer), s, ...d.sections.slice(footer)] : [...d.sections, s];
+                    footer >= 0
+                      ? [...d.sections.slice(0, footer), s, ...d.sections.slice(footer)]
+                      : [...d.sections, s];
                   return { ...d, sections };
                 })
               }
@@ -553,7 +577,11 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
             <div className="sticky top-6 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-ink-soft text-sm font-medium">Live preview</span>
-                <button type="button" className="text-accent text-sm font-medium" onClick={() => goto('publish')}>
+                <button
+                  type="button"
+                  className="text-accent text-sm font-medium"
+                  onClick={() => goto('publish')}
+                >
                   Full preview
                 </button>
               </div>
@@ -607,8 +635,8 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
         }
       >
         <p className="text-ink-soft text-sm">
-          “Design + sections” replaces your current sections and their text. Event info, program items and RSVP
-          settings are kept.
+          “Design + sections” replaces your current sections and their text. Event info, program items and
+          RSVP settings are kept.
         </p>
       </Dialog>
 
@@ -658,7 +686,13 @@ function EditLoader({ id }: { id: string }) {
   const loaded = useAsync(() => fetchInvitationDraft(id), [id]);
   const [restoring, setRestoring] = useState(false);
   if (loaded.status === 'error') {
-    return <ErrorState title="Could not load the invitation" message={loaded.error.message} onRetry={loaded.reload} />;
+    return (
+      <ErrorState
+        title="Could not load the invitation"
+        message={loaded.error.message}
+        onRetry={loaded.reload}
+      />
+    );
   }
   if (!loaded.data && loaded.status === 'loading') {
     return (

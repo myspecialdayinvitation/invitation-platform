@@ -35,7 +35,9 @@ describe('section registry', () => {
     expect(validateSectionContent('gallery', { images: [{ url: 'https://x.test/a.jpg' }] }).ok).toBe(true);
     expect(validateSectionContent('cover', { seal: 'ABCD' }).ok).toBe(false);
     expect(
-      validateSectionContent('faq', { items: Array.from({ length: 31 }, () => ({ question: 'q', answer: 'a' })) }).ok,
+      validateSectionContent('faq', {
+        items: Array.from({ length: 31 }, () => ({ question: 'q', answer: 'a' })),
+      }).ok,
     ).toBe(false);
     expect(validateSectionContent('dress_code', { colors: [{ color: 'red', label: 'x' }] }).ok).toBe(false);
   });
@@ -62,13 +64,19 @@ describe('theme model', () => {
   });
 
   it('templates are visually distinct (palette + font + ornament combos are unique)', () => {
-    const sigs = SYSTEM_TEMPLATES.map((t) => `${t.theme.palette.primary}|${t.theme.fontPairPreset}|${t.theme.options.ornament}`);
+    const sigs = SYSTEM_TEMPLATES.map(
+      (t) => `${t.theme.palette.primary}|${t.theme.fontPairPreset}|${t.theme.options.ornament}`,
+    );
     expect(new Set(sigs).size).toBe(SYSTEM_TEMPLATES.length);
     expect(new Set(SYSTEM_TEMPLATES.map((t) => t.theme.options.ornament)).size).toBe(SYSTEM_TEMPLATES.length);
   });
 
   it('normalizes legacy/invalid values leniently', () => {
-    const t = normalizeTheme({ animation_level: 'rich', palette: { primary: 'red' }, options: { radius: 999 } });
+    const t = normalizeTheme({
+      animation_level: 'rich',
+      palette: { primary: 'red' },
+      options: { radius: 999 },
+    });
     expect(t.animation_level).toBe('lively');
     expect(t.palette.primary).toMatch(/^#/);
     expect(t.options.radius).toBeLessThanOrEqual(40);
@@ -81,7 +89,15 @@ describe('theme model', () => {
 });
 
 describe('invitation model', () => {
-  const tpl = { id: 'tpl-1', theme_json: SYSTEM_TEMPLATES[6]!.theme, sections_json: [{ type: 'hero', order: 1 }, { type: 'cover', order: 0 }, { type: 'nope', order: 2 }] };
+  const tpl = {
+    id: 'tpl-1',
+    theme_json: SYSTEM_TEMPLATES[6]!.theme,
+    sections_json: [
+      { type: 'hero', order: 1 },
+      { type: 'cover', order: 0 },
+      { type: 'nope', order: 2 },
+    ],
+  };
 
   it('creating from a template copies theme + sections (no live link) and skips unknown types', () => {
     const d = newDraft({ title: 'Sofia', slug: 'sofia-one', categoryId: 'c1', template: tpl });
@@ -94,13 +110,26 @@ describe('invitation model', () => {
   });
 
   it('saved-template sections keep their title and content', () => {
-    const s = sectionsFromTemplate([{ type: 'faq', order: 0, visible: false, title: 'Q&A', content: { items: [{ question: 'Parking?', answer: 'Yes' }] } }]);
+    const s = sectionsFromTemplate([
+      {
+        type: 'faq',
+        order: 0,
+        visible: false,
+        title: 'Q&A',
+        content: { items: [{ question: 'Parking?', answer: 'Yes' }] },
+      },
+    ]);
     expect(s[0]).toMatchObject({ type: 'faq', title: 'Q&A', is_visible: false });
     expect((s[0]!.content.items as unknown[]).length).toBe(1);
   });
 
   it('blank drafts use the category recommendations and keep the footer last', () => {
-    const d = newDraft({ title: 'X', slug: 'xxx', categoryId: null, recommendedSections: ['cover', 'hero', 'map', 'gallery'] });
+    const d = newDraft({
+      title: 'X',
+      slug: 'xxx',
+      categoryId: null,
+      recommendedSections: ['cover', 'hero', 'map', 'gallery'],
+    });
     expect(d.sections.map((s) => s.type)).toEqual(['cover', 'hero', 'gallery', 'footer']);
   });
 

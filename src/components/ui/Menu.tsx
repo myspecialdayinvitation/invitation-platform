@@ -27,14 +27,17 @@ export function ActionsMenu({ label, items }: { label: string; items: MenuItem[]
     const first = menu.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])');
     first?.focus();
     const onDown = (e: MouseEvent) => {
-      if (!menu.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false);
+      if (!menu.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node))
+        setOpen(false);
     };
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const els = [...(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])') ?? [])];
+    const els = [
+      ...(menu.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])') ?? []),
+    ];
     const idx = els.indexOf(document.activeElement as HTMLButtonElement);
     if (e.key === 'Escape') {
       e.preventDefault();

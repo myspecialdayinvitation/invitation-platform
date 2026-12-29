@@ -14,7 +14,8 @@ import { getSectionDef } from '@/features/sections/registry';
 function summarize(s: SectionSnippet): string {
   const c = (s.content ?? {}) as Record<string, unknown>;
   const lists = Object.values(c).filter(Array.isArray) as unknown[][];
-  const text = Object.values(c).find((v) => typeof v === 'string' && v.trim().length > 0) as string | undefined;
+  const text = Object.values(c).find((v) => typeof v === 'string' && v.trim().length > 0) as
+    string | undefined;
   if (lists.length && lists[0]!.length) return `${lists[0]!.length} item${lists[0]!.length === 1 ? '' : 's'}`;
   return text ? text.slice(0, 90) : 'No content';
 }
@@ -64,7 +65,11 @@ export function ReusableSectionsPage() {
         ) : (
           <ul className="divide-line divide-y">
             {list.data.map((s) => (
-              <li key={s.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center" data-testid="snippet-row">
+              <li
+                key={s.id}
+                className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center"
+                data-testid="snippet-row"
+              >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-ink font-medium">{s.name}</span>

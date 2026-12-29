@@ -15,7 +15,6 @@ import {
  * QA scenarios for M3/M4 (desktop). Runs against the LOCAL Supabase stack only.
  */
 
-
 test.beforeAll(() => cleanupE2eData());
 test.afterAll(() => cleanupE2eData());
 
@@ -109,7 +108,10 @@ test('create a custom occasion, then an invitation for it', async ({ page }) => 
   await dialog.getByLabel('Group').selectOption('other');
   await dialog.getByRole('button', { name: 'Create category' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('radio', { name: /^E2E Retirement Party/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: /^E2E Retirement Party/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
   await page.getByRole('button', { name: /Blank design/ }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/step=event/);
@@ -162,9 +164,9 @@ test('rearrange, hide and add sections (mouse-free) and they persist', async ({ 
   await expectSaved(page);
   // start: hero,welcome,countdown,event_details,footer -> welcome down -> event_details up one
   expect(sectionOrder(id)).toEqual(['hero', 'countdown', 'event_details', 'welcome', 'faq', 'footer']);
-  expect(sql(`select is_visible from public.invitation_sections where invitation_id = '${id}' and type = 'hero';`)).toBe(
-    'f',
-  );
+  expect(
+    sql(`select is_visible from public.invitation_sections where invitation_id = '${id}' and type = 'hero';`),
+  ).toBe('f');
 });
 
 test('autosave, Save draft and the unsaved-changes guard', async ({ page }) => {
@@ -179,7 +181,9 @@ test('autosave, Save draft and the unsaved-changes guard', async ({ page }) => {
   await page.getByLabel('Hosted by').fill('Mommy and Daddy');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText('Draft saved', { exact: true })).toBeVisible();
-  expect(sql(`select host_names from public.event_details where invitation_id = '${id}';`)).toBe('Mommy and Daddy');
+  expect(sql(`select host_names from public.event_details where invitation_id = '${id}';`)).toBe(
+    'Mommy and Daddy',
+  );
 
   // invalid data is never saved
   await page.getByLabel('Contact email').fill('not-an-email');
@@ -257,7 +261,10 @@ test('archive and restore; trash and permanent delete', async ({ page }) => {
   const row = () => page.locator('[data-testid="invitation-row"][data-slug="e2e-archive"]');
   await row().getByRole('button', { name: 'More actions for E2E Archive Me' }).click();
   await page.getByRole('menuitem', { name: 'Archive' }).click();
-  await page.getByRole('dialog', { name: 'Archive invitation?' }).getByRole('button', { name: 'Archive' }).click();
+  await page
+    .getByRole('dialog', { name: 'Archive invitation?' })
+    .getByRole('button', { name: 'Archive' })
+    .click();
   await expect(page.getByText('Archived “E2E Archive Me”')).toBeVisible();
   expect(sql(`select status from public.invitations where slug = 'e2e-archive';`)).toBe('archived');
 
@@ -273,7 +280,10 @@ test('archive and restore; trash and permanent delete', async ({ page }) => {
   await page.goto('admin/invitations?q=E2E%20Archive');
   await row().getByRole('button', { name: 'More actions for E2E Archive Me' }).click();
   await page.getByRole('menuitem', { name: 'Move to trash' }).click();
-  await page.getByRole('dialog', { name: 'Move to trash?' }).getByRole('button', { name: 'Move to trash' }).click();
+  await page
+    .getByRole('dialog', { name: 'Move to trash?' })
+    .getByRole('button', { name: 'Move to trash' })
+    .click();
   await expect(page.getByText('Moved “E2E Archive Me” to the trash')).toBeVisible();
   await page.goto('admin/trash');
   await row().getByRole('button', { name: 'Restore E2E Archive Me' }).click();
@@ -306,7 +316,9 @@ test('data isolation: editing invitation A never changes invitation B', async ({
   await page.getByRole('button', { name: /^Next: Content/ }).click();
   await page.getByRole('button', { name: 'Move Invitation message down' }).click();
   await expectSaved(page);
-  expect(sql(`select celebrant_name from public.event_details where invitation_id = '${a}';`)).toBe('Alpha Changed');
+  expect(sql(`select celebrant_name from public.event_details where invitation_id = '${a}';`)).toBe(
+    'Alpha Changed',
+  );
   const after = sql(
     `select row_to_json(x)::text from (select i.title, d.*, t.palette, (select json_agg(s order by s.sort_order) from public.invitation_sections s where s.invitation_id = i.id) secs
      from public.invitations i join public.event_details d on d.invitation_id = i.id join public.theme_settings t on t.invitation_id = i.id
@@ -324,7 +336,9 @@ test('templates gallery, save as template and reusable sections', async ({ page 
   await dlg.getByRole('button', { name: 'Save template' }).click();
   await expect(page.getByText('Saved template “E2E My Template”')).toBeVisible();
   expect(
-    sql(`select is_system::text || '|' || jsonb_array_length(sections_json) from public.templates where name = 'E2E My Template';`),
+    sql(
+      `select is_system::text || '|' || jsonb_array_length(sections_json) from public.templates where name = 'E2E My Template';`,
+    ),
   ).toBe('false|5');
 
   await page.goto('admin/templates');

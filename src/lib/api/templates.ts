@@ -129,7 +129,10 @@ export async function createSnippet(name: string, section: SectionInstance): Pro
 }
 
 export async function renameSnippet(id: string, name: string): Promise<void> {
-  const { error } = await requireSupabase().from('section_snippets').update({ name: name.trim() }).eq('id', id);
+  const { error } = await requireSupabase()
+    .from('section_snippets')
+    .update({ name: name.trim() })
+    .eq('id', id);
   if (error) throw error;
 }
 

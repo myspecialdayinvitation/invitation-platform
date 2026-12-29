@@ -10,8 +10,14 @@ import {
 
 describe('parseLatLngFromMapsUrl', () => {
   it.each([
-    ['https://www.google.com/maps/place/Garden/@14.5547,121.0244,17z/data=!3m1', { lat: 14.5547, lng: 121.0244 }],
-    ['https://www.google.com/maps/place/X/data=!4m6!3d14.55471!4d121.02441', { lat: 14.55471, lng: 121.02441 }],
+    [
+      'https://www.google.com/maps/place/Garden/@14.5547,121.0244,17z/data=!3m1',
+      { lat: 14.5547, lng: 121.0244 },
+    ],
+    [
+      'https://www.google.com/maps/place/X/data=!4m6!3d14.55471!4d121.02441',
+      { lat: 14.55471, lng: 121.02441 },
+    ],
     ['https://maps.google.com/?q=14.6,121.03', { lat: 14.6, lng: 121.03 }],
     ['https://www.google.com/maps/search/?api=1&query=40.7128%2C-74.0060', { lat: 40.7128, lng: -74.006 }],
     ['14.5547, 121.0244', { lat: 14.5547, lng: 121.0244 }],
@@ -55,7 +61,9 @@ describe('parseVideoUrl', () => {
     }
   });
   it('handles Vimeo (incl. unlisted hash) and rejects others', () => {
-    expect(parseVideoUrl('https://vimeo.com/123456789')?.embedUrl).toBe('https://player.vimeo.com/video/123456789?dnt=1');
+    expect(parseVideoUrl('https://vimeo.com/123456789')?.embedUrl).toBe(
+      'https://player.vimeo.com/video/123456789?dnt=1',
+    );
     expect(parseVideoUrl('https://vimeo.com/123456789/abcdef12')?.embedUrl).toContain('h=abcdef12');
     expect(parseVideoUrl('https://example.com/video.mp4')).toBeNull();
     expect(parseVideoUrl('not a url')).toBeNull();

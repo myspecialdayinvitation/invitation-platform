@@ -95,7 +95,15 @@ function Swatches({ palette }: { palette: Palette }) {
   );
 }
 
-function SectionCard({ title, children, description }: { title: string; description?: string; children: React.ReactNode }) {
+function SectionCard({
+  title,
+  children,
+  description,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
   return (
     <Card className="space-y-4 p-5">
       <div>
@@ -118,7 +126,8 @@ export function DesignStep({
 }) {
   useStylesheets(ALL_FONT_URLS);
   const set = (patch: Partial<ThemeSettings>) => onChange((t) => ({ ...t, ...patch }));
-  const setOpt = (patch: Partial<ThemeOptions>) => onChange((t) => ({ ...t, options: { ...t.options, ...patch } }));
+  const setOpt = (patch: Partial<ThemeOptions>) =>
+    onChange((t) => ({ ...t, options: { ...t.options, ...patch } }));
   const setAdv = (patch: Partial<AdvancedTypography>) =>
     onChange((t) => ({ ...t, advanced_typography: { ...(t.advanced_typography ?? {}), ...patch } }));
   const [advOpen, setAdvOpen] = useState(!!theme.advanced_typography);
@@ -145,7 +154,9 @@ export function DesignStep({
                     ...t,
                     palette: { ...p.palette },
                     background:
-                      t.background.type === 'solid' ? { type: 'solid', value: p.palette.background } : t.background,
+                      t.background.type === 'solid'
+                        ? { type: 'solid', value: p.palette.background }
+                        : t.background,
                   }))
                 }
                 className={cn(
@@ -322,8 +333,16 @@ export function DesignStep({
         {theme.background.type === 'gradient' ? (
           grad ? (
             <div className="grid gap-4 sm:grid-cols-3">
-              <ColorInput label="From" value={grad[2]!} onChange={(v) => setGradient(Number(grad[1]), v, grad[3]!)} />
-              <ColorInput label="To" value={grad[3]!} onChange={(v) => setGradient(Number(grad[1]), grad[2]!, v)} />
+              <ColorInput
+                label="From"
+                value={grad[2]!}
+                onChange={(v) => setGradient(Number(grad[1]), v, grad[3]!)}
+              />
+              <ColorInput
+                label="To"
+                value={grad[3]!}
+                onChange={(v) => setGradient(Number(grad[1]), grad[2]!, v)}
+              />
               <RangeField
                 label="Angle"
                 min={0}

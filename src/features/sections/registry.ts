@@ -322,7 +322,11 @@ const DEFS: SectionDef[] = [
         'images',
         'Photos',
         'Photo',
-        [img('url', 'Image link'), t('alt', 'Description (for screen readers)', { max: 200 }), t('caption', 'Caption', { max: 200 })],
+        [
+          img('url', 'Image link'),
+          t('alt', 'Description (for screen readers)', { max: 200 }),
+          t('caption', 'Caption', { max: 200 }),
+        ],
         40,
       ),
     ],
@@ -466,7 +470,11 @@ const DEFS: SectionDef[] = [
         'items',
         'Registries / ideas',
         'Item',
-        [t('label', 'Label', { max: 120 }), ta('description', 'Details', { max: 600, rows: 2 }), url('url', 'Link')],
+        [
+          t('label', 'Label', { max: 120 }),
+          ta('description', 'Details', { max: 600, rows: 2 }),
+          url('url', 'Link'),
+        ],
         10,
       ),
     ],
@@ -510,7 +518,13 @@ const DEFS: SectionDef[] = [
     defaultTitle: 'Watch',
     availability: 'ready',
     fields: [
-      list('videos', 'Videos', 'Video', [url('url', 'YouTube or Vimeo link'), t('title', 'Title', { max: 160 })], 10),
+      list(
+        'videos',
+        'Videos',
+        'Video',
+        [url('url', 'YouTube or Vimeo link'), t('title', 'Title', { max: 160 })],
+        10,
+      ),
     ],
   },
   {
@@ -593,7 +607,10 @@ const DEFS: SectionDef[] = [
     description: 'Hashtag for sharing photos.',
     defaultTitle: 'Share the love',
     availability: 'ready',
-    fields: [t('hashtag', 'Hashtag', { max: 80, placeholder: '#SofiaTurnsOne' }), t('note', 'Note', { max: 200 })],
+    fields: [
+      t('hashtag', 'Hashtag', { max: 80, placeholder: '#SofiaTurnsOne' }),
+      t('note', 'Note', { max: 200 }),
+    ],
   },
   {
     type: 'social_feed',
@@ -642,7 +659,10 @@ const DEFS: SectionDef[] = [
     description: 'A verse or blessing.',
     defaultTitle: '',
     availability: 'ready',
-    fields: [ta('text', 'Verse', { max: 1200, rows: 3 }), t('reference', 'Reference', { max: 80, placeholder: 'e.g. 1 Corinthians 13:4' })],
+    fields: [
+      ta('text', 'Verse', { max: 1200, rows: 3 }),
+      t('reference', 'Reference', { max: 80, placeholder: 'e.g. 1 Corinthians 13:4' }),
+    ],
   },
   {
     type: 'thank_you',

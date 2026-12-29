@@ -46,7 +46,10 @@ export function UpcomingEventsPage() {
                 className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center"
               >
                 <div className="min-w-0 flex-1">
-                  <Link to={`/admin/invitations/${item.id}/edit`} className="text-ink hover:text-accent font-medium">
+                  <Link
+                    to={`/admin/invitations/${item.id}/edit`}
+                    className="text-ink hover:text-accent font-medium"
+                  >
                     {item.title}
                   </Link>
                   <p className="text-ink-soft mt-0.5 text-sm">

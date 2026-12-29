@@ -2,12 +2,6 @@ import { Navigate, createBrowserRouter, type RouteObject } from 'react-router-do
 import { RequireAdmin } from '@/auth/RequireAdmin';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { NAV_ITEMS } from '@/layouts/nav';
-import { LoginPage } from '@/pages/auth/LoginPage';
-import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
-import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
-import { DashboardPage } from '@/pages/admin/DashboardPage';
-import { CategoriesPage } from '@/pages/admin/categories/CategoriesPage';
-import { ActivityLogPage } from '@/pages/admin/ActivityLogPage';
 import { ComingSoonPage, NotFoundPage } from '@/pages/admin/ComingSoonPage';
 import { RouteError } from '@/components/RouteError';
 
@@ -27,7 +21,10 @@ const lazyPage =
     return { Component: m[name] as React.ComponentType };
   };
 
-const invitationsList = lazyPage(() => import('@/pages/admin/invitations/InvitationsListPage'), 'InvitationsListPage');
+const invitationsList = lazyPage(
+  () => import('@/pages/admin/invitations/InvitationsListPage'),
+  'InvitationsListPage',
+);
 
 export const routes: RouteObject[] = [
   { path: '/', element: <Navigate to="/admin" replace /> },
@@ -41,9 +38,15 @@ export const routes: RouteObject[] = [
     lazy: lazyPage(() => import('@/pages/public/TemplateSamplePage'), 'default'),
     errorElement: <RouteError />,
   },
-  { path: '/admin/login', element: <LoginPage /> },
-  { path: '/admin/forgot-password', element: <ForgotPasswordPage /> },
-  { path: '/admin/reset-password', element: <ResetPasswordPage /> },
+  { path: '/admin/login', lazy: lazyPage(() => import('@/pages/auth/LoginPage'), 'LoginPage') },
+  {
+    path: '/admin/forgot-password',
+    lazy: lazyPage(() => import('@/pages/auth/ForgotPasswordPage'), 'ForgotPasswordPage'),
+  },
+  {
+    path: '/admin/reset-password',
+    lazy: lazyPage(() => import('@/pages/auth/ResetPasswordPage'), 'ResetPasswordPage'),
+  },
   {
     path: '/admin',
     element: (
@@ -53,9 +56,12 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <DashboardPage /> },
-      { path: 'categories', element: <CategoriesPage /> },
-      { path: 'activity', element: <ActivityLogPage /> },
+      { index: true, lazy: lazyPage(() => import('@/pages/admin/DashboardPage'), 'DashboardPage') },
+      {
+        path: 'categories',
+        lazy: lazyPage(() => import('@/pages/admin/categories/CategoriesPage'), 'CategoriesPage'),
+      },
+      { path: 'activity', lazy: lazyPage(() => import('@/pages/admin/ActivityLogPage'), 'ActivityLogPage') },
       { path: 'invitations', lazy: invitationsList },
       { path: 'invitations/drafts', lazy: invitationsList },
       { path: 'invitations/published', lazy: invitationsList },
@@ -63,11 +69,17 @@ export const routes: RouteObject[] = [
       { path: 'trash', lazy: invitationsList },
       {
         path: 'invitations/new',
-        lazy: lazyPage(() => import('@/pages/admin/invitations/wizard/InvitationWizardPage'), 'InvitationWizardPage'),
+        lazy: lazyPage(
+          () => import('@/pages/admin/invitations/wizard/InvitationWizardPage'),
+          'InvitationWizardPage',
+        ),
       },
       {
         path: 'invitations/:id/edit',
-        lazy: lazyPage(() => import('@/pages/admin/invitations/wizard/InvitationWizardPage'), 'InvitationWizardPage'),
+        lazy: lazyPage(
+          () => import('@/pages/admin/invitations/wizard/InvitationWizardPage'),
+          'InvitationWizardPage',
+        ),
       },
       {
         path: 'upcoming',

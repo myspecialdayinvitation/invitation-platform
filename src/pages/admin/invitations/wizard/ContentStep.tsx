@@ -39,7 +39,12 @@ import { createSnippet, fetchSnippets, type SectionSnippet } from '@/lib/api/tem
 import { toAppError } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import { makeSection, type InvitationDraft, type SectionInstance } from '@/features/invitations/model';
-import { SECTION_DEF_LIST, getSectionDef, readSectionContent, type SectionDef } from '@/features/sections/registry';
+import {
+  SECTION_DEF_LIST,
+  getSectionDef,
+  readSectionContent,
+  type SectionDef,
+} from '@/features/sections/registry';
 import { ProgramEditor } from './ProgramEditor';
 import { SectionFieldsForm } from './SectionFieldsForm';
 import type { DraftValidation } from './validation';
@@ -71,7 +76,9 @@ function SectionRow({
 }) {
   const def = getSectionDef(section.type);
   const label = def?.label ?? section.type;
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: section.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: section.id,
+  });
   const panelId = `section-panel-${section.id}`;
   return (
     <li
@@ -104,15 +111,26 @@ function SectionRow({
         >
           <span className="text-muted w-5 shrink-0 text-xs tabular-nums">{index + 1}.</span>
           <span className="min-w-0 flex-1">
-            <span className={cn('block truncate text-sm font-medium', section.is_visible ? 'text-ink' : 'text-muted')}>
+            <span
+              className={cn(
+                'block truncate text-sm font-medium',
+                section.is_visible ? 'text-ink' : 'text-muted',
+              )}
+            >
               {label}
             </span>
-            {section.title ? <span className="text-muted block truncate text-xs">“{section.title}”</span> : null}
+            {section.title ? (
+              <span className="text-muted block truncate text-xs">“{section.title}”</span>
+            ) : null}
           </span>
           {def?.availability === 'placeholder' ? <Badge tone="warning">{def.milestone}</Badge> : null}
-          {errors?.length ? <AlertCircle className="text-danger size-4 shrink-0" aria-label="Has errors" /> : null}
+          {errors?.length ? (
+            <AlertCircle className="text-danger size-4 shrink-0" aria-label="Has errors" />
+          ) : null}
           {!section.is_visible ? <Badge>Hidden</Badge> : null}
-          <ChevronDown className={cn('text-muted size-4 shrink-0 transition-transform', expanded && 'rotate-180')} />
+          <ChevronDown
+            className={cn('text-muted size-4 shrink-0 transition-transform', expanded && 'rotate-180')}
+          />
         </button>
         <div className="hidden items-center sm:flex">
           <button
@@ -162,7 +180,9 @@ function SectionRow({
             label="Section heading"
             value={section.title ?? ''}
             maxLength={200}
-            hint={def?.defaultTitle ? `Default: “${def.defaultTitle}”. Leave empty for no heading.` : undefined}
+            hint={
+              def?.defaultTitle ? `Default: “${def.defaultTitle}”. Leave empty for no heading.` : undefined
+            }
             onChange={(e) => onChange({ title: e.target.value === '' ? null : e.target.value })}
           />
           {def ? (
@@ -183,7 +203,12 @@ function SectionRow({
             </ul>
           ) : null}
           <div className="border-line flex flex-wrap gap-2 border-t pt-3">
-            <Button variant="ghost" size="sm" icon={<BookmarkPlus className="size-3.5" />} onClick={onSaveSnippet}>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<BookmarkPlus className="size-3.5" />}
+              onClick={onSaveSnippet}
+            >
               Save as reusable section
             </Button>
             <Button
@@ -232,7 +257,9 @@ function AddSectionDialog({
           aria-label={`Add ${d.label}`}
           className={cn(
             'flex h-full w-full flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-50',
-            highlight ? 'border-accent/40 bg-accent-soft/60 hover:border-accent' : 'border-line hover:border-ink/25',
+            highlight
+              ? 'border-accent/40 bg-accent-soft/60 hover:border-accent'
+              : 'border-line hover:border-ink/25',
           )}
         >
           <span className="text-ink flex items-center gap-1.5 text-sm font-medium">
@@ -326,7 +353,9 @@ export function ContentStep({
       action: {
         label: 'Undo',
         onClick: () =>
-          setSections((list) => (list.some((x) => x.id === s.id) ? list : [...list.slice(0, index), s, ...list.slice(index)])),
+          setSections((list) =>
+            list.some((x) => x.id === s.id) ? list : [...list.slice(0, index), s, ...list.slice(index)],
+          ),
       },
     });
   };
@@ -362,8 +391,8 @@ export function ContentStep({
           <div>
             <h3 className="font-display text-lg font-medium">Sections</h3>
             <p className="text-muted text-sm">
-              Drag the handle (or focus it and use Space + arrow keys) to reorder. Hidden sections stay saved but
-              guests don’t see them.
+              Drag the handle (or focus it and use Space + arrow keys) to reorder. Hidden sections stay saved
+              but guests don’t see them.
             </p>
           </div>
           <Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>
@@ -385,7 +414,9 @@ export function ContentStep({
                   expanded={expanded === s.id}
                   errors={validation.sections[s.id]}
                   onToggleExpand={() => setExpanded((e) => (e === s.id ? null : s.id))}
-                  onChange={(patch) => setSections((list) => list.map((x) => (x.id === s.id ? { ...x, ...patch } : x)))}
+                  onChange={(patch) =>
+                    setSections((list) => list.map((x) => (x.id === s.id ? { ...x, ...patch } : x)))
+                  }
                   onMove={(dir) =>
                     setSections((list) => {
                       const j = i + dir;
@@ -446,7 +477,12 @@ export function ContentStep({
           </>
         }
       >
-        <TextField label="Name" value={snippetName} onChange={(e) => setSnippetName(e.target.value)} autoFocus />
+        <TextField
+          label="Name"
+          value={snippetName}
+          onChange={(e) => setSnippetName(e.target.value)}
+          autoFocus
+        />
       </Dialog>
     </div>
   );

@@ -81,10 +81,7 @@ function scalarSchema(f: ScalarFieldSpec): z.ZodType {
     case 'textarea':
       return z
         .string()
-        .max(
-          f.max ?? DEFAULT_TEXTAREA_MAX,
-          `${f.label}: at most ${f.max ?? DEFAULT_TEXTAREA_MAX} characters`,
-        )
+        .max(f.max ?? DEFAULT_TEXTAREA_MAX, `${f.label}: at most ${f.max ?? DEFAULT_TEXTAREA_MAX} characters`)
         .default(f.default ?? '');
     case 'url':
     case 'image':
@@ -96,7 +93,10 @@ function scalarSchema(f: ScalarFieldSpec): z.ZodType {
         .default('');
     case 'select': {
       const values = f.options.map((o) => o.value) as [string, ...string[]];
-      return z.enum(values).catch(f.default as never).default(f.default as never);
+      return z
+        .enum(values)
+        .catch(f.default as never)
+        .default(f.default as never);
     }
     case 'boolean':
       return z.boolean().default(f.default);

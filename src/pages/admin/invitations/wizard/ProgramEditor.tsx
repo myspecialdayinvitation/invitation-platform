@@ -37,7 +37,9 @@ function ProgramRow({
   onChange: (patch: Partial<ProgramItemDraft>) => void;
   onRemove: () => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: item.id,
+  });
   const label = item.title || `Item ${index + 1}`;
   return (
     <li
@@ -144,7 +146,9 @@ export function ProgramEditor({
                 item={item}
                 index={i}
                 errors={errors[item.id]}
-                onChange={(patch) => onChange(items.map((it) => (it.id === item.id ? { ...it, ...patch } : it)))}
+                onChange={(patch) =>
+                  onChange(items.map((it) => (it.id === item.id ? { ...it, ...patch } : it)))
+                }
                 onRemove={() => onChange(items.filter((it) => it.id !== item.id))}
               />
             ))}

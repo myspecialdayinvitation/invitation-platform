@@ -48,9 +48,9 @@ export function RsvpStep({
     <div className="space-y-5">
       <p className="bg-gold-soft text-ink-soft flex items-start gap-2 rounded-xl px-4 py-3 text-sm">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        These settings are saved now. The guest-facing RSVP form, guest codes and response tracking go live with
-        milestone M6 - until then the RSVP section shows a labelled placeholder in previews and is hidden on the
-        public page.
+        These settings are saved now. The guest-facing RSVP form, guest codes and response tracking go live
+        with milestone M6 - until then the RSVP section shows a labelled placeholder in previews and is hidden
+        on the public page.
       </p>
 
       <Card className="space-y-2 p-5">
@@ -133,9 +133,21 @@ export function RsvpStep({
 
           <Card className="space-y-1 p-5">
             <h3 className="font-display mb-2 text-lg font-medium">Information to collect</h3>
-            <Toggle label="Email address" checked={rsvp.collect_email} onChange={(v) => set({ collect_email: v })} />
-            <Toggle label="Phone number" checked={rsvp.collect_phone} onChange={(v) => set({ collect_phone: v })} />
-            <Toggle label="Meal choice" checked={rsvp.collect_meal} onChange={(v) => set({ collect_meal: v })} />
+            <Toggle
+              label="Email address"
+              checked={rsvp.collect_email}
+              onChange={(v) => set({ collect_email: v })}
+            />
+            <Toggle
+              label="Phone number"
+              checked={rsvp.collect_phone}
+              onChange={(v) => set({ collect_phone: v })}
+            />
+            <Toggle
+              label="Meal choice"
+              checked={rsvp.collect_meal}
+              onChange={(v) => set({ collect_meal: v })}
+            />
             {rsvp.collect_meal ? (
               <MealOptions value={rsvp.meal_options} onChange={(meal_options) => set({ meal_options })} />
             ) : null}
@@ -177,7 +189,9 @@ export function RsvpStep({
               </Button>
             </div>
             {rsvp.custom_questions.length === 0 ? (
-              <p className="text-muted text-sm">No custom questions. Add text, multiple-choice or yes/no questions.</p>
+              <p className="text-muted text-sm">
+                No custom questions. Add text, multiple-choice or yes/no questions.
+              </p>
             ) : null}
             <ol className="space-y-3">
               {rsvp.custom_questions.map((q, i) => (
@@ -194,7 +208,10 @@ export function RsvpStep({
                       value={q.type}
                       onChange={(e) => {
                         const type = e.target.value as CustomQuestion['type'];
-                        setQ(q.id, { type, options: type === 'choice' ? (q.options.length ? q.options : ['', '']) : [] });
+                        setQ(q.id, {
+                          type,
+                          options: type === 'choice' ? (q.options.length ? q.options : ['', '']) : [],
+                        });
                       }}
                     >
                       <option value="text">Text</option>
@@ -210,7 +227,9 @@ export function RsvpStep({
                             aria-label={`Choice ${oi + 1} for question ${i + 1}`}
                             value={o}
                             onChange={(e) =>
-                              setQ(q.id, { options: q.options.map((x, xi) => (xi === oi ? e.target.value : x)) })
+                              setQ(q.id, {
+                                options: q.options.map((x, xi) => (xi === oi ? e.target.value : x)),
+                              })
                             }
                             className="border-line-strong bg-surface h-10 flex-1 rounded-xl border px-3"
                           />
@@ -268,7 +287,9 @@ export function RsvpStep({
                     <button
                       type="button"
                       className="text-muted hover:bg-danger-soft hover:text-danger rounded-lg p-2"
-                      onClick={() => set({ custom_questions: rsvp.custom_questions.filter((x) => x.id !== q.id) })}
+                      onClick={() =>
+                        set({ custom_questions: rsvp.custom_questions.filter((x) => x.id !== q.id) })
+                      }
                       aria-label={`Remove question ${i + 1}`}
                     >
                       <Trash2 className="size-4" />

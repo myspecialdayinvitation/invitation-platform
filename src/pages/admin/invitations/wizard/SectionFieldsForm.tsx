@@ -3,7 +3,13 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { TextAreaField, TextField } from '@/components/ui/Field';
 import { Toggle } from '@/components/ui/Toggle';
 import { Button } from '@/components/ui/Button';
-import { emptyListItem, HEX_COLOR, type FieldSpec, type ListFieldSpec, type ScalarFieldSpec } from '@/features/sections/fields';
+import {
+  emptyListItem,
+  HEX_COLOR,
+  type FieldSpec,
+  type ListFieldSpec,
+  type ScalarFieldSpec,
+} from '@/features/sections/fields';
 
 type Values = Record<string, unknown>;
 
@@ -93,7 +99,13 @@ function ScalarInput({
         </label>
       );
     case 'boolean':
-      return <Toggle label={spec.label} checked={value === undefined ? spec.default : !!value} onChange={onChange} />;
+      return (
+        <Toggle
+          label={spec.label}
+          checked={value === undefined ? spec.default : !!value}
+          onChange={onChange}
+        />
+      );
     case 'number':
       return (
         <TextField
@@ -137,7 +149,8 @@ function ListInput({
   idPrefix: string;
 }) {
   const items = Array.isArray(value) ? (value as Values[]) : [];
-  const update = (i: number, patch: Values) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
+  const update = (i: number, patch: Values) =>
+    onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
   const move = (i: number, dir: -1 | 1) => {
     const j = i + dir;
     if (j < 0 || j >= items.length) return;
@@ -148,7 +161,10 @@ function ListInput({
   return (
     <fieldset className="space-y-3">
       <legend className="text-ink-soft mb-1 text-sm font-medium">
-        {spec.label} <span className="text-muted font-normal">({items.length}/{spec.max})</span>
+        {spec.label}{' '}
+        <span className="text-muted font-normal">
+          ({items.length}/{spec.max})
+        </span>
       </legend>
       {items.length === 0 ? <p className="text-muted text-sm">Nothing added yet.</p> : null}
       <ol className="space-y-3">
@@ -189,7 +205,10 @@ function ListInput({
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {spec.fields.map((f) => (
-                <div key={f.key} className={f.kind === 'textarea' || f.kind === 'image' ? 'sm:col-span-2' : undefined}>
+                <div
+                  key={f.key}
+                  className={f.kind === 'textarea' || f.kind === 'image' ? 'sm:col-span-2' : undefined}
+                >
                   <ScalarInput
                     spec={f}
                     value={item[f.key]}

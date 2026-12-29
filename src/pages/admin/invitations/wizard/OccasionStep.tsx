@@ -50,14 +50,21 @@ export function CategoryPicker({
             className="border-line-strong bg-surface focus:border-accent focus:ring-accent/15 h-10 w-full rounded-xl border pr-3 pl-9 text-sm focus:ring-3 focus:outline-none"
           />
         </label>
-        <Button variant="secondary" size="sm" icon={<Plus className="size-3.5" />} onClick={() => setCreating(true)}>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<Plus className="size-3.5" />}
+          onClick={() => setCreating(true)}
+        >
           Custom occasion
         </Button>
       </div>
       <div className="space-y-4" role="radiogroup" aria-label="Occasion">
         {groups.map((g) => (
           <fieldset key={g.key}>
-            <legend className="text-muted mb-2 text-xs font-semibold tracking-[0.1em] uppercase">{g.label}</legend>
+            <legend className="text-muted mb-2 text-xs font-semibold tracking-[0.1em] uppercase">
+              {g.label}
+            </legend>
             <div className="flex flex-wrap gap-2">
               {g.items.map((c) => {
                 const active = c.id === value;
@@ -193,7 +200,11 @@ export function TemplateGallery({
                     </div>
                     <p className="text-muted mt-0.5 line-clamp-2 text-xs">{t.description}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
-                      {t.is_system ? <Badge tone="gold">Built-in</Badge> : <Badge tone="accent">Custom</Badge>}
+                      {t.is_system ? (
+                        <Badge tone="gold">Built-in</Badge>
+                      ) : (
+                        <Badge tone="accent">Custom</Badge>
+                      )}
                       {t.category ? <Badge>{t.category.name}</Badge> : null}
                     </div>
                   </div>
@@ -225,7 +236,11 @@ export function StartModeSwitch({ value, onChange }: { value: StartMode; onChang
   ];
   const current = value === 'blank' ? 'template' : value;
   return (
-    <div role="radiogroup" aria-label="How do you want to start?" className="bg-sunken inline-flex flex-wrap rounded-xl p-1">
+    <div
+      role="radiogroup"
+      aria-label="How do you want to start?"
+      className="bg-sunken inline-flex flex-wrap rounded-xl p-1"
+    >
       {opts.map((o) => (
         <button
           key={o.key}
