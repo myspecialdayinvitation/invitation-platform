@@ -23,6 +23,28 @@ export type Database = {
   };
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          key: string;
+          updated_at: string;
+          updated_by: string | null;
+          value: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          key: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value: NonNullable<Json>;
+        };
+        Update: {
+          key?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+          value?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -324,6 +346,7 @@ export type Database = {
           category_id: string | null;
           created_at: string;
           deleted_at: string | null;
+          guest_data_purged_at: string | null;
           id: string;
           owner_id: string | null;
           published_at: string | null;
@@ -340,6 +363,7 @@ export type Database = {
           category_id?: string | null;
           created_at?: string;
           deleted_at?: string | null;
+          guest_data_purged_at?: string | null;
           id?: string;
           owner_id?: string | null;
           published_at?: string | null;
@@ -355,6 +379,7 @@ export type Database = {
           category_id?: string | null;
           created_at?: string;
           deleted_at?: string | null;
+          guest_data_purged_at?: string | null;
           id?: string;
           owner_id?: string | null;
           published_at?: string | null;
@@ -903,6 +928,37 @@ export type Database = {
           },
         ];
       };
+      site_rebuild_requests: {
+        Row: {
+          detail: string | null;
+          id: number;
+          outcome: string;
+          reason: string | null;
+          requested_at: string;
+          requested_by: string | null;
+          slug: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          detail?: string | null;
+          id?: never;
+          outcome: string;
+          reason?: string | null;
+          requested_at?: string;
+          requested_by?: string | null;
+          slug?: string | null;
+        };
+        Update: {
+          detail?: string | null;
+          id?: never;
+          outcome?: string;
+          reason?: string | null;
+          requested_at?: string;
+          requested_by?: string | null;
+          slug?: string | null;
+        };
+        Relationships: [];
+      };
       templates: {
         Row: {
           category_id: string | null;
@@ -1014,15 +1070,76 @@ export type Database = {
           },
         ];
       };
+      wishes: {
+        Row: {
+          created_at: string;
+          guest_id: string | null;
+          id: string;
+          invitation_id: string;
+          ip_hash: string | null;
+          message: string;
+          moderated_at: string | null;
+          moderated_by: string | null;
+          name: string;
+          status: Database['public']['Enums']['wish_status'];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          guest_id?: string | null;
+          id?: string;
+          invitation_id: string;
+          ip_hash?: string | null;
+          message: string;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          name: string;
+          status?: Database['public']['Enums']['wish_status'];
+        };
+        Update: {
+          created_at?: string;
+          guest_id?: string | null;
+          id?: string;
+          invitation_id?: string;
+          ip_hash?: string | null;
+          message?: string;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          name?: string;
+          status?: Database['public']['Enums']['wish_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'wishes_guest_id_invitation_id_fkey';
+            columns: ['guest_id', 'invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'guests';
+            referencedColumns: ['id', 'invitation_id'];
+          },
+          {
+            foreignKeyName: 'wishes_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      backup_remap_column: {
+        Args: { p_col: string; p_map: Json; p_null_missing: boolean; p_rows: Json };
+        Returns: Json;
+      };
       clear_test_rsvps: { Args: { p_invitation_id: string }; Returns: number };
       dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json };
       duplicate_invitation: { Args: { new_slug: string; src: string }; Returns: string };
+      erase_guest_data: { Args: { p_guest_id?: string; p_response_id?: string }; Returns: Json };
       generate_guest_code: { Args: { p_length?: number }; Returns: string };
+      get_invitation_for_guest_core: { Args: { p_code: string; p_slug: string }; Returns: Json };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_invitation_public: { Args: { p_invitation_id: string }; Returns: boolean };
       is_media_public: { Args: { p_media_id: string }; Returns: boolean };
@@ -1054,7 +1171,10 @@ export type Database = {
           title: string;
         }[];
       };
+      purge_guest_pii: { Args: { p_days: number; p_dry_run?: boolean }; Returns: Json };
       refresh_section_media: { Args: { p_section_id: string }; Returns: undefined };
+      restore_backup: { Args: { p_data: Json; p_dry_run?: boolean; p_strategy: string }; Returns: Json };
+      restore_backup_table: { Args: { p_rows: Json; p_strategy: string; p_table: string }; Returns: Json };
       rsvp_clean_text: { Args: { p: string; p_max: number }; Returns: string };
       rsvp_lookup_core: { Args: { p: Json }; Returns: Json };
       rsvp_max_attendees: {
@@ -1079,6 +1199,7 @@ export type Database = {
       rsvp_submit_core: { Args: { p: Json }; Returns: Json };
       save_invitation: { Args: { p_data: Json; p_id: string }; Returns: string };
       submit_test_rsvp: { Args: { p: Json; p_invitation_id: string }; Returns: Json };
+      wish_submit_core: { Args: { p: Json }; Returns: Json };
     };
     Enums: {
       app_role: 'super_admin' | 'admin' | 'editor' | 'viewer';
@@ -1087,6 +1208,7 @@ export type Database = {
       media_kind: 'image' | 'video' | 'audio' | 'embed';
       rsvp_attendance: 'accept' | 'decline' | 'maybe';
       rsvp_source: 'guest' | 'manual';
+      wish_status: 'pending' | 'approved' | 'hidden';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1206,6 +1328,7 @@ export const Constants = {
       media_kind: ['image', 'video', 'audio', 'embed'],
       rsvp_attendance: ['accept', 'decline', 'maybe'],
       rsvp_source: ['guest', 'manual'],
+      wish_status: ['pending', 'approved', 'hidden'],
     },
   },
 } as const;

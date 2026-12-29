@@ -462,6 +462,9 @@
   "functions": {
     "submit-rsvp": {
       "verify_jwt": false
+    },
+    "trigger-publish": {
+      "verify_jwt": false
     }
   },
 

@@ -246,8 +246,10 @@ select ok(
   exists (select 1 from storage.buckets where id = 'media' and public),
   'media bucket exists and is public-read');
 select ok(
-  (select count(*) from audit_logs where entity = 'invitations' and action = 'duplicate') = 1
-  and (select count(*) from audit_logs where entity = 'guests' and action = 'create') >= 3,
+  -- only rows written in THIS (rolled back) transaction, so leftovers from e2e runs do not matter
+  (select count(*) from audit_logs where entity = 'invitations' and action = 'duplicate'
+     and created_at = now()) = 1
+  and (select count(*) from audit_logs where entity = 'guests' and action = 'create' and created_at = now()) >= 3,
   'audit triggers record invitation/guest changes');
 
 -- Explicit Data API privileges (identical locally and in production)
