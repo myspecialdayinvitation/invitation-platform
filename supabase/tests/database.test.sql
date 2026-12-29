@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(58);
+select plan(65);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres, bypassing RLS)
@@ -105,11 +105,11 @@ select results_eq(
   'select storage_key from media_files order by storage_key',
   $$values ('test/in-use.webp'::text), ('test/program.webp'::text)$$,
   'anon sees only media used by published invitations');
-select is((select count(*)::int from event_categories), 0, 'anon cannot list categories');
+select throws_ok('select * from event_categories', '42501', null, 'anon cannot list categories');
 select throws_ok(
   $$insert into invitations (slug, title) values ('hacker-invite', 'x')$$,
   '42501', null, 'anon cannot create invitations');
-update invitations set title = 'pwned'; -- silently affects 0 rows under RLS
+select throws_ok($$update invitations set title = 'pwned'$$, '42501', null, 'anon has no update privilege on invitations');
 select throws_ok(
   $$select duplicate_invitation('10000000-0000-4000-8000-000000000001', 'anon-copy')$$,
   '42501', null, 'anon cannot call duplicate_invitation');
@@ -249,6 +249,14 @@ select ok(
   (select count(*) from audit_logs where entity = 'invitations' and action = 'duplicate') = 1
   and (select count(*) from audit_logs where entity = 'guests' and action = 'create') >= 3,
   'audit triggers record invitation/guest changes');
+
+-- Explicit Data API privileges (identical locally and in production)
+select ok(not has_table_privilege('anon', 'public.event_categories', 'select'), 'anon cannot read categories');
+select ok(not has_table_privilege('anon', 'public.invitations', 'insert'), 'anon cannot insert invitations');
+select ok(not has_table_privilege('anon', 'public.invitations', 'truncate'), 'anon has no truncate privilege');
+select ok(has_table_privilege('anon', 'public.invitations', 'select'), 'anon can select invitations (RLS limits to published)');
+select ok(not has_table_privilege('authenticated', 'public.audit_logs', 'insert'), 'authenticated cannot write audit logs');
+select ok(not has_table_privilege('authenticated', 'public.profiles', 'delete'), 'authenticated cannot delete profiles');
 
 select * from finish();
 rollback;
