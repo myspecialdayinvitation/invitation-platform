@@ -177,7 +177,8 @@ test('autosave, Save draft and the unsaved-changes guard', async ({ page }) => {
   await expectSaved(page);
   expect(sql(`select title from public.invitations where id = '${id}';`)).toBe('E2E Autosave edited');
 
-  // explicit save
+  // explicit save (hosts and contact details live under "More options")
+  await page.getByRole('button', { name: /More options/ }).click();
   await page.getByLabel('Hosted by').fill('Mommy and Daddy');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText('Draft saved', { exact: true })).toBeVisible();
@@ -193,7 +194,7 @@ test('autosave, Save draft and the unsaved-changes guard', async ({ page }) => {
 
   // guard on in-app navigation with pending changes
   await page.getByLabel('Invitation title').fill('E2E Autosave pending');
-  await page.getByRole('link', { name: 'Invitations', exact: true }).first().click();
+  await page.getByRole('link', { name: 'My events', exact: true }).first().click();
   const guard = page.getByRole('dialog', { name: 'Leave with unsaved changes?' });
   await expect(guard).toBeVisible();
   await guard.getByRole('button', { name: 'Save and leave' }).click();
@@ -243,6 +244,7 @@ test('countdown is accurate (event time zone, live seconds)', async ({ browser }
   const ctx = await guestContext(browser, { timezoneId: 'Asia/Tokyo' }); // guest elsewhere
   const guest = await ctx.newPage();
   await guest.goto('invite/e2e-countdown');
+  await guest.getByTestId('open-invitation').click(); // card & envelope opening
   const cd = guest.getByTestId('countdown');
   await expect(cd).toHaveAttribute('data-phase', 'upcoming');
   await expect(cd.locator('[data-unit="days"]')).toHaveText(/^0?2$/);

@@ -40,6 +40,7 @@ test('mobile: wishes wall form is usable at phone width', async ({ browser }) =>
   const page = await ctx.newPage();
   await page.goto('invite/e2e-mwish');
   const open = page.getByTestId('open-invitation');
+  await expect(page.getByTestId('invitation')).toBeVisible();
   if (await open.isVisible().catch(() => false)) await open.click();
   const form = page.getByTestId('wish-form');
   await form.scrollIntoViewIfNeeded();

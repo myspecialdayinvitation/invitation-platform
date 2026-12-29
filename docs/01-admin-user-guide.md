@@ -13,7 +13,7 @@ In this guide, addresses such as `/admin/guests` mean "the admin address followe
 
 1. [Signing in](#1-signing-in)
 2. [Finding your way around](#2-finding-your-way-around)
-3. [The Dashboard](#3-the-dashboard)
+3. [Home](#3-home)
 4. [Creating an invitation — the 6-step wizard](#4-creating-an-invitation--the-6-step-wizard)
 5. [Recipes for each kind of invitation](#5-recipes-for-each-kind-of-invitation)
 6. [Sections: add, hide, reorder and reuse](#6-sections-add-hide-reorder-and-reuse)
@@ -60,7 +60,7 @@ If the page says **This link can't be used**, the link is invalid, has expired o
 
 ### Signing out
 
-Click the sign-out icon (labelled **Sign out** when you hover it) in the sidebar. To sign out of _every_ device at once, see [Sign out on all devices](#sign-out-on-all-devices).
+Click your initials (the round **Account menu** button at the top right) and choose **Sign out**. On a phone, tap **More** in the bottom bar, then **Sign out**. To sign out of _every_ device at once, see [Sign out on all devices](#sign-out-on-all-devices).
 
 > There is no separate "change password" screen inside the studio. To change your password, sign out and use **Forgot password?**.
 
@@ -68,36 +68,73 @@ Click the sign-out icon (labelled **Sign out** when you hover it) in the sidebar
 
 ## 2. Finding your way around
 
-The sidebar has four groups:
+**On a computer** a slim bar runs across the top of every page:
 
-| Group        | Pages                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------- |
-| **Overview** | **Dashboard**                                                                           |
-| **Events**   | **Invitations**, **Upcoming events**, **Guests & RSVPs**, **Wishes**, **Media library** |
-| **Design**   | **Templates**, **Design library**, **Reusable sections**, **Event categories**          |
-| **System**   | **Notifications**, **Activity log**, **Trash**, **Backup & recovery**, **Settings**     |
+- the **My Special Day** logo (click it to go Home);
+- four tabs: **Home**, **My events**, **Guests** and **Designs**;
+- the **bell** (unread notifications), your **initials** (the account menu) and the plum
+  **+ Create invitation** button.
 
-On a phone, the sidebar opens from the menu button at the top. The bell icon at the top shows unread notifications.
+**On a phone** the same places are in a bar at the bottom of the screen: **Home**, **Events**,
+**Create**, **Guests** and **More**. **More** opens a sheet with everything else.
+
+Where each feature lives now:
+
+| Feature                                     | Computer                                               | Phone                                                | Address                   |
+| ------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------- | ------------------------- |
+| Home (overview, next steps, recent replies) | **Home** tab                                           | **Home**                                             | `/admin`                  |
+| All invitations (drafts, live, archived)    | **My events** → **All / Drafts / Live / Archived**     | **Events**                                           | `/admin/invitations`      |
+| Upcoming events                             | **My events** → **Upcoming**                           | **More** → Upcoming events                           | `/admin/upcoming`         |
+| Trash                                       | **My events** → **Trash**, or account menu → **Trash** | **More** → Trash                                     | `/admin/trash`            |
+| Create an invitation                        | **+ Create invitation**                                | **Create**                                           | `/admin/invitations/new`  |
+| Guest lists, replies, check-in              | **Guests** tab → pick an event                         | **Guests**                                           | `/admin/guests`           |
+| Wishes                                      | **Guests** → **Wishes**                                | **More** → Wishes                                    | `/admin/wishes`           |
+| Templates                                   | **Designs** → **Templates**                            | **More** → Templates                                 | `/admin/templates`        |
+| Design library (colours, fonts)             | **Designs** → **Design library**                       | **More** → Design library                            | `/admin/design`           |
+| Reusable sections                           | **Designs** → **Reusable sections**                    | **More** → Reusable sections                         | `/admin/sections`         |
+| Media library (photos, videos)              | **Designs** → **Media library**                        | **More** → Media library                             | `/admin/media`            |
+| Notifications                               | the **bell**                                           | the **bell** (top right) or **More** → Notifications | `/admin/notifications`    |
+| Account settings (email, sessions)          | account menu → **Account settings**                    | **More** → Account settings                          | `/admin/settings`         |
+| Privacy & data (guest privacy, retention)   | account menu → **Privacy & data**                      | **More** → Privacy & data                            | `/admin/settings#privacy` |
+| Backup & recovery                           | account menu → **Backup**                              | **More** → Backup                                    | `/admin/backup`           |
+| Activity log                                | account menu → **Activity log**                        | **More** → Activity log                              | `/admin/activity`         |
+| Event categories                            | account menu → **Event categories**                    | **More** → Event categories                          | `/admin/categories`       |
+
+The **Designs** tab opens an overview page (`/admin/designs`) with a card for each design area; the
+same four areas are tabs at the top of each design page. Old addresses still work.
 
 ---
 
-## 3. The Dashboard
+## 3. Home
 
 Address: `/admin`
 
-The Dashboard greets you (**Welcome back, …**) and shows:
+Home greets you by the time of day (**Good morning / Good afternoon / Good evening, …**) and shows,
+from your real data:
 
-- Key numbers: **Invitations**, **Upcoming events**, **Guests**, **RSVPs**, **Media files** and **Categories & templates**.
-- **Recent activity** — the latest changes made in the studio.
-- **Getting started** — when you have no invitations yet, a **Create an invitation** button.
+- Three summary tiles: **upcoming events** (events still ahead that are not archived), **guests
+  invited** (across all guest lists) and **replies received**, with the response rate (share of
+  listed guests who answered) as a bar. Test RSVPs are never counted.
+- **Your events**: your next drafts and live invitations (soonest first). Each card shows a small
+  picture of the invitation card and envelope, the date, time and venue, its status (**Live**,
+  **Draft**), the replies so far ("18 yes · 3 no · 9 waiting", or **Not yet sent** when there is no
+  guest list yet) and the buttons **Edit**, **Guests** and **Share**. **View all events** opens My
+  events.
+- **Next steps** for the event that needs you first: **Add your guest list**, **Publish your
+  invitation** (drafts), **Share your invitation** and the optional **Download the QR code**. A step
+  is ticked when it is really done. Sharing and QR downloads are remembered on the device where you
+  did them (the database has no "shared" field), so on a new device those two steps ask again.
+- **Recent replies**: the latest answers with the guest, event and **Yes / No / Maybe**. **View all
+  … replies** opens Guests.
 
-Click **Refresh** (top right) to update the numbers. The small text "Updated …" tells you how fresh they are.
+When you have no invitations yet, Home shows **Create your first invitation** with the three steps
+it takes.
 
 ---
 
 ## 4. Creating an invitation — the 6-step wizard
 
-Address: `/admin/invitations/new` (or **Invitations → New invitation**).
+Address: `/admin/invitations/new` (or **+ Create invitation** at the top right; **Create** on a phone).
 
 The wizard has six steps, shown as round buttons at the top:
 
@@ -132,17 +169,20 @@ Later, when editing an existing invitation, step 1 shows **Occasion** (to change
 
 ### Step 2 — Event info
 
-This is where the main facts go. Fields are grouped in cards:
+This is where the main facts go. The things every invitation needs come first; the rest is folded
+under **More options** (it opens by itself if something inside needs fixing):
 
-- **Basics**
+- **The basics**
   - **Invitation title** — shown in the browser tab and in link previews.
+  - **Partner 1** and **Partner 2** (wedding occasions) or **Celebrant name** (all other occasions).
   - **Invitation link** — the end of the web address, for example `/invite/sofia-1st-birthday`. It fills itself in from the title. A green **Available** message means nobody else uses it. If it says "This link is already used by another invitation", change it.
+- **When & where** — **Starts**, **Ends (optional)**, **Time zone** (times are entered and shown to guests in this time zone), **Venue name**, **Address**, **Google Maps link**. Paste the _full_ Google Maps link from your browser to get an exact pin; short links (like `maps.app.goo.gl/…`) cannot be read for coordinates, so the map then uses the address.
+- **More options**
   - **Event label** — for example "1st Birthday", "Wedding", "Graduation".
   - **Visibility** — **Public - anyone with the link** or **Private**. See [section 10](#10-public-vs-private-invitations).
-- **The couple** (wedding occasions) with **Partner 1** and **Partner 2**, or **Celebrant & hosts** (all other occasions) with **Celebrant name**. Both have **Hosted by** and **Invitation message**.
-- **Date & time** — **Time zone**, **Starts**, **Ends (optional)**. Times are entered and shown to guests in the chosen time zone.
-- **Venue** — **Venue name**, **Address**, **Google Maps link**. Paste the _full_ Google Maps link from your browser to get an exact pin; short links (like `maps.app.goo.gl/…`) cannot be read for coordinates, so the map then uses the address. You can also open **Set coordinates manually**.
-- **Details for guests** — **Dress code**, **Theme / motif**, **Special instructions**, **Contact person**, **Contact phone**, **Contact email**.
+  - **Hosted by** and **Invitation message**.
+  - **Details for guests** — **Dress code**, **Theme / motif**, **Special instructions**, **Contact person**, **Contact phone**, **Contact email**.
+  - **Set the map pin manually** (latitude and longitude).
 
 > Warning: once an invitation is live, changing the **Invitation link** breaks links you already shared. The page warns you about this.
 
@@ -157,13 +197,17 @@ See [section 6](#6-sections-add-hide-reorder-and-reuse). The **Program / schedul
 ### Step 5 — RSVP
 
 1. Turn on **Collect RSVPs for this invitation**. If there is no RSVP section yet, click **Add RSVP section**.
-2. **Responses** card:
+2. **Replies** card:
    - **RSVP deadline (optional)** — in the event's time zone.
    - **Maximum guests per RSVP** (1–50).
    - **Allow a plus-one (one extra seat on top of the maximum)**.
    - **Only invited guests can reply (personal link with guest code required)**.
-   - **Attendance options** — **Accept**, **Decline**, **Maybe**.
      Guests on your guest list always get their own seat limit from the guest list. Private invitations always require a guest code.
+
+   Everything below is under **More options** (it opens by itself when something inside needs fixing):
+
+   - **Answer choices** — **Accept**, **Decline**, **Maybe**.
+
 3. **Information to collect** — **Email address**, **Phone number**, **Meal choice** (then type the meal options), **Dietary restrictions**, **Special requests**, **Message to the hosts**.
 4. **Privacy & confirmation**
    - **Privacy notice (shown next to the consent checkbox)** — guests must tick "I agree" before sending. The default text refers to the Philippine Data Privacy Act (RA 10173). You can edit it.
@@ -192,7 +236,7 @@ Use this to try the RSVP form safely before guests do.
 1. In step 6, turn on **Test mode in preview**.
 2. Optionally type a **Guest code (optional)** from your guest list to test a personal link.
 3. Fill in and send the RSVP form inside the preview.
-4. The card counts your test answers ("… test RSVP(s)"). Test answers are kept separately, are **never counted** in reports or the Dashboard, and never create notifications.
+4. The card counts your test answers ("… test RSVP(s)"). Test answers are kept separately, are **never counted** in reports or on Home, and never create notifications.
 5. Click **Clear test RSVPs** when done.
 
 If the card says **RSVPs are turned off in step 5** or **Add a visible RSVP section in the Content step first.**, fix that first.
@@ -554,7 +598,7 @@ Guests can leave short wishes (up to 500 characters) on the invitation. **Nothin
 
 ### Approve, hide or delete wishes
 
-Address: `/admin/wishes` (sidebar **Wishes**).
+Address: `/admin/wishes` (**Guests → Wishes**).
 
 1. Use the **Show** filter: **Waiting**, **Approved**, **Hidden** or **All**.
 2. For each wish:
@@ -581,7 +625,7 @@ Notifications are created for new and updated RSVPs and for new wishes. Test RSV
 
 ## 15. Archive, trash, restore and permanent delete
 
-Address: `/admin/invitations`, with the tabs **All**, **Drafts**, **Published**, **Archived** and **Trash**. Search ("Search by title or link"), filter by category and event date, and sort (**Recently edited**, **Newest first**, **Event date (soonest)**, **Event date (latest)**, **Title A–Z**).
+Address: `/admin/invitations`, (**My events**) with the tabs **All**, **Drafts**, **Live** (published), **Upcoming**, **Archived** and **Trash**. Search ("Search by title or link"), filter by category and event date, and sort (**Recently edited**, **Newest first**, **Event date (soonest)**, **Event date (latest)**, **Title A–Z**).
 
 Each invitation has **Edit** and a "…" menu with: **Preview** / **View live page**, **Share & QR code**, **Duplicate**, **Archive** / **Restore from archive**, **Move to trash** and (for drafts only) **Delete permanently**.
 
@@ -599,7 +643,7 @@ To permanently delete a published invitation, first **Move to trash**, then use 
 
 ## 16. Backup and recovery
 
-Address: `/admin/backup` (sidebar **Backup & recovery**).
+Address: `/admin/backup` (account menu → **Backup**).
 
 > **Important:** this site runs on the Supabase **Free plan**, which has **no automatic backups** you can download or restore. **The backup you download here _is_ the backup.** Download one regularly — for example after adding guests, after RSVPs come in, and before big changes.
 
@@ -648,7 +692,7 @@ Address: `/admin/settings`.
 
 Shows **Configured** or **Not configured**.
 
-**Out of the box, email is not configured and no emails are sent.** New RSVPs still appear under Notifications and in Guests & RSVPs.
+**Out of the box, email is not configured and no emails are sent.** New RSVPs still appear under Notifications and in Guests.
 
 To switch emails on, the site owner must:
 

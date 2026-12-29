@@ -33,6 +33,7 @@ function seedRsvpInvitation(opts: { visibility?: 'public' | 'private'; deadline?
 async function openInvite(page: Page, query = '') {
   await page.goto(`invite/${SLUG}${query}`);
   const open = page.getByTestId('open-invitation');
+  await expect(page.getByTestId('invitation')).toBeVisible();
   if (await open.isVisible().catch(() => false)) await open.click();
   await expect(page.getByTestId('rsvp-form').or(page.getByTestId('rsvp-confirmation'))).toBeVisible({
     timeout: 15_000,
@@ -176,6 +177,7 @@ test.describe('guests & RSVP', () => {
     const page = await ctx.newPage();
     await page.goto(`invite/${SLUG}`);
     const open = page.getByTestId('open-invitation');
+    await expect(page.getByTestId('invitation')).toBeVisible();
     if (await open.isVisible().catch(() => false)) await open.click();
     await expect(page.getByTestId('rsvp-blocked')).toContainText('RSVP is closed');
     expect((await callRsvpFunction({ ...base, attendee_count: 1 })).json.error).toBe('CLOSED');
@@ -218,7 +220,8 @@ test.describe('guests & RSVP', () => {
     expect(r.status).toBe(200);
 
     await loginAsAdmin(page, ADMIN.email, ADMIN.password);
-    await expect(page.getByTestId('stat-RSVPs')).toHaveText(String(before + 1));
+    await expect(page.getByTestId('stat-replies-value')).toHaveText(String(before + 1));
+    await expect(page.getByTestId('recent-replies')).toContainText('Tito Boy');
     await expect(page.getByTestId('notification-count').first()).toBeVisible();
 
     await page.getByTestId('notification-bell').first().click();
@@ -300,6 +303,8 @@ test.describe('guests & RSVP', () => {
     const card = page.getByTestId('test-rsvp-card');
     await card.getByRole('switch', { name: 'Test mode in preview' }).click();
     const frame = page.getByTestId('preview-frame');
+    // phone-sized preview: the RSVP form opens as a bottom sheet
+    await frame.getByTestId('sticky-bar').getByRole('button', { name: 'RSVP' }).click();
     await frame.getByLabel('Full name').fill('Tester');
     await frame.getByLabel('Joyfully accept').check();
     await frame.getByLabel(/I agree to the privacy notice/).check();

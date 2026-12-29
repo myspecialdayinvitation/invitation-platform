@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { loginAsAdmin } from './support/auth';
+import { loginAsAdmin, openAccountPage } from './support/auth';
 import { ADMIN } from './support/global-setup';
 import { sql } from './support/localSupabase';
 
@@ -11,10 +11,7 @@ test.describe('event categories CRUD', () => {
   test.beforeEach(async ({ page }) => {
     sql(`delete from public.event_categories where slug like 'e2e-%';`);
     await loginAsAdmin(page, ADMIN.email, ADMIN.password);
-    await page
-      .getByRole('navigation', { name: 'Admin' })
-      .getByRole('link', { name: /Event categories/ })
-      .click();
+    await openAccountPage(page, 'Event categories');
     await expect(page.getByRole('heading', { level: 1, name: 'Event categories' })).toBeVisible();
     await expect(page.getByTestId('category-row').first()).toBeVisible();
   });
@@ -85,10 +82,7 @@ test.describe('event categories CRUD', () => {
     expect(sql(`select count(*) from public.event_categories where slug = 'e2e-garden-party';`)).toBe('0');
 
     // Recorded in the activity log
-    await page
-      .getByRole('navigation', { name: 'Admin' })
-      .getByRole('link', { name: /Activity log/ })
-      .click();
+    await openAccountPage(page, 'Activity log');
     await expect(page.getByText('Category "E2E Garden Soirée" deleted').first()).toBeVisible();
   });
 

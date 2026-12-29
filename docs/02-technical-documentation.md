@@ -251,6 +251,39 @@ helpers, honours `prefers-reduced-motion`, and wraps sections in an error bounda
 (`sections/Event.tsx`) offer a **Google Calendar link** (`googleCalendarUrl`) and a downloadable **`.ics`** file
 (`buildIcs`) — generated in the browser, no Google API involved.
 
+**Never blank.** If an invitation has no visible section that renders on the page (`hasContentSections()` in
+`features/invitations/model.ts`; `cover` and `music` do not count), the renderer shows a fallback card built from the
+event details (`renderer/Fallback.tsx`) and, in admin previews, the hint "Add sections in step 4". Publishing is
+blocked in the wizard (`publishBlockers()`) and in the database (deferred constraint trigger
+`invitations_publish_guard`, migration `20261229001200`) without a title, a start date/time and one visible content
+section; a live invitation cannot autosave with zero visible sections. "Blank design" always seeds the essentials
+(hero, message, date/time, venue + map, countdown, RSVP, footer — `ESSENTIAL_SECTIONS`).
+
+### 7.1 Card & envelope ("stationery") layout
+
+`theme.options.opening = 'stationery'` (the default for all 14 system templates since migration
+`20261229001300_stationery_templates`) switches the renderer to `data-layout="stationery"`:
+
+1. **Stage** (`renderer/stationery/Stage.tsx`): textured backdrop → sealed envelope ("Tap to open") → the flap
+   lifts, the liner shows and the card slides out and settles on top (~1.25 s; `prefers-reduced-motion` or
+   animation "None" = instant). Thumbnails, the wizard side preview and `skipOpening` start open.
+2. **Card front** (`stationery/CardFront.tsx`): portrait 5×7 card, paper texture, template frame + ornaments,
+   the template's display font pair, names/headline (hero), subline, date/time, venue. Sizes are container units,
+   so the same component is the dashboard thumbnail (`stationery/CardThumb.tsx`).
+3. **Event page**: the remaining sections as calm blocks in Google Sans (`--inv-font-ui`) with hairline dividers;
+   `event_details` + `venue` + `map` merge into one **Details** block (date/time, location, small map,
+   Get directions); the hero is replaced by the card; a sticky bottom bar offers **RSVP** and **Add to calendar**.
+   The RSVP form is an inline panel on wide screens and a bottom sheet on phones (`stationery/Blocks.tsx`); the form
+   stays mounted so a half-filled reply is not lost.
+
+Settings live in `theme_settings.options.stationery` (jsonb, no schema change): `envelopeColor`, `liner`
+(10 original SVG patterns in `stationery/patterns.ts`), `linerColor`, `linerInk`, `stamp` + `stampMotif`, `seal`
+(wax / sticker / none) + `sealColor`, `backdrop` (paper / linen / solid / pattern) + `backdropColor`, `cardShape`
+(rectangle / rounded / scalloped / arch), `cardColor`. Invitations saved earlier get stationery colours derived from
+their palette (`stationeryFromPalette()`); their opening style is unchanged. Wizard step 3 has a "Card & envelope"
+panel (presets first, "More options" collapsed) with a live thumbnail. All artwork is original CSS/SVG; the
+interaction pattern is inspired by paper-stationery sites, no third-party artwork or code is used.
+
 ## 8. Edge Function `submit-rsvp`
 
 Files: [`index.ts`](../supabase/functions/submit-rsvp/index.ts) (Deno wiring, service-role client),

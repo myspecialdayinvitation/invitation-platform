@@ -33,6 +33,7 @@ test('public invitation, wishes and privacy pages have no serious accessibility 
   const page = await ctx.newPage();
   await page.goto('invite/e2e-a11y');
   const open = page.getByTestId('open-invitation');
+  await expect(page.getByTestId('invitation')).toBeVisible();
   if (await open.isVisible().catch(() => false)) await open.click();
   await expect(page.getByTestId('wish-form')).toBeVisible();
   await page.waitForTimeout(800); // reveal animations settle

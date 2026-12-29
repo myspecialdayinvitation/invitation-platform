@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login, loginAsAdmin } from './support/auth';
+import { HOME_HEADING, login, loginAsAdmin, signOut } from './support/auth';
 import { ADMIN, VIEWER } from './support/global-setup';
 import { clearMailbox, inviteUser, recreateUser, waitForAuthLink } from './support/localSupabase';
 
@@ -32,8 +32,8 @@ test.describe('authentication', () => {
   test('session persists across reloads and sign-out ends it', async ({ page }) => {
     await loginAsAdmin(page, ADMIN.email, ADMIN.password);
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: /welcome back/i })).toBeVisible();
-    await page.getByRole('button', { name: 'Sign out' }).first().click();
+    await expect(page.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible();
+    await signOut(page);
     await expect(page).toHaveURL(/\/admin\/login$/);
     await page.goto('admin');
     await expect(page).toHaveURL(/\/admin\/login$/);
@@ -42,7 +42,7 @@ test.describe('authentication', () => {
   test('non-admin accounts are denied', async ({ page }) => {
     await login(page, VIEWER.email, VIEWER.password);
     await expect(page.getByRole('heading', { name: 'Admin access required' })).toBeVisible();
-    await expect(page.getByText(/welcome back/i)).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: HOME_HEADING })).toHaveCount(0);
   });
 
   test('forgot password -> email link -> set new password -> signed in', async ({ page }) => {
@@ -69,15 +69,15 @@ test.describe('authentication', () => {
     await page.getByLabel('New password').fill('NewPassword-456');
     await page.getByLabel('Confirm password').fill('NewPassword-456');
     await page.getByRole('button', { name: 'Save password' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: /welcome back/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible();
 
     // the new password works, the old one does not
-    await page.getByRole('button', { name: 'Sign out' }).first().click();
+    await signOut(page);
     await login(page, user.email, user.password);
     await expect(page.getByText('Incorrect email or password.')).toBeVisible();
     await page.getByLabel('Password', { exact: true }).fill('NewPassword-456');
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: /welcome back/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible();
   });
 
   test('invite link lets a new user create a password (non-admin stays blocked)', async ({ page }) => {

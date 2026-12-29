@@ -38,7 +38,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npx vite --port 5173 --strictPort',
+      // --bypass-lock: allow a second local dev server (e.g. for screenshots) while tests run
+      command: 'npx vite --port 5173 --strictPort --bypass-lock',
       url: 'http://127.0.0.1:5173/invitation-platform/',
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,

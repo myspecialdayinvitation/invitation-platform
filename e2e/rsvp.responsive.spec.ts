@@ -34,6 +34,10 @@ test('mobile: guest RSVPs with a personal link', async ({ browser }) => {
   const ctx = await guestContext(browser);
   const page = await ctx.newPage();
   await page.goto('invite/e2e-rsvp-mobile?g=E2EMOB22');
+  // sealed envelope -> card; on phones the RSVP form opens as a bottom sheet
+  await page.getByTestId('open-invitation').click();
+  await page.getByTestId('sticky-bar').getByRole('button', { name: 'RSVP' }).click();
+  await expect(page.getByRole('dialog', { name: 'RSVP' })).toBeVisible();
   await expect(page.getByTestId('rsvp-form')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByLabel('Full name')).toHaveValue('Mobile Guest');
   await noHorizontalScroll(page);

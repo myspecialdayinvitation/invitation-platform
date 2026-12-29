@@ -27,6 +27,12 @@ function watch(page: Page) {
 async function expectRendered(scope: Page | ReturnType<Page['locator']>) {
   const inv = scope.locator('[data-testid="invitation"]').first();
   await expect(inv).toBeVisible();
+  // card & envelope: a sealed envelope first - open it
+  const seal = inv.getByTestId('open-invitation');
+  if (await seal.isVisible().catch(() => false)) {
+    await seal.click();
+    await expect(inv.getByTestId('card-front')).toBeVisible();
+  }
   // never blank: either real sections or the fallback card
   await expect
     .poll(async () => inv.locator('[data-section]').count(), { timeout: 10_000 })
@@ -50,9 +56,10 @@ test.describe('production build: previews', () => {
     await page.goto('preview/template/little-princess');
     const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
     expect(csp).toContain("script-src 'self'");
-    await expectRendered(page);
-    await page.getByTestId('open-invitation').click();
-    await expect(page.locator('[data-section="hero"]').first()).toBeVisible();
+    await expectRendered(page); // opens the sealed envelope
+    await expect(page.getByTestId('stationery-stage')).toHaveAttribute('data-state', 'open');
+    await expect(page.getByTestId('card-front')).toBeVisible();
+    await expect(page.locator('[data-section="welcome"]').first()).toBeVisible();
     expect(problems).toEqual([]);
   });
 
@@ -105,7 +112,8 @@ test.describe('production build: previews', () => {
     await page.getByRole('button', { name: /replay opening/i }).click();
     await expect(frame.getByTestId('open-invitation')).toBeVisible();
     await frame.getByTestId('open-invitation').click();
-    await expect(frame.locator('[data-section="hero"]').first()).toBeVisible();
+    await expect(frame.getByTestId('stationery-stage')).toHaveAttribute('data-state', 'open');
+    await expect(frame.getByTestId('card-front')).toBeVisible();
 
     // "Open admin preview" (new tab) renders the draft with the preview banner
     const [tab] = await Promise.all([
@@ -152,6 +160,7 @@ test.describe('production build: previews', () => {
     const guest = await guestCtx.newPage();
     const guestProblems = watch(guest);
     await guest.goto('invite/e2e-prod-empty-live');
+    await guest.getByTestId('open-invitation').click();
     const card = guest.getByTestId('invitation-fallback');
     await expect(card).toBeVisible();
     await expect(card).toContainText('Amara');
@@ -169,6 +178,7 @@ test.describe('production build: previews', () => {
     await loginAsAdmin(page, ADMIN.email, ADMIN.password);
     await page.goto(`admin/invitations/${draftId}/edit?step=publish`);
     const frame = page.getByTestId('preview-frame');
+    await frame.getByTestId('open-invitation').click(); // step 6 plays the opening
     await expect(frame.getByTestId('invitation-fallback')).toBeVisible();
     await expect(frame.getByTestId('fallback-hint')).toContainText('Add sections in step 4');
     await expect(page.getByText(/Add at least one visible section/)).toBeVisible();
@@ -201,7 +211,7 @@ test.describe('production build: previews', () => {
     const problems = watch(page);
     await page.goto('invite/e2e-prod-public');
     await expectRendered(page);
-    await expect(page.locator('[data-section="hero"]').first()).toBeVisible();
+    await expect(page.getByTestId('card-front')).toContainText('Ava');
     expect(problems).toEqual([]);
     await ctx.close();
   });

@@ -15,6 +15,7 @@ const CODE = 'E2ESHARE7';
 async function openInvite(page: Page, path: string) {
   await page.goto(path);
   const open = page.getByTestId('open-invitation');
+  await expect(page.getByTestId('invitation')).toBeVisible();
   if (await open.isVisible().catch(() => false)) await open.click();
 }
 

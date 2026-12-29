@@ -22,24 +22,34 @@ const SLUGS = [
 ];
 
 test.describe('invitation renderer (template samples)', () => {
-  test('Little Princess: envelope, sections, calendar, directions and lightbox', async ({ page }) => {
+  test('Little Princess: card & envelope, sections, calendar, directions and lightbox', async ({ page }) => {
     await page.goto('preview/template/little-princess');
     await expect(page.getByTestId('invitation')).toHaveAttribute('data-mode', 'public');
 
     const open = page.getByTestId('open-invitation');
     await expect(open).toBeVisible();
+    // sealed envelope -> card slides out on top of the event page
+    await expect(page.getByTestId('stationery-stage')).toHaveAttribute('data-state', 'sealed');
     await open.click();
     await expect(open).toBeHidden();
+    await expect(page.getByTestId('stationery-stage')).toHaveAttribute('data-state', 'open');
+    const card = page.getByTestId('card-front');
+    await expect(card.getByRole('heading', { level: 1 })).toHaveText('Sofia');
+    await expect(card).toContainText('February');
 
     const types = await page
       .locator('[data-section]')
       .evaluateAll((els) => els.map((e) => e.getAttribute('data-section')));
-    expect(types[0]).toBe('hero');
+    expect(types).not.toContain('hero'); // the card front replaces the hero banner
+    expect(types[0]).toBe('welcome');
     expect(types).toContain('countdown');
     expect(types).toContain('rsvp'); // the real RSVP form (M6) renders on public pages
     expect(types).not.toContain('wishes'); // unbuilt placeholder sections stay hidden
 
     await expect(page.getByTestId('countdown')).toHaveAttribute('data-phase', 'upcoming');
+    const bar = page.getByTestId('sticky-bar');
+    await expect(bar.getByRole('button', { name: 'RSVP' })).toBeVisible();
+    await bar.getByRole('button', { name: /Add to calendar/ }).click();
     await expect(page.getByRole('link', { name: /Google Calendar/ })).toHaveAttribute(
       'href',
       /calendar\.google\.com/,
@@ -81,7 +91,7 @@ test.describe('invitation renderer (template samples)', () => {
         await open.click();
         await expect(open).toBeHidden();
       }
-      await expect(page.locator('[data-section="hero"] h1')).not.toBeEmpty();
+      await expect(page.getByTestId('card-front').locator('h1')).not.toBeEmpty();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
