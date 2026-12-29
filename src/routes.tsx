@@ -9,14 +9,38 @@ import { DashboardPage } from '@/pages/admin/DashboardPage';
 import { CategoriesPage } from '@/pages/admin/categories/CategoriesPage';
 import { ActivityLogPage } from '@/pages/admin/ActivityLogPage';
 import { ComingSoonPage, NotFoundPage } from '@/pages/admin/ComingSoonPage';
+import { RouteError } from '@/components/RouteError';
 
 const comingSoon: RouteObject[] = NAV_ITEMS.filter((i) => !i.ready).map((i) => ({
   path: `${i.to.replace(/^\/admin\/?/, '')}/*`,
   element: <ComingSoonPage />,
 }));
 
+/**
+ * Heavy pages are code-split (route-level `lazy`): the public invitation page
+ * never downloads admin code, and the wizard/renderer load on demand.
+ */
+const lazyPage =
+  <M extends Record<string, unknown>>(load: () => Promise<M>, name: keyof M) =>
+  async () => {
+    const m = await load();
+    return { Component: m[name] as React.ComponentType };
+  };
+
+const invitationsList = lazyPage(() => import('@/pages/admin/invitations/InvitationsListPage'), 'InvitationsListPage');
+
 export const routes: RouteObject[] = [
   { path: '/', element: <Navigate to="/admin" replace /> },
+  {
+    path: '/invite/:slug',
+    lazy: lazyPage(() => import('@/pages/public/PublicInvitationPage'), 'PublicInvitationPage'),
+    errorElement: <RouteError />,
+  },
+  {
+    path: '/preview/template/:slug',
+    lazy: lazyPage(() => import('@/pages/public/TemplateSamplePage'), 'default'),
+    errorElement: <RouteError />,
+  },
   { path: '/admin/login', element: <LoginPage /> },
   { path: '/admin/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/admin/reset-password', element: <ResetPasswordPage /> },
@@ -27,10 +51,40 @@ export const routes: RouteObject[] = [
         <AdminLayout />
       </RequireAdmin>
     ),
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'categories', element: <CategoriesPage /> },
       { path: 'activity', element: <ActivityLogPage /> },
+      { path: 'invitations', lazy: invitationsList },
+      { path: 'invitations/drafts', lazy: invitationsList },
+      { path: 'invitations/published', lazy: invitationsList },
+      { path: 'invitations/archived', lazy: invitationsList },
+      { path: 'trash', lazy: invitationsList },
+      {
+        path: 'invitations/new',
+        lazy: lazyPage(() => import('@/pages/admin/invitations/wizard/InvitationWizardPage'), 'InvitationWizardPage'),
+      },
+      {
+        path: 'invitations/:id/edit',
+        lazy: lazyPage(() => import('@/pages/admin/invitations/wizard/InvitationWizardPage'), 'InvitationWizardPage'),
+      },
+      {
+        path: 'upcoming',
+        lazy: lazyPage(() => import('@/pages/admin/invitations/UpcomingEventsPage'), 'UpcomingEventsPage'),
+      },
+      {
+        path: 'templates',
+        lazy: lazyPage(() => import('@/pages/admin/templates/TemplatesPage'), 'TemplatesPage'),
+      },
+      {
+        path: 'design',
+        lazy: lazyPage(() => import('@/pages/admin/design/DesignLibraryPage'), 'DesignLibraryPage'),
+      },
+      {
+        path: 'sections',
+        lazy: lazyPage(() => import('@/pages/admin/design/ReusableSectionsPage'), 'ReusableSectionsPage'),
+      },
       ...comingSoon,
       { path: '*', element: <NotFoundPage /> },
     ],
