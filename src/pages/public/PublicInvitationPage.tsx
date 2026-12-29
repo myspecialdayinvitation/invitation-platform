@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { createPublicRsvpClient } from '@/lib/api/rsvp';
 import { useAsync } from '@/hooks/useAsync';
 import { fetchInvitationBySlug } from '@/lib/api/invitations';
 import { InvitationRenderer } from '@/features/renderer';
@@ -11,8 +12,19 @@ import { InvitationRenderer } from '@/features/renderer';
  */
 export function PublicInvitationPage() {
   const { slug = '' } = useParams();
+  const [params] = useSearchParams();
+  // ?g=CODE private guest link (codes are upper-case letters/digits)
+  const rawCode = (params.get('g') ?? '').trim().toUpperCase();
+  const code = /^[A-Z0-9]{4,16}$/.test(rawCode) ? rawCode : null;
   const result = useAsync(() => fetchInvitationBySlug(slug), [slug]);
   const model = result.data;
+  const rsvpClient = useMemo(
+    () =>
+      model && model.invitation.status === 'published'
+        ? createPublicRsvpClient(slug, code, model.rsvp)
+        : undefined,
+    [model, slug, code],
+  );
 
   useEffect(() => {
     if (!model) return;
@@ -69,6 +81,15 @@ export function PublicInvitationPage() {
     );
   }
 
+  if (model.invitation.visibility === 'private' && !code && model.invitation.status === 'published') {
+    return (
+      <Message
+        title="This is a private invitation"
+        body="Please open the personal link you received from the hosts. It ends with “?g=” followed by your guest code."
+      />
+    );
+  }
+
   const isPreview = model.invitation.status !== 'published';
   return (
     <>
@@ -86,7 +107,7 @@ export function PublicInvitationPage() {
           </Link>
         </div>
       ) : null}
-      <InvitationRenderer model={model} mode="public" />
+      <InvitationRenderer model={model} mode="public" rsvp={rsvpClient} />
     </>
   );
 }

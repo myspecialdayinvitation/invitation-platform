@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { BrandMark } from './AuthLayout';
 import { NAV_GROUPS, findNavItem } from './nav';
+import { NotificationBell, NotificationsProvider } from '@/features/notifications/NotificationBell';
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -126,78 +127,82 @@ export function AdminLayout() {
   }, [drawerOpen]);
 
   return (
-    <div className="bg-canvas min-h-dvh">
-      <a
-        href="#main"
-        className="bg-surface shadow-pop sr-only z-50 rounded-lg px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-      >
-        Skip to content
-      </a>
-
-      {/* Desktop sidebar */}
-      <aside className="border-line bg-surface fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r lg:flex">
-        <div className="flex h-16 items-center px-5">
-          <BrandMark />
-        </div>
-        <SidebarNav />
-        <UserBox />
-      </aside>
-
-      {/* Mobile top bar */}
-      <header className="border-line bg-surface/90 sticky top-0 z-20 flex h-14 items-center gap-3 border-b px-3 backdrop-blur lg:hidden">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Open navigation"
-          aria-expanded={drawerOpen}
-          aria-controls="mobile-nav"
-          onClick={() => setDrawerOpen(true)}
+    <NotificationsProvider>
+      <div className="bg-canvas min-h-dvh">
+        <a
+          href="#main"
+          className="bg-surface shadow-pop sr-only z-50 rounded-lg px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
-          <Menu className="size-5" />
-        </Button>
-        <span className="font-display truncate text-base font-medium">
-          {current?.label ?? 'My Special Day'}
-        </span>
-      </header>
+          Skip to content
+        </a>
 
-      {/* Mobile drawer */}
-      {drawerOpen ? (
-        <div
-          className="fixed inset-0 z-40 lg:hidden"
-          id="mobile-nav"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation"
-        >
-          <div
-            className="bg-ink/40 absolute inset-0 backdrop-blur-[2px]"
-            onClick={() => setDrawerOpen(false)}
-            aria-hidden
-          />
-          <div className="bg-surface shadow-pop absolute inset-y-0 left-0 flex w-[min(18rem,85vw)] flex-col">
-            <div className="flex h-14 items-center justify-between pr-2 pl-4">
-              <BrandMark />
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Close navigation"
-                onClick={() => setDrawerOpen(false)}
-                autoFocus
-              >
-                <X className="size-5" />
-              </Button>
-            </div>
-            <SidebarNav onNavigate={() => setDrawerOpen(false)} />
-            <UserBox />
+        {/* Desktop sidebar */}
+        <aside className="border-line bg-surface fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r lg:flex">
+          <div className="flex h-16 items-center justify-between pr-3 pl-5">
+            <BrandMark />
+            <NotificationBell />
           </div>
-        </div>
-      ) : null}
+          <SidebarNav />
+          <UserBox />
+        </aside>
 
-      <main id="main" tabIndex={-1} className="focus:outline-none lg:pl-64">
-        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
-          <Outlet />
-        </div>
-      </main>
-    </div>
+        {/* Mobile top bar */}
+        <header className="border-line bg-surface/90 sticky top-0 z-20 flex h-14 items-center gap-3 border-b px-3 backdrop-blur lg:hidden">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open navigation"
+            aria-expanded={drawerOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setDrawerOpen(true)}
+          >
+            <Menu className="size-5" />
+          </Button>
+          <span className="font-display flex-1 truncate text-base font-medium">
+            {current?.label ?? 'My Special Day'}
+          </span>
+          <NotificationBell />
+        </header>
+
+        {/* Mobile drawer */}
+        {drawerOpen ? (
+          <div
+            className="fixed inset-0 z-40 lg:hidden"
+            id="mobile-nav"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+          >
+            <div
+              className="bg-ink/40 absolute inset-0 backdrop-blur-[2px]"
+              onClick={() => setDrawerOpen(false)}
+              aria-hidden
+            />
+            <div className="bg-surface shadow-pop absolute inset-y-0 left-0 flex w-[min(18rem,85vw)] flex-col">
+              <div className="flex h-14 items-center justify-between pr-2 pl-4">
+                <BrandMark />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close navigation"
+                  onClick={() => setDrawerOpen(false)}
+                  autoFocus
+                >
+                  <X className="size-5" />
+                </Button>
+              </div>
+              <SidebarNav onNavigate={() => setDrawerOpen(false)} />
+              <UserBox />
+            </div>
+          </div>
+        ) : null}
+
+        <main id="main" tabIndex={-1} className="focus:outline-none lg:pl-64">
+          <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    </NotificationsProvider>
   );
 }

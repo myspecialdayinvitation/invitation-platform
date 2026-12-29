@@ -97,6 +97,28 @@ export const routes: RouteObject[] = [
         path: 'sections',
         lazy: lazyPage(() => import('@/pages/admin/design/ReusableSectionsPage'), 'ReusableSectionsPage'),
       },
+      {
+        path: 'media',
+        lazy: lazyPage(() => import('@/pages/admin/media/MediaLibraryPage'), 'MediaLibraryPage'),
+      },
+      {
+        path: 'media/:tab',
+        lazy: lazyPage(() => import('@/pages/admin/media/MediaLibraryPage'), 'MediaLibraryPage'),
+      },
+      { path: 'guests', lazy: lazyPage(() => import('@/pages/admin/guests/GuestsHubPage'), 'GuestsHubPage') },
+      {
+        path: 'guests/:invitationId',
+        lazy: lazyPage(() => import('@/pages/admin/guests/GuestListPage'), 'GuestListPage'),
+      },
+      {
+        path: 'guests/:invitationId/check-in',
+        lazy: lazyPage(() => import('@/pages/admin/guests/CheckInPage'), 'CheckInPage'),
+      },
+      {
+        path: 'notifications',
+        lazy: lazyPage(() => import('@/pages/admin/NotificationsPage'), 'NotificationsPage'),
+      },
+      { path: 'settings', lazy: lazyPage(() => import('@/pages/admin/SettingsPage'), 'SettingsPage') },
       ...comingSoon,
       { path: '*', element: <NotFoundPage /> },
     ],
