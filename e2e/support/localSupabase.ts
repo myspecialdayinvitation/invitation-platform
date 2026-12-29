@@ -14,7 +14,10 @@ export function localSupabaseEnv(): LocalSupabaseEnv {
   if (cached) return cached;
   let out: string;
   try {
-    out = execSync('npx --no-install supabase status -o env', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    out = execSync('npx --no-install supabase status -o env', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
   } catch {
     throw new Error('Local Supabase is not running. Start it with: npx supabase start');
   }
@@ -40,10 +43,13 @@ export const DB_CONTAINER = process.env.SUPABASE_DB_CONTAINER ?? 'supabase_db_in
 
 /** Run SQL as postgres in the local DB container and return tuples-only output. */
 export function sql(query: string): string {
-  return execSync(`docker exec -i ${DB_CONTAINER} psql -U postgres -d postgres -X -q -t -A -v ON_ERROR_STOP=1`, {
-    input: query,
-    encoding: 'utf8',
-  }).trim();
+  return execSync(
+    `docker exec -i ${DB_CONTAINER} psql -U postgres -d postgres -X -q -t -A -v ON_ERROR_STOP=1`,
+    {
+      input: query,
+      encoding: 'utf8',
+    },
+  ).trim();
 }
 
 async function adminFetch(path: string, init: RequestInit = {}): Promise<Response> {
@@ -89,7 +95,9 @@ interface MailpitSummary {
 
 export async function clearMailbox(email: string): Promise<void> {
   const { MAILPIT_URL } = localSupabaseEnv();
-  await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`, { method: 'DELETE' });
+  await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`, {
+    method: 'DELETE',
+  });
 }
 
 /** Poll Mailpit for the newest email to `email` and return the first Supabase verify link. */
@@ -97,12 +105,17 @@ export async function waitForAuthLink(email: string, timeoutMs = 15_000): Promis
   const { MAILPIT_URL } = localSupabaseEnv();
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    const res = await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=1`);
+    const res = await fetch(
+      `${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=1`,
+    );
     if (res.ok) {
       const body = (await res.json()) as { messages?: MailpitSummary[] };
       const msg = body.messages?.[0];
       if (msg) {
-        const full = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${msg.ID}`)).json()) as { Text?: string; HTML?: string };
+        const full = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${msg.ID}`)).json()) as {
+          Text?: string;
+          HTML?: string;
+        };
         const text = `${full.Text ?? ''}\n${(full.HTML ?? '').replace(/&amp;/g, '&')}`;
         const link = text.match(/https?:\/\/[^\s"'<>]+\/auth\/v1\/verify\?[^\s"'<>)\]]+/)?.[0];
         if (link) return link;

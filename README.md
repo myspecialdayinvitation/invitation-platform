@@ -7,11 +7,11 @@ Digital invitations with an admin studio, hosted for free on **GitHub Pages** wi
 
 ## Status
 
-| Milestone | Scope | State |
-|---|---|---|
-| M1 Foundation | Vite + React + TS (strict), Tailwind, Supabase schema/RLS/functions, seed (categories, 14 templates, font pairs), CI/deploy | ✅ |
-| M2 Auth & admin shell | Login, password reset / invite set-password, admin-only routes, responsive shell, dashboard (real stats + activity), event-category CRUD, activity log | ✅ |
-| M3–M8 | Invitations & wizard, builder/templates, media, guests & RSVP, public site, hardening | Planned — pages show “Coming in milestone Mx” |
+| Milestone             | Scope                                                                                                                                                  | State                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| M1 Foundation         | Vite + React + TS (strict), Tailwind, Supabase schema/RLS/functions, seed (categories, 14 templates, font pairs), CI/deploy                            | ✅                                            |
+| M2 Auth & admin shell | Login, password reset / invite set-password, admin-only routes, responsive shell, dashboard (real stats + activity), event-category CRUD, activity log | ✅                                            |
+| M3–M8                 | Invitations & wizard, builder/templates, media, guests & RSVP, public site, hardening                                                                  | Planned — pages show “Coming in milestone Mx” |
 
 ## Architecture
 
@@ -22,7 +22,7 @@ GitHub Pages (static SPA, base /invitation-platform/)  ──supabase-js (public
                                                                                          └─ Storage bucket "media"
 ```
 
-- **Security model:** only the *public* anon key ships to the browser. Every table has RLS: the admin (an active `super_admin`/`admin` profile) has full access; anonymous visitors can only read *published* invitation content. Guests, RSVPs, notifications, audit logs and profiles are never readable by `anon`. The service-role key is **never** stored in this repo or in the front end.
+- **Security model:** only the _public_ anon key ships to the browser. Every table has RLS: the admin (an active `super_admin`/`admin` profile) has full access; anonymous visitors can only read _published_ invitation content. Guests, RSVPs, notifications, audit logs and profiles are never readable by `anon`. The service-role key is **never** stored in this repo or in the front end.
 - **Admin account:** public sign-up is disabled. The owner email `myspecialday.invitation@gmail.com` is automatically given the `super_admin` role when its auth user is created (`handle_new_user()` trigger); every other account gets `viewer` (no admin access).
 - **SPA routing on Pages:** `public/404.html` + a small script in `index.html` (rafgraph/spa-github-pages) turn deep links like `/invitation-platform/admin/categories` into working routes.
 
@@ -55,22 +55,22 @@ npm run dev:admin                  # LOCAL-ONLY admin: admin@local.test / LocalD
 npm run dev                        # http://127.0.0.1:5173/invitation-platform/
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run lint` / `npm run typecheck` | ESLint / `tsc --noEmit` (strict) |
-| `npm test` | Vitest unit + component tests |
-| `npm run test:db` | pgTAP database tests (RLS, constraints, functions) against local Supabase |
-| `npm run test:e2e` | Playwright (desktop + mobile) against local Supabase; starts Vite automatically |
-| `npm run db:reset` | Re-apply migrations + seed locally |
-| `npm run gen:types` | Regenerate `src/lib/database.types.ts` |
+| Command                              | What it does                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| `npm run lint` / `npm run typecheck` | ESLint / `tsc --noEmit` (strict)                                                |
+| `npm test`                           | Vitest unit + component tests                                                   |
+| `npm run test:db`                    | pgTAP database tests (RLS, constraints, functions) against local Supabase       |
+| `npm run test:e2e`                   | Playwright (desktop + mobile) against local Supabase; starts Vite automatically |
+| `npm run db:reset`                   | Re-apply migrations + seed locally                                              |
+| `npm run gen:types`                  | Regenerate `src/lib/database.types.ts`                                          |
 
 ## Deployment
 
-`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`, on `repository_dispatch` (type `publish`, used later by the publish Edge Function) and manually. It needs two **repository variables** (Settings → Secrets and variables → Actions → *Variables*):
+`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`, on `repository_dispatch` (type `publish`, used later by the publish Edge Function) and manually. It needs two **repository variables** (Settings → Secrets and variables → Actions → _Variables_):
 
-| Variable | Value |
-|---|---|
-| `VITE_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+| Variable                 | Value                                                   |
+| ------------------------ | ------------------------------------------------------- |
+| `VITE_SUPABASE_URL`      | `https://<project-ref>.supabase.co`                     |
 | `VITE_SUPABASE_ANON_KEY` | the project's anon / publishable key (public by design) |
 
 Pages must use **Source: GitHub Actions** (Settings → Pages).

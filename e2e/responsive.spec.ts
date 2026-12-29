@@ -15,6 +15,8 @@ test('mobile: navigation drawer opens, navigates and closes', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1, name: 'Event categories' })).toBeVisible();
 
   // No horizontal scrolling on small screens
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(1);
 });

@@ -5,3 +5,4 @@ supabase/.temp
 playwright-report
 test-results
 package-lock.json
+supabase/config.jsonc

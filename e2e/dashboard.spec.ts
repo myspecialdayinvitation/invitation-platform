@@ -38,7 +38,11 @@ test.describe('dashboard', () => {
     let fail = true;
     await page.route('**/rest/v1/rpc/dashboard_stats', (route) =>
       fail
-        ? route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'boom' }) })
+        ? route.fulfill({
+            status: 500,
+            contentType: 'application/json',
+            body: JSON.stringify({ message: 'boom' }),
+          })
         : route.continue(),
     );
     await page.reload();

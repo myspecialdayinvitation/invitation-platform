@@ -11,7 +11,10 @@ test.describe('event categories CRUD', () => {
   test.beforeEach(async ({ page }) => {
     sql(`delete from public.event_categories where slug like 'e2e-%';`);
     await loginAsAdmin(page, ADMIN.email, ADMIN.password);
-    await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: /Event categories/ }).click();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('link', { name: /Event categories/ })
+      .click();
     await expect(page.getByRole('heading', { level: 1, name: 'Event categories' })).toBeVisible();
     await expect(page.getByTestId('category-row').first()).toBeVisible();
   });
@@ -38,7 +41,9 @@ test.describe('event categories CRUD', () => {
     const created = row(page, 'e2e-garden-party');
     await expect(created).toContainText('Custom');
     await expect(created).toContainText('Outdoor celebrations');
-    const sections = sql(`select array_to_string(recommended_sections, ',') from public.event_categories where slug = 'e2e-garden-party';`);
+    const sections = sql(
+      `select array_to_string(recommended_sections, ',') from public.event_categories where slug = 'e2e-garden-party';`,
+    );
     expect(sections.split(',')).toContain('gallery');
     expect(sections.split(',')).not.toContain('countdown');
 
@@ -80,14 +85,21 @@ test.describe('event categories CRUD', () => {
     expect(sql(`select count(*) from public.event_categories where slug = 'e2e-garden-party';`)).toBe('0');
 
     // Recorded in the activity log
-    await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: /Activity log/ }).click();
+    await page
+      .getByRole('navigation', { name: 'Admin' })
+      .getByRole('link', { name: /Activity log/ })
+      .click();
     await expect(page.getByText('Category "E2E Garden Soirée" deleted').first()).toBeVisible();
   });
 
   test('built-in categories are protected', async ({ page }) => {
-    const sys = sql(`select slug || '|' || name from public.event_categories where is_system order by sort_order limit 1;`);
+    const sys = sql(
+      `select slug || '|' || name from public.event_categories where is_system order by sort_order limit 1;`,
+    );
     const [slug, name] = sys.split('|') as [string, string];
-    const original = sql(`select coalesce(description, '') from public.event_categories where slug = '${slug}';`);
+    const original = sql(
+      `select coalesce(description, '') from public.event_categories where slug = '${slug}';`,
+    );
     const r = row(page, slug);
     await expect(r).toContainText('Built-in');
     await expect(r.getByRole('button', { name: /Cannot delete/ })).toBeDisabled();
@@ -101,6 +113,8 @@ test.describe('event categories CRUD', () => {
     await expect(edit).toBeHidden();
     await expect(r).toContainText('Edited by e2e');
     // restore the seed value
-    sql(`update public.event_categories set description = nullif($q$${original}$q$, '') where slug = '${slug}';`);
+    sql(
+      `update public.event_categories set description = nullif($q$${original}$q$, '') where slug = '${slug}';`,
+    );
   });
 });
