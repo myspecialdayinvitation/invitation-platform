@@ -211,15 +211,18 @@ export type Database = {
         Row: {
           allowed_seats: number;
           checked_in_at: string | null;
+          checked_in_count: number | null;
           code: string;
           created_at: string;
           email: string | null;
+          group_name: string | null;
           id: string;
           invitation_id: string;
           name: string;
           notes: string | null;
           phone: string | null;
           plus_one_allowed: boolean;
+          seat_label: string | null;
           table_name: string | null;
           updated_at: string;
         };
@@ -227,30 +230,36 @@ export type Database = {
         Insert: {
           allowed_seats?: number;
           checked_in_at?: string | null;
-          code: string;
+          checked_in_count?: number | null;
+          code?: string;
           created_at?: string;
           email?: string | null;
+          group_name?: string | null;
           id?: string;
           invitation_id: string;
           name: string;
           notes?: string | null;
           phone?: string | null;
           plus_one_allowed?: boolean;
+          seat_label?: string | null;
           table_name?: string | null;
           updated_at?: string;
         };
         Update: {
           allowed_seats?: number;
           checked_in_at?: string | null;
+          checked_in_count?: number | null;
           code?: string;
           created_at?: string;
           email?: string | null;
+          group_name?: string | null;
           id?: string;
           invitation_id?: string;
           name?: string;
           notes?: string | null;
           phone?: string | null;
           plus_one_allowed?: boolean;
+          seat_label?: string | null;
           table_name?: string | null;
           updated_at?: string;
         };
@@ -391,6 +400,7 @@ export type Database = {
           id: string;
           kind: Database['public']['Enums']['media_kind'];
           mime_type: string | null;
+          original_name: string | null;
           size_bytes: number | null;
           storage_bucket: string;
           storage_key: string | null;
@@ -410,6 +420,7 @@ export type Database = {
           id?: string;
           kind: Database['public']['Enums']['media_kind'];
           mime_type?: string | null;
+          original_name?: string | null;
           size_bytes?: number | null;
           storage_bucket?: string;
           storage_key?: string | null;
@@ -428,6 +439,7 @@ export type Database = {
           id?: string;
           kind?: Database['public']['Enums']['media_kind'];
           mime_type?: string | null;
+          original_name?: string | null;
           size_bytes?: number | null;
           storage_bucket?: string;
           storage_key?: string | null;
@@ -652,21 +664,45 @@ export type Database = {
           },
         ];
       };
+      rsvp_rate_events: {
+        Row: {
+          bucket: string;
+          created_at: string;
+          id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          bucket: string;
+          created_at?: string;
+          id?: never;
+        };
+        Update: {
+          bucket?: string;
+          created_at?: string;
+          id?: never;
+        };
+        Relationships: [];
+      };
       rsvp_responses: {
         Row: {
           answers: NonNullable<Json>;
           attendance: Database['public']['Enums']['rsvp_attendance'];
           attendee_count: number;
           companions: NonNullable<Json>;
+          consent_at: string | null;
           created_at: string;
           deleted_at: string | null;
+          device_hash: string | null;
           dietary: string | null;
+          email_norm: string | null;
           guest_id: string | null;
           id: string;
           invitation_id: string;
           ip_hash: string | null;
+          is_test: boolean;
           meal: string | null;
           message: string | null;
+          phone_norm: string | null;
           requests: string | null;
           respondent_email: string | null;
           respondent_name: string;
@@ -681,15 +717,20 @@ export type Database = {
           attendance: Database['public']['Enums']['rsvp_attendance'];
           attendee_count?: number;
           companions?: NonNullable<Json>;
+          consent_at?: string | null;
           created_at?: string;
           deleted_at?: string | null;
+          device_hash?: string | null;
           dietary?: string | null;
+          email_norm?: never;
           guest_id?: string | null;
           id?: string;
           invitation_id: string;
           ip_hash?: string | null;
+          is_test?: boolean;
           meal?: string | null;
           message?: string | null;
+          phone_norm?: never;
           requests?: string | null;
           respondent_email?: string | null;
           respondent_name: string;
@@ -703,15 +744,20 @@ export type Database = {
           attendance?: Database['public']['Enums']['rsvp_attendance'];
           attendee_count?: number;
           companions?: NonNullable<Json>;
+          consent_at?: string | null;
           created_at?: string;
           deleted_at?: string | null;
+          device_hash?: string | null;
           dietary?: string | null;
+          email_norm?: never;
           guest_id?: string | null;
           id?: string;
           invitation_id?: string;
           ip_hash?: string | null;
+          is_test?: boolean;
           meal?: string | null;
           message?: string | null;
+          phone_norm?: never;
           requests?: string | null;
           respondent_email?: string | null;
           respondent_name?: string;
@@ -747,13 +793,16 @@ export type Database = {
           collect_message: boolean;
           collect_phone: boolean;
           collect_requests: boolean;
+          confirmation_message: string | null;
           created_at: string;
           custom_questions: NonNullable<Json>;
           deadline: string | null;
+          email_guest_confirmation: boolean;
           enabled: boolean;
           invitation_id: string;
           max_per_guest: number;
           meal_options: string[];
+          privacy_notice: string | null;
           require_guest_code: boolean;
           updated_at: string;
         };
@@ -767,13 +816,16 @@ export type Database = {
           collect_message?: boolean;
           collect_phone?: boolean;
           collect_requests?: boolean;
+          confirmation_message?: string | null;
           created_at?: string;
           custom_questions?: NonNullable<Json>;
           deadline?: string | null;
+          email_guest_confirmation?: boolean;
           enabled?: boolean;
           invitation_id: string;
           max_per_guest?: number;
           meal_options?: string[];
+          privacy_notice?: string | null;
           require_guest_code?: boolean;
           updated_at?: string;
         };
@@ -786,13 +838,16 @@ export type Database = {
           collect_message?: boolean;
           collect_phone?: boolean;
           collect_requests?: boolean;
+          confirmation_message?: string | null;
           created_at?: string;
           custom_questions?: NonNullable<Json>;
           deadline?: string | null;
+          email_guest_confirmation?: boolean;
           enabled?: boolean;
           invitation_id?: string;
           max_per_guest?: number;
           meal_options?: string[];
+          privacy_notice?: string | null;
           require_guest_code?: boolean;
           updated_at?: string;
         };
@@ -964,12 +1019,66 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      clear_test_rsvps: { Args: { p_invitation_id: string }; Returns: number };
       dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json };
       duplicate_invitation: { Args: { new_slug: string; src: string }; Returns: string };
+      generate_guest_code: { Args: { p_length?: number }; Returns: string };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_invitation_public: { Args: { p_invitation_id: string }; Returns: boolean };
       is_media_public: { Args: { p_media_id: string }; Returns: boolean };
+      lookup_test_rsvp: { Args: { p_code: string; p_invitation_id: string }; Returns: Json };
+      media_replace_file: {
+        Args: {
+          p_duration: number;
+          p_height: number;
+          p_media_id: string;
+          p_mime_type: string;
+          p_original_name: string;
+          p_size_bytes: number;
+          p_storage_key: string;
+          p_url_map: Json;
+          p_variants: Json;
+          p_width: number;
+        };
+        Returns: number;
+      };
+      media_where_used: {
+        Args: { p_media_id: string };
+        Returns: {
+          deleted: boolean;
+          invitation_id: string;
+          role: string;
+          section_type: string;
+          slug: string;
+          status: Database['public']['Enums']['invitation_status'];
+          title: string;
+        }[];
+      };
+      refresh_section_media: { Args: { p_section_id: string }; Returns: undefined };
+      rsvp_clean_text: { Args: { p: string; p_max: number }; Returns: string };
+      rsvp_lookup_core: { Args: { p: Json }; Returns: Json };
+      rsvp_max_attendees: {
+        Args: {
+          p_guest: Omit<
+            Database['public']['Tables']['guests']['Row'],
+            Database['public']['Tables']['guests']['ComputedFields']
+          >;
+          p_settings: Omit<
+            Database['public']['Tables']['rsvp_settings']['Row'],
+            Database['public']['Tables']['rsvp_settings']['ComputedFields']
+          >;
+        };
+        Returns: number;
+      };
+      rsvp_rate_hit: {
+        Args: { p_bucket: string; p_limit: number; p_window_seconds: number };
+        Returns: boolean;
+      };
+      rsvp_response_json: { Args: { p_id: string }; Returns: Json };
+      rsvp_stats: { Args: { p_invitation_id?: string }; Returns: Json };
+      rsvp_submit_core: { Args: { p: Json }; Returns: Json };
       save_invitation: { Args: { p_data: Json; p_id: string }; Returns: string };
+      submit_test_rsvp: { Args: { p: Json; p_invitation_id: string }; Returns: Json };
     };
     Enums: {
       app_role: 'super_admin' | 'admin' | 'editor' | 'viewer';
