@@ -1,13 +1,15 @@
-import { useState } from 'react';
-import { ChevronDown, RotateCcw } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import { AlignCenter, AlignLeft, AlignRight, Check, ChevronDown, RotateCcw } from 'lucide-react';
 import { Card } from '@/components/ui/Feedback';
 import { Segmented, Toggle } from '@/components/ui/Toggle';
 import { FONT_PAIR_PRESETS, googleFontsUrl } from '@/lib/catalog/fontPairs';
 import { SYSTEM_TEMPLATES } from '@/lib/catalog/templates';
 import {
+  CARD_ACCENTS,
   CARD_STYLES,
   DECORATION_TOGGLES,
   FRAMES,
+  MILESTONE_BADGES,
   OPENING_STYLES,
   ORNAMENTS,
   PALETTE_KEYS,
@@ -20,6 +22,9 @@ import {
   LINER_PATTERNS,
   SEAL_STYLES,
   STAMP_MOTIFS,
+  TEXT_ALIGNS,
+  type CardAccent,
+  type MilestoneBadge,
   type Stationery,
   type DecorationToggle,
   type Palette,
@@ -36,6 +41,7 @@ import {
 } from '@/features/theme/model';
 import { cn } from '@/lib/utils';
 import type { RenderModel } from '@/features/invitations/model';
+import { CardAccentLayer, MilestoneBadgeArt } from '@/features/renderer/stationery/birthdayElements';
 import { CardThumb } from '@/features/renderer/stationery/CardThumb';
 import type { FieldErrors } from './validation';
 
@@ -156,6 +162,7 @@ export function DesignStep({
   return (
     <div className="space-y-5">
       <StationeryPanel theme={theme} onChange={onChange} previewModel={previewModel} />
+      <BirthdayElementsPanel theme={theme} onChange={onChange} />
       <SectionCard title="Colors" description="Start from a palette, then fine-tune any color.">
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-3" role="radiogroup" aria-label="Palettes">
           {PALETTE_CHOICES.map((p) => {
@@ -234,6 +241,116 @@ export function DesignStep({
           })}
         </div>
 
+        <div className="border-line space-y-4 border-t pt-4" data-testid="typography-controls">
+          <div>
+            <p className="text-ink-soft mb-2 text-sm font-medium" id="text-align-label">
+              Text alignment
+            </p>
+            <div
+              role="radiogroup"
+              aria-labelledby="text-align-label"
+              className="bg-sunken inline-flex rounded-xl p-1"
+            >
+              {TEXT_ALIGNS.map((a) => {
+                const current = theme.options.textAlign ?? 'center';
+                const active = current === a.key;
+                const Icon =
+                  a.key === 'left' ? AlignLeft : a.key === 'right' ? AlignRight : AlignCenter;
+                return (
+                  <button
+                    key={a.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setOpt({ textAlign: a.key })}
+                    className={cn(
+                      'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
+                      active ? 'bg-surface text-ink shadow-sm' : 'text-ink-soft hover:text-ink',
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                    {a.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <RangeField
+                label="Heading size"
+                min={0.75}
+                max={1.5}
+                step={0.05}
+                value={adv.headingScale ?? 1}
+                format={(v) => `${Math.round(v * 100)}%`}
+                onChange={(v) => setAdv({ headingScale: v })}
+              />
+              <div className="flex gap-1.5" role="group" aria-label="Heading size presets">
+                {[
+                  { label: 'S', value: 0.85 },
+                  { label: 'M', value: 1 },
+                  { label: 'L', value: 1.2 },
+                ].map((preset) => {
+                  const active = Math.abs((adv.headingScale ?? 1) - preset.value) < 0.01;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => setAdv({ headingScale: preset.value })}
+                      className={cn(
+                        'min-h-8 rounded-lg border px-3 text-xs font-medium',
+                        active
+                          ? 'border-accent bg-accent-soft text-accent-ink'
+                          : 'border-line text-ink-soft hover:text-ink',
+                      )}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <RangeField
+                label="Body text size"
+                min={14}
+                max={22}
+                step={1}
+                value={adv.baseSize ?? 16}
+                format={(v) => `${v}px`}
+                onChange={(v) => setAdv({ baseSize: v })}
+              />
+              <div className="flex gap-1.5" role="group" aria-label="Body text size presets">
+                {[
+                  { label: 'S', value: 14 },
+                  { label: 'M', value: 16 },
+                  { label: 'L', value: 18 },
+                ].map((preset) => {
+                  const active = (adv.baseSize ?? 16) === preset.value;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => setAdv({ baseSize: preset.value })}
+                      className={cn(
+                        'min-h-8 rounded-lg border px-3 text-xs font-medium',
+                        active
+                          ? 'border-accent bg-accent-soft text-accent-ink'
+                          : 'border-line text-ink-soft hover:text-ink',
+                      )}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="border-line rounded-xl border">
           <button
             type="button"
@@ -270,24 +387,6 @@ export function DesignStep({
                 ))}
               </div>
               <RangeField
-                label="Body text size"
-                min={14}
-                max={20}
-                step={1}
-                value={adv.baseSize ?? 16}
-                format={(v) => `${v}px`}
-                onChange={(v) => setAdv({ baseSize: v })}
-              />
-              <RangeField
-                label="Heading size"
-                min={0.8}
-                max={1.4}
-                step={0.05}
-                value={adv.headingScale ?? 1}
-                format={(v) => `${Math.round(v * 100)}%`}
-                onChange={(v) => setAdv({ headingScale: v })}
-              />
-              <RangeField
                 label="Heading letter-spacing"
                 min={-0.02}
                 max={0.3}
@@ -307,7 +406,10 @@ export function DesignStep({
               />
               <button
                 type="button"
-                onClick={() => set({ advanced_typography: null })}
+                onClick={() => {
+                  set({ advanced_typography: null });
+                  setOpt({ textAlign: 'center' });
+                }}
                 className="text-ink-soft hover:text-ink inline-flex items-center gap-1.5 text-sm"
               >
                 <RotateCcw className="size-3.5" /> Reset to pairing defaults
@@ -753,6 +855,155 @@ function StationeryPanel({
           >
             <CardThumb model={{ ...previewModel, theme }} width={190} />
           </div>
+        ) : null}
+      </div>
+    </SectionCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 1st birthday & celebration elements
+// ---------------------------------------------------------------------------
+function BirthdayElementsPanel({
+  theme,
+  onChange,
+}: {
+  theme: ThemeSettings;
+  onChange: (updater: (t: ThemeSettings) => ThemeSettings) => void;
+}) {
+  const badge: MilestoneBadge = theme.options.milestoneBadge ?? 'none';
+  const accents: CardAccent[] = theme.options.cardAccents ?? [];
+  const p = theme.palette;
+  const swatchVars = {
+    '--inv-primary': p.primary,
+    '--inv-secondary': p.secondary,
+    '--inv-accent': p.accent,
+    '--st-card': themeStationery(theme).cardColor,
+    '--inv-font-ui': "'Google Sans', system-ui, sans-serif",
+  } as CSSProperties;
+
+  const setBadge = (next: MilestoneBadge) =>
+    onChange((t) => ({ ...t, options: { ...t.options, milestoneBadge: next } }));
+
+  const toggleAccent = (key: CardAccent) =>
+    onChange((t) => {
+      const cur = t.options.cardAccents ?? [];
+      const next = cur.includes(key)
+        ? cur.filter((x) => x !== key)
+        : cur.length < 3
+          ? [...cur, key]
+          : cur;
+      return { ...t, options: { ...t.options, cardAccents: next } };
+    });
+
+  return (
+    <SectionCard
+      title="1st birthday & celebration elements"
+      description="Add a milestone topper and festive illustrations tailored to your colors."
+    >
+      <div className="space-y-2.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-ink-soft text-sm font-medium" id="milestone-badge-label">
+            Milestone topper
+          </p>
+          <span className="text-muted text-xs">Shown on the front of the card</span>
+        </div>
+        <div
+          className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+          role="radiogroup"
+          aria-labelledby="milestone-badge-label"
+          style={swatchVars}
+        >
+          {MILESTONE_BADGES.map((item) => {
+            const active = badge === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setBadge(item.key)}
+                className={cn(
+                  'group flex flex-col items-center justify-center gap-1.5 rounded-xl border p-2.5 text-center transition-colors',
+                  active ? 'border-accent bg-accent-soft' : 'border-line hover:border-ink/25 bg-surface',
+                )}
+              >
+                <span
+                  className="flex h-14 w-full items-center justify-center rounded-lg border border-black/5"
+                  style={{ background: themeStationery(theme).cardColor }}
+                  aria-hidden
+                >
+                  {item.key === 'none' ? (
+                    <span className="text-muted text-xs">No topper</span>
+                  ) : (
+                    <MilestoneBadgeArt kind={item.key} className="!h-12 !w-auto" />
+                  )}
+                </span>
+                <span className="text-ink text-xs font-medium">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="border-line space-y-2.5 border-t pt-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-ink-soft text-sm font-medium" id="card-accents-label">
+            Card decorations
+          </p>
+          <span className="text-muted text-xs">{accents.length}/3 selected</span>
+        </div>
+        <div
+          className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+          role="group"
+          aria-labelledby="card-accents-label"
+          style={swatchVars}
+        >
+          {CARD_ACCENTS.map((item) => {
+            const active = accents.includes(item.key);
+            const atMax = !active && accents.length >= 3;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={active}
+                disabled={atMax}
+                onClick={() => toggleAccent(item.key)}
+                className={cn(
+                  'relative flex flex-col items-center justify-center gap-1.5 rounded-xl border p-2.5 text-center transition-colors',
+                  active
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-line hover:border-ink/25 bg-surface disabled:cursor-not-allowed disabled:opacity-45',
+                )}
+              >
+                {active ? (
+                  <span
+                    className="bg-accent absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full text-white"
+                    aria-hidden
+                  >
+                    <Check className="size-2.5" strokeWidth={3} />
+                  </span>
+                ) : null}
+                <span
+                  className="relative block h-14 w-10 overflow-hidden rounded border border-black/8"
+                  style={{ background: themeStationery(theme).cardColor }}
+                  aria-hidden
+                >
+                  <CardAccentLayer accents={[item.key]} />
+                </span>
+                <span className="text-ink text-xs font-medium">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {accents.length ? (
+          <button
+            type="button"
+            onClick={() => onChange((t) => ({ ...t, options: { ...t.options, cardAccents: [] } }))}
+            className="text-ink-soft hover:text-ink inline-flex items-center gap-1.5 text-xs font-medium"
+          >
+            <RotateCcw className="size-3" aria-hidden /> Clear decorations
+          </button>
         ) : null}
       </div>
     </SectionCard>

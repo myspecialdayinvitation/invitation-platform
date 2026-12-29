@@ -427,7 +427,14 @@ export function AdminLayout() {
           tabIndex={-1}
           className="pb-[calc(5rem+env(safe-area-inset-bottom))] focus:outline-none lg:pb-0"
         >
-          <div className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-12">
+          <div
+            className={cn(
+              'mx-auto w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10',
+              /^\/admin\/invitations\/(new|[^/]+\/edit)\/?$/.test(location.pathname)
+                ? 'max-w-[1400px]'
+                : 'max-w-[1200px] lg:py-12',
+            )}
+          >
             <Outlet />
           </div>
         </main>

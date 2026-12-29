@@ -134,6 +134,9 @@ export const LINER_PATTERNS = [
   { key: 'banig', label: 'Banig weave' },
   { key: 'dots', label: 'Polka dots' },
   { key: 'deco', label: 'Art-deco fans' },
+  { key: 'stars', label: 'Stars & moon' },
+  { key: 'bows', label: 'Ribbon bows' },
+  { key: 'balloons', label: 'Balloons' },
   { key: 'solid', label: 'Solid' },
 ] as const;
 export type LinerPattern = (typeof LINER_PATTERNS)[number]['key'];
@@ -146,8 +149,44 @@ export const STAMP_MOTIFS = [
   { key: 'star', label: 'Star' },
   { key: 'sun', label: 'Sun' },
   { key: 'balloon', label: 'Balloon' },
+  { key: 'one', label: 'Number 1' },
+  { key: 'cake', label: 'Birthday cake' },
+  { key: 'teddy', label: 'Teddy bear' },
+  { key: 'rainbow', label: 'Rainbow' },
+  { key: 'butterfly', label: 'Butterfly' },
 ] as const;
 export type StampMotif = (typeof STAMP_MOTIFS)[number]['key'];
+
+export const TEXT_ALIGNS = [
+  { key: 'left', label: 'Left' },
+  { key: 'center', label: 'Center' },
+  { key: 'right', label: 'Right' },
+] as const;
+export type TextAlign = (typeof TEXT_ALIGNS)[number]['key'];
+
+export const MILESTONE_BADGES = [
+  { key: 'none', label: 'None' },
+  { key: 'one-crown', label: 'Crown "1"' },
+  { key: 'one-floral', label: 'Floral "1"' },
+  { key: 'one-balloons', label: 'Balloons "1"' },
+  { key: 'one-ribbon', label: '"ONE" Ribbon' },
+  { key: 'cake-candle', label: '1st Cake' },
+  { key: 'teddy-one', label: 'Teddy "1"' },
+  { key: 'rainbow-clouds', label: 'Rainbow & Clouds' },
+] as const;
+export type MilestoneBadge = (typeof MILESTONE_BADGES)[number]['key'];
+
+export const CARD_ACCENTS = [
+  { key: 'bunting', label: 'Bunting banner' },
+  { key: 'balloons', label: 'Pastel balloons' },
+  { key: 'confetti-burst', label: 'Confetti & stars' },
+  { key: 'floral-garland', label: 'Floral garland' },
+  { key: 'butterflies', label: 'Butterflies' },
+  { key: 'stars-moon', label: 'Moon & stars' },
+  { key: 'clouds-bows', label: 'Clouds & bows' },
+  { key: 'hearts', label: 'Hearts' },
+] as const;
+export type CardAccent = (typeof CARD_ACCENTS)[number]['key'];
 
 export const SEAL_STYLES = [
   { key: 'wax', label: 'Wax seal' },
@@ -213,6 +252,12 @@ export interface ThemeOptions {
   sectionSpacing: SectionSpacing;
   /** Corner radius of cards/images, px */
   radius: number;
+  /** Text alignment on the card front and event page sections */
+  textAlign?: TextAlign;
+  /** Prominent 1st-birthday / celebration badge on the card front */
+  milestoneBadge?: MilestoneBadge;
+  /** Optional illustrated accent layers (up to 3) around the card */
+  cardAccents?: CardAccent[];
   /** Card & envelope settings (used by the 'stationery' opening) */
   stationery?: Stationery;
 }

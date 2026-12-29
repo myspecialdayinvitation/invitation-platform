@@ -75,10 +75,12 @@ export function DeviceToggle({
   value,
   onChange,
   onReplay,
+  compact = false,
 }: {
   value: Device;
   onChange: (d: Device) => void;
   onReplay?: () => void;
+  compact?: boolean;
 }) {
   const items: { key: Device; icon: React.ReactNode }[] = [
     { key: 'mobile', icon: <Smartphone className="size-4" /> },
@@ -86,22 +88,29 @@ export function DeviceToggle({
     { key: 'desktop', icon: <Monitor className="size-4" /> },
   ];
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div role="radiogroup" aria-label="Preview device" className="bg-sunken inline-flex rounded-xl p-1">
+    <div className="flex flex-wrap items-center gap-1.5">
+      <div
+        role="radiogroup"
+        aria-label="Preview device"
+        className={cn('bg-sunken inline-flex rounded-xl', compact ? 'p-0.5' : 'p-1')}
+      >
         {items.map((i) => (
           <button
             key={i.key}
             type="button"
             role="radio"
             aria-checked={value === i.key}
+            aria-label={compact ? SIZES[i.key].label : undefined}
+            title={compact ? SIZES[i.key].label : undefined}
             onClick={() => onChange(i.key)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium',
+              'inline-flex items-center gap-1.5 rounded-lg text-sm font-medium transition-colors',
+              compact ? 'min-h-8 px-2 py-1' : 'px-3 py-1.5',
               value === i.key ? 'bg-surface text-ink shadow-sm' : 'text-ink-soft hover:text-ink',
             )}
           >
             {i.icon}
-            {SIZES[i.key].label}
+            {compact ? null : SIZES[i.key].label}
           </button>
         ))}
       </div>
@@ -109,9 +118,15 @@ export function DeviceToggle({
         <button
           type="button"
           onClick={onReplay}
-          className="text-ink-soft hover:text-ink inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm"
+          aria-label="Replay opening"
+          title="Replay opening"
+          className={cn(
+            'text-ink-soft hover:text-ink hover:bg-sunken inline-flex items-center gap-1.5 rounded-lg text-sm transition-colors',
+            compact ? 'min-h-8 px-2 py-1' : 'px-2 py-1.5',
+          )}
         >
-          <RotateCcw className="size-3.5" /> Replay opening
+          <RotateCcw className="size-3.5" aria-hidden />
+          {compact ? null : 'Replay opening'}
         </button>
       ) : null}
     </div>

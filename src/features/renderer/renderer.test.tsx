@@ -457,6 +457,53 @@ describe('stationery (card & envelope) layout', () => {
     expect(th.options.stationery?.envelopeColor).toMatch(/^#[0-9A-F]{6}$/);
     expect(th.options.stationery?.linerInk).toBe(DEFAULT_THEME.palette.accent);
   });
+
+  it('normalizes 1st-birthday elements and alignment leniently', () => {
+    const th = normalizeTheme({
+      options: {
+        opening: 'stationery',
+        textAlign: 'left',
+        milestoneBadge: 'one-crown',
+        cardAccents: ['bunting', 'floral-garland', 'invalid-accent', 'bunting', 'balloons', 'hearts'],
+      },
+    });
+    expect(th.options.textAlign).toBe('left');
+    expect(th.options.milestoneBadge).toBe('one-crown');
+    expect(th.options.cardAccents).toEqual(['bunting', 'floral-garland', 'balloons']);
+  });
+
+  it('renders milestone badge, accents, alignment, and font-size CSS vars on the stationery card', () => {
+    const m = model([sec('welcome')], { start_at: START, end_at: END, venue_name: 'Garden Pavilion' }, {
+      options: {
+        ...DEFAULT_THEME.options,
+        opening: 'stationery',
+        textAlign: 'left',
+        milestoneBadge: 'one-crown',
+        cardAccents: ['bunting', 'balloons'],
+      },
+      advanced_typography: { headingScale: 1.25, baseSize: 20 },
+    });
+    render(<InvitationRenderer model={m} mode="preview" skipOpening />);
+    const card = screen.getByTestId('card-front');
+    expect(card).toHaveAttribute('data-align', 'left');
+    expect(card).toHaveAttribute('data-badge', 'one-crown');
+    expect(card.querySelector('[data-badge="one-crown"]')).toBeInTheDocument();
+    expect(card.querySelector('.sc-accent--bunting')).toBeInTheDocument();
+    expect(card.querySelector('.sc-accent--balloons')).toBeInTheDocument();
+    const root = screen.getByTestId('invitation');
+    expect(root.style.getPropertyValue('--inv-card-h-scale')).toBe('1.25');
+    expect(root.style.getPropertyValue('--inv-body-scale')).toBe('1.25');
+    expect(root.style.getPropertyValue('--inv-text-align')).toBe('left');
+  });
+
+  it('1st-birthday templates ship with milestone badges and festive accents', () => {
+    for (const slug of ['little-princess', 'little-gentleman', 'whimsical-birthday']) {
+      const tpl = SYSTEM_TEMPLATES.find((t) => t.slug === slug);
+      expect(tpl?.theme.options.milestoneBadge).toBeTruthy();
+      expect(tpl?.theme.options.milestoneBadge).not.toBe('none');
+      expect(tpl?.theme.options.cardAccents?.length).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe('contrast helper', () => {

@@ -6,7 +6,9 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Eye,
   Loader2,
+  Maximize2,
   RotateCw,
   Save,
 } from 'lucide-react';
@@ -27,6 +29,7 @@ import { toAppError } from '@/lib/errors';
 import { cn, relativeTime, slugify } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog, Dialog } from '@/components/ui/Dialog';
+import { Drawer } from '@/components/ui/Drawer';
 import { buttonClass } from '@/components/ui/buttonStyles';
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui/Feedback';
 import {
@@ -46,7 +49,7 @@ import { DesignStep } from './DesignStep';
 import { EventStep } from './EventStep';
 import { useSlugAvailability } from './useSlugAvailability';
 import { CategoryPicker, StartModeSwitch, TemplateGallery, type StartMode } from './OccasionStep';
-import { PreviewFrame } from './PreviewFrame';
+import { DeviceToggle, PreviewFrame, type Device } from './PreviewFrame';
 import { PublishStep } from './PublishStep';
 import { RsvpStep } from './RsvpStep';
 import { stepErrorCount, totalErrorCount, validateDraft, type StepKey } from './validation';
@@ -344,6 +347,9 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
   const categories = useAsync(fetchCategories, []);
   const templates = useAsync(fetchTemplates, []);
   const [applyTemplate, setApplyTemplate] = useState<TemplateRow | null>(null);
+  const [previewDevice, setPreviewDevice] = useState<Device>('mobile');
+  const [previewReplay, setPreviewReplay] = useState(0);
+  const [previewDrawerOpen, setPreviewDrawerOpen] = useState(false);
 
   const category: CategoryWithUsage | null =
     categories.data?.find((c) => c.id === draft.invitation.category_id) ?? null;
@@ -427,8 +433,18 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
             </p>
           ) : null}
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <AutosaveIndicator state={autosave} />
+          {showSidePreview ? (
+            <Button
+              variant="secondary"
+              className="lg:hidden"
+              icon={<Eye className="size-4" aria-hidden />}
+              onClick={() => setPreviewDrawerOpen(true)}
+            >
+              Preview
+            </Button>
+          ) : null}
           <Button
             variant="secondary"
             icon={<Save className="size-4" />}
@@ -452,7 +468,12 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
 
       <Stepper current={step} onSelect={goto} errorCounts={errorCounts} />
 
-      <div className={cn('grid gap-6', showSidePreview && 'xl:grid-cols-[minmax(0,1fr)_340px]')}>
+      <div
+        className={cn(
+          'grid gap-6',
+          showSidePreview && 'lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_440px]',
+        )}
+      >
         <div className="min-w-0">
           {step === 'occasion' ? (
             <div className="space-y-5">
@@ -571,21 +592,76 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
         </div>
 
         {showSidePreview ? (
-          <aside className="hidden xl:block" aria-label="Live preview">
-            <div className="sticky top-24 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-ink text-sm font-medium">Live preview</span>
-                <button
-                  type="button"
-                  className="text-accent text-sm font-medium"
-                  onClick={() => goto('publish')}
-                >
-                  Full preview
-                </button>
+          <>
+            <aside className="hidden lg:block" aria-label="Live preview">
+              <div className="border-line bg-surface shadow-card sticky top-20 overflow-hidden rounded-2xl border">
+                <div className="border-line flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-ink text-sm font-medium">Preview</span>
+                    <DeviceToggle
+                      compact
+                      value={previewDevice}
+                      onChange={setPreviewDevice}
+                      onReplay={() => setPreviewReplay((k) => k + 1)}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className="text-accent hover:text-accent-ink inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium"
+                    onClick={() => goto('publish')}
+                  >
+                    <Maximize2 className="size-3.5" aria-hidden />
+                    Full preview
+                  </button>
+                </div>
+                <div className="bg-sunken/70 p-4">
+                  <PreviewFrame
+                    key={`${previewDevice}-${previewReplay}`}
+                    model={model}
+                    device={previewDevice}
+                    skipOpening={previewReplay === 0}
+                    maxHeight={620}
+                  />
+                </div>
               </div>
-              <PreviewFrame model={model} device="mobile" maxHeight={680} />
-            </div>
-          </aside>
+            </aside>
+
+            <Drawer
+              open={previewDrawerOpen}
+              onClose={() => setPreviewDrawerOpen(false)}
+              title="Live preview"
+            >
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <DeviceToggle
+                    compact
+                    value={previewDevice}
+                    onChange={setPreviewDevice}
+                    onReplay={() => setPreviewReplay((k) => k + 1)}
+                  />
+                  <button
+                    type="button"
+                    className="text-accent inline-flex items-center gap-1 text-sm font-medium"
+                    onClick={() => {
+                      setPreviewDrawerOpen(false);
+                      goto('publish');
+                    }}
+                  >
+                    Full preview
+                  </button>
+                </div>
+                <div className="bg-sunken/70 rounded-xl p-3">
+                  <PreviewFrame
+                    key={`drawer-${previewDevice}-${previewReplay}`}
+                    model={model}
+                    device={previewDevice}
+                    skipOpening={previewReplay === 0}
+                    maxHeight={640}
+                  />
+                </div>
+              </div>
+            </Drawer>
+          </>
         ) : null}
       </div>
 

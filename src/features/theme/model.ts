@@ -25,11 +25,14 @@ import {
   type ThemeBackground,
   type ThemeOptions,
   BACKDROPS,
+  CARD_ACCENTS,
   CARD_SHAPES,
   DEFAULT_STATIONERY,
   LINER_PATTERNS,
+  MILESTONE_BADGES,
   SEAL_STYLES,
   STAMP_MOTIFS,
+  TEXT_ALIGNS,
   type Stationery,
 } from '@/lib/catalog/theme';
 import { HEX_COLOR } from '@/features/sections/fields';
@@ -38,9 +41,9 @@ import { HEX_COLOR } from '@/features/sections/fields';
 export interface AdvancedTypography {
   headingFamily?: string | undefined;
   bodyFamily?: string | undefined;
-  /** Body font size in px (14-20) */
+  /** Body font size in px (14-22) */
   baseSize?: number | undefined;
-  /** Heading size multiplier (0.8-1.4) */
+  /** Heading size multiplier (0.75-1.5) */
   headingScale?: number | undefined;
   /** Heading letter-spacing in em (-0.02 - 0.3) */
   letterSpacing?: number | undefined;
@@ -89,8 +92,8 @@ export const advancedTypographySchema = z.object({
     .string()
     .refine((f) => FONT_FAMILIES.includes(f), 'Unknown font')
     .optional(),
-  baseSize: z.number().min(14).max(20).optional(),
-  headingScale: z.number().min(0.8).max(1.4).optional(),
+  baseSize: z.number().min(14).max(22).optional(),
+  headingScale: z.number().min(0.75).max(1.5).optional(),
   letterSpacing: z.number().min(-0.02).max(0.3).optional(),
   headingWeight: z.number().int().min(300).max(800).optional(),
 });
@@ -128,6 +131,9 @@ export const themeOptionsSchema = z.object({
   cardStyle: z.enum(keys(CARD_STYLES)),
   sectionSpacing: z.enum(keys(SECTION_SPACINGS)),
   radius: z.number().int().min(0).max(40),
+  textAlign: z.enum(keys(TEXT_ALIGNS)).optional(),
+  milestoneBadge: z.enum(keys(MILESTONE_BADGES)).optional(),
+  cardAccents: z.array(z.enum(keys(CARD_ACCENTS))).max(3).optional(),
   stationery: stationerySchema.optional(),
 });
 
@@ -234,7 +240,26 @@ export function stationeryFromPalette(p: Palette): Stationery {
 function normalizeOptions(raw: unknown, palette: Palette): ThemeOptions {
   const o = obj(raw);
   const { stationery: _s, ...rest } = o;
-  const base = themeOptionsSchema.omit({ stationery: true }).safeParse({ ...DEFAULT_THEME_OPTIONS, ...rest });
+  const cleaned: Record<string, unknown> = { ...DEFAULT_THEME_OPTIONS, ...rest };
+  if (cleaned.textAlign !== undefined && !TEXT_ALIGNS.some((a) => a.key === cleaned.textAlign)) {
+    delete cleaned.textAlign;
+  }
+  if (
+    cleaned.milestoneBadge !== undefined &&
+    !MILESTONE_BADGES.some((b) => b.key === cleaned.milestoneBadge)
+  ) {
+    delete cleaned.milestoneBadge;
+  }
+  if (cleaned.cardAccents !== undefined) {
+    cleaned.cardAccents = Array.isArray(cleaned.cardAccents)
+      ? [
+          ...new Set(
+            cleaned.cardAccents.filter((a) => CARD_ACCENTS.some((c) => c.key === a)),
+          ),
+        ].slice(0, 3)
+      : [];
+  }
+  const base = themeOptionsSchema.omit({ stationery: true }).safeParse(cleaned);
   const { stationery: _d, ...defaults } = DEFAULT_THEME_OPTIONS;
   return {
     ...(base.success ? base.data : defaults),

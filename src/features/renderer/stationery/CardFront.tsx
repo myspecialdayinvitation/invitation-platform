@@ -1,6 +1,7 @@
 import type { RenderModel } from '@/features/invitations/model';
 import { isScriptFamily, resolveFonts, themeStationery } from '@/features/theme/model';
 import { Ornament } from '../ornaments';
+import { CardAccentLayer, MilestoneBadgeArt } from './birthdayElements';
 import { cardText } from './cardText';
 
 /**
@@ -25,6 +26,9 @@ export function CardFront({
   const t = cardText(model);
   const ornament = theme.options.ornament;
   const frame = theme.options.frame;
+  const textAlign = theme.options.textAlign ?? 'center';
+  const badge = theme.options.milestoneBadge ?? 'none';
+  const accents = theme.options.cardAccents ?? [];
   const fonts = resolveFonts(theme);
   const script = isScriptFamily(theme.advanced_typography?.headingFamily ?? fonts.preset.heading.family);
   const couple = t.names.kind === 'couple';
@@ -37,6 +41,8 @@ export function CardFront({
       data-shape={st.cardShape}
       data-frame={frame}
       data-ornament={ornament}
+      data-align={textAlign}
+      data-badge={badge}
       data-script={script ? 'true' : 'false'}
       data-photo={t.photo ? 'true' : 'false'}
       data-couple={couple ? 'true' : 'false'}
@@ -44,6 +50,7 @@ export function CardFront({
       data-testid="card-front"
     >
       <div className="sc-card__paper" aria-hidden="true" />
+      <CardAccentLayer accents={accents} />
       <div className="sc-card__frame" aria-hidden="true" />
       {ornament !== 'none' ? (
         <div className="sc-card__corners" aria-hidden="true">
@@ -55,9 +62,14 @@ export function CardFront({
       ) : null}
       <div className="sc-card__body">
         {t.photo ? (
-          <div className="sc-card__photo" data-shape={t.photoShape === 'cover' ? 'rectangle' : t.photoShape}>
-            <img src={t.photo} alt="" decoding="async" style={t.photoStyle} />
+          <div className="sc-card__photo-wrap">
+            {badge !== 'none' ? <MilestoneBadgeArt kind={badge} className="sc-milestone--compact" /> : null}
+            <div className="sc-card__photo" data-shape={t.photoShape === 'cover' ? 'rectangle' : t.photoShape}>
+              <img src={t.photo} alt="" decoding="async" style={t.photoStyle} />
+            </div>
           </div>
+        ) : badge !== 'none' ? (
+          <MilestoneBadgeArt kind={badge} />
         ) : ornament !== 'none' ? (
           <Ornament kind={ornament} variant="crest" className="sc-card__crest" />
         ) : null}

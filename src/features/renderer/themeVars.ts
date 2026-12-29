@@ -106,10 +106,16 @@ export function themeVars(
   };
   if (adv.letterSpacing !== undefined && !script) vars['--inv-h-ls'] = `${adv.letterSpacing}em`;
 
-  // Card front keeps the template's display typography in every layout.
+  // Card front keeps the template's display typography (and custom heading/body size & alignment) in every layout.
+  const baseSize = adv.baseSize ?? 16;
+  const headingScale = adv.headingScale ?? 1;
+  const textAlign = theme.options.textAlign ?? 'center';
   vars['--inv-card-font-h'] = fonts.heading;
   vars['--inv-card-font-b'] = fonts.body;
   vars['--inv-card-h-weight'] = script ? 400 : fonts.headingWeight;
+  vars['--inv-card-h-scale'] = headingScale;
+  vars['--inv-body-scale'] = baseSize / 16;
+  vars['--inv-text-align'] = textAlign;
   vars['--inv-font-ui'] = UI_FONT;
 
   // Stationery (card + envelope) colors

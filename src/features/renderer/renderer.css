@@ -279,7 +279,7 @@
   font-family: var(--inv-font-h);
   font-weight: var(--inv-h-weight);
   color: var(--inv-heading);
-  text-align: center;
+  text-align: var(--inv-text-align, center);
   line-height: 1.2;
   margin-bottom: 18px;
   font-size: calc(clamp(1.45rem, 5.4cqi, 2rem) * var(--inv-h-scale, 1));

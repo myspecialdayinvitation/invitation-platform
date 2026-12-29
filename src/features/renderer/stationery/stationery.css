@@ -377,7 +377,29 @@
   overflow: hidden;
   background: var(--st-card);
   color: var(--st-card-text);
-  text-align: center;
+  text-align: var(--inv-text-align, center);
+}
+.sc-card__accents {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.sc-accent {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sc-accent--bunting {
+  bottom: auto;
+  height: 22cqi;
+}
+.sc-card[data-shape='arch'] .sc-accent--bunting {
+  top: 6cqi;
+  left: 12%;
+  width: 76%;
 }
 .sc-card[data-shape='rounded'] {
   border-radius: 5cqi;
@@ -467,6 +489,7 @@
   display: none;
 }
 .sc-card__body {
+  z-index: 1;
   position: absolute;
   inset: 12cqi 11cqi;
   display: flex;
@@ -474,6 +497,14 @@
   align-items: center;
   justify-content: center;
   gap: 2.6cqi;
+}
+.sc-card[data-align='left'] .sc-card__body {
+  align-items: flex-start;
+  text-align: left;
+}
+.sc-card[data-align='right'] .sc-card__body {
+  align-items: flex-end;
+  text-align: right;
 }
 .sc-card[data-shape='arch'] .sc-card__body {
   top: 20cqi;
@@ -483,6 +514,24 @@
   height: auto;
   margin-bottom: 1cqi;
   color: var(--inv-accent);
+}
+.sc-milestone {
+  width: 34cqi;
+  height: auto;
+  flex: none;
+}
+.sc-milestone--compact {
+  width: 21cqi;
+  position: relative;
+  z-index: 2;
+  margin-bottom: -4.5cqi;
+  filter: drop-shadow(0 1px 2px rgb(40 20 30 / 0.14));
+}
+.sc-card__photo-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .sc-card__photo {
   width: 40cqi;
@@ -513,20 +562,20 @@
 }
 .sc-card__eyebrow {
   font-family: var(--inv-card-font-b);
-  font-size: 3.1cqi;
+  font-size: calc(3.1cqi * var(--inv-body-scale, 1));
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--st-card-muted);
   line-height: 1.5;
-  max-width: 64cqi;
+  max-width: 68cqi;
   text-wrap: balance;
 }
 .sc-card__names {
   font-family: var(--inv-card-font-h);
   font-weight: var(--inv-card-h-weight);
   color: var(--st-card-ink);
-  font-size: 11.5cqi;
+  font-size: calc(11.5cqi * var(--inv-card-h-scale, 1));
   line-height: 1.06;
   letter-spacing: var(--inv-h-ls, 0.005em);
   overflow-wrap: anywhere;
@@ -535,16 +584,22 @@
   flex-direction: column;
   align-items: center;
 }
+.sc-card[data-align='left'] .sc-card__names {
+  align-items: flex-start;
+}
+.sc-card[data-align='right'] .sc-card__names {
+  align-items: flex-end;
+}
 .sc-card[data-script='true'] .sc-card__names {
-  font-size: 16cqi;
+  font-size: calc(16cqi * var(--inv-card-h-scale, 1));
   line-height: 1;
   letter-spacing: 0;
 }
 .sc-card__names[data-long='true'] {
-  font-size: 9cqi;
+  font-size: calc(9cqi * var(--inv-card-h-scale, 1));
 }
 .sc-card[data-script='true'] .sc-card__names[data-long='true'] {
-  font-size: 12.5cqi;
+  font-size: calc(12.5cqi * var(--inv-card-h-scale, 1));
 }
 .sc-card__amp {
   font-size: 0.55em;
@@ -553,11 +608,11 @@
 }
 .sc-card__subline {
   font-family: var(--inv-card-font-b);
-  font-size: 4.6cqi;
+  font-size: calc(4.6cqi * var(--inv-body-scale, 1));
   line-height: 1.3;
   color: var(--st-card-ink);
   font-style: italic;
-  max-width: 64cqi;
+  max-width: 68cqi;
   text-wrap: balance;
 }
 .sc-card__divider {
@@ -581,14 +636,14 @@
   text-wrap: balance;
 }
 .sc-card__when {
-  font-size: 3.6cqi;
+  font-size: calc(3.6cqi * var(--inv-body-scale, 1));
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--st-card-text);
 }
 .sc-card__where {
-  font-size: 3.5cqi;
+  font-size: calc(3.5cqi * var(--inv-body-scale, 1));
   color: var(--st-card-muted);
 }
 
@@ -644,7 +699,7 @@
   display: none;
 }
 .inv-root[data-layout='stationery'] .sc-blocks .inv-h2 {
-  text-align: left;
+  text-align: var(--inv-text-align, left);
   font-size: 1.125rem;
   font-weight: 500;
   letter-spacing: 0;
@@ -657,10 +712,13 @@
   font-weight: 500;
 }
 .inv-root[data-layout='stationery'] .sc-blocks :is(.inv-center, .inv-sec) {
-  text-align: left;
+  text-align: var(--inv-text-align, left);
 }
 .inv-root[data-layout='stationery'] .sc-blocks .inv-btn-row {
   justify-content: flex-start;
+}
+.inv-root[data-layout='stationery'] .sc-blocks :is(.sc-facts, .sc-rsvp, form) {
+  text-align: left;
 }
 .inv-root[data-layout='stationery'] .inv-btn {
   font-family: var(--inv-font-ui);
