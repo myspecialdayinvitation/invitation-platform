@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { RenderModel } from '@/features/invitations/model';
+import type { RsvpClient } from '@/features/rsvp/model';
 import type { OrnamentKey } from '@/lib/catalog/theme';
 
 export type RenderMode = 'public' | 'preview';
@@ -26,6 +27,8 @@ export interface RenderCtx {
   music: MusicApi;
   /** Layer at the end of .inv-root for fixed overlays (lightbox). */
   overlayEl: HTMLElement | null;
+  /** RSVP backend (public page = live, Publish step = test); undefined = read-only preview */
+  rsvp: RsvpClient | undefined;
 }
 
 export const RendererContext = createContext<RenderCtx | null>(null);

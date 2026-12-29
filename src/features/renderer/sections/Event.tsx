@@ -1,3 +1,4 @@
+import { readMeta } from '@/features/media/meta';
 import { CalendarDays, CalendarPlus, Clock, Download, MapPin, Navigation, Shirt } from 'lucide-react';
 import { buildIcs, computeCountdown, formatEventDate, googleCalendarUrl } from '@/lib/time';
 import {
@@ -40,7 +41,7 @@ function downloadIcs(model: RenderModel) {
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-function CalendarButtons({ model }: { model: RenderModel }) {
+export function CalendarButtons({ model }: { model: RenderModel }) {
   const ev = calendarEvent(model, inviteUrl(model));
   if (!ev) return null;
   return (
@@ -221,6 +222,7 @@ export function VenueSection({ section, content }: SectionProps) {
         <Img
           className="inv-venue__img"
           src={image}
+          meta={readMeta(content.imageMeta)}
           alt={name ? `Photo of ${name}` : 'Venue photo'}
           width={1200}
           height={750}

@@ -1,4 +1,7 @@
+import { cn } from '@/lib/utils';
+import { useEffect, useRef } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { cropAspect, cropToStyle, isDirectVideo, readMeta } from '@/features/media/meta';
 import { formatEventDate } from '@/lib/time';
 import { useCopy, useRenderer } from '../context';
 import { displayNames, isHttpUrl, items, str } from '../helpers';
@@ -12,6 +15,12 @@ export function HeroSection({ section, content }: SectionProps) {
   const eyebrow = str(content.eyebrow);
   const subline = str(content.subline);
   const image = isHttpUrl(content.image) ? str(content.image) : '';
+  const imageMeta = readMeta(content.imageMeta);
+  const bg = isHttpUrl(content.background) ? str(content.background) : '';
+  const bgMeta = readMeta(content.backgroundMeta);
+  const bgVideoUrl = isHttpUrl(content.backgroundVideo) ? str(content.backgroundVideo) : '';
+  const bgVideoMeta = readMeta(content.backgroundVideoMeta);
+  const bgVideo = bgVideoUrl && isDirectVideo(bgVideoUrl, bgVideoMeta) ? bgVideoUrl : '';
   const shape = str(content.imageShape) || 'circle';
   const showDate = content.showDate !== false;
   const e = model.event;
@@ -36,28 +45,98 @@ export function HeroSection({ section, content }: SectionProps) {
   return (
     <SectionShell
       section={section}
-      className={`inv-hero inv-hero--${shape}${image ? 'has-image' : ''}`}
+      className={cn(
+        'inv-hero',
+        `inv-hero--${shape}`,
+        image && 'has-image',
+        (bg || bgVideo) && 'inv-hero--bg',
+      )}
       heading={false}
     >
+      {bg || bgVideo ? (
+        <HeroBackground image={bg} imageMeta={bgMeta} video={bgVideo} poster={bgVideoMeta?.poster} />
+      ) : null}
       {image && shape === 'cover' && (
         <div className="inv-hero__banner">
-          <Img src={image} alt={alt} width={1200} height={750} />
+          <Img src={image} alt={alt} width={1200} height={750} meta={imageMeta} zoom />
         </div>
       )}
       {image && shape !== 'cover' && (
         <div className={`inv-hero__photo inv-hero__photo--${shape}`}>
-          <Img src={image} alt={alt} width={800} height={shape === 'circle' ? 800 : 1000} />
+          <Img src={image} alt={alt} width={800} height={shape === 'circle' ? 800 : 1000} meta={imageMeta} />
         </div>
       )}
       {!image && <Ornament kind={ornament} variant="crest" className="inv-hero__crest" />}
       {eyebrow && <p className="inv-eyebrow">{eyebrow}</p>}
-      <h1 className={`inv-names${names.kind === 'couple' && !headline ? 'inv-names--couple' : ''}`}>
+      <h1 className={cn('inv-names', names.kind === 'couple' && !headline && 'inv-names--couple')}>
         {nameNode}
       </h1>
       {subline && <p className="inv-subline">{subline}</p>}
       {image && <Ornament kind={ornament} variant="divider" className="inv-hero__divider" />}
       {date && <p className="inv-hero__date">{date}</p>}
     </SectionShell>
+  );
+}
+
+function saveData(): boolean {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return !!c?.saveData;
+}
+
+/**
+ * Hero background: photo, or a muted looping video. The video never plays
+ * with sound, and is replaced by its poster/photo for reduced motion, data
+ * saver and thumbnails.
+ */
+function HeroBackground({
+  image,
+  imageMeta,
+  video,
+  poster,
+}: {
+  image: string;
+  imageMeta: ReturnType<typeof readMeta>;
+  video: string;
+  poster: string | undefined;
+}) {
+  const { motion, decorative } = useRenderer();
+  const ref = useRef<HTMLVideoElement | null>(null);
+  const playVideo = !!video && motion !== 'none' && !decorative && !saveData();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.muted = true;
+    el.defaultMuted = true;
+    void el.play()?.catch(() => {
+      /* autoplay blocked: the poster stays visible */
+    });
+  }, [playVideo, video]);
+  const still = image || poster || '';
+  return (
+    <div className="inv-hero__bg" aria-hidden="true">
+      {playVideo ? (
+        <video
+          ref={ref}
+          src={video}
+          poster={still || undefined}
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="metadata"
+          disablePictureInPicture
+          tabIndex={-1}
+        />
+      ) : still ? (
+        <img
+          src={still}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          style={image ? cropToStyle(imageMeta) : undefined}
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -82,12 +161,14 @@ export function CelebrantSection({ section, content }: SectionProps) {
       name: str(p.name),
       role: str(p.role),
       photo: isHttpUrl(p.photo) ? str(p.photo) : '',
+      photoMeta: readMeta(p.photoMeta),
       bio: str(p.bio),
     }))
     .filter((p) => p.name || p.photo || p.bio);
   if (!people.length) {
     const n = displayNames(model);
-    if (n.kind !== 'title') people = n.parts.map((name) => ({ name, role: '', photo: '', bio: '' }));
+    if (n.kind !== 'title')
+      people = n.parts.map((name) => ({ name, role: '', photo: '', photoMeta: undefined, bio: '' }));
   }
   if (!people.length)
     return <EmptySection section={section} hint="Add people here or names in Event info." />;
@@ -100,9 +181,10 @@ export function CelebrantSection({ section, content }: SectionProps) {
               <Img
                 className="inv-person__photo"
                 src={p.photo}
-                alt={p.name || 'Photo'}
+                alt={p.name || p.photoMeta?.alt || 'Photo'}
                 width={400}
                 height={400}
+                meta={p.photoMeta}
               />
             ) : (
               <span className="inv-person__mono" aria-hidden="true">
@@ -163,6 +245,8 @@ export function CustomImageSection({ section, content }: SectionProps) {
   const url = isHttpUrl(content.url) ? str(content.url) : '';
   if (!url) return <EmptySection section={section} hint="Add an image link in the Content step." />;
   const caption = str(content.caption);
+  const meta = readMeta(content.urlMeta);
+  const ratio = cropAspect(meta);
   return (
     <SectionShell
       section={section}
@@ -170,7 +254,17 @@ export function CustomImageSection({ section, content }: SectionProps) {
       className={`inv-figure-sec inv-figure-sec--${str(content.width) || 'contained'}`}
     >
       <figure className="inv-figure">
-        <Img src={url} alt={str(content.alt) || caption || 'Invitation image'} width={1200} height={800} />
+        <div className="inv-figure__frame" style={ratio ? { aspectRatio: String(ratio) } : undefined}>
+          <Img
+            src={url}
+            alt={str(content.alt) || meta?.alt || caption || 'Invitation image'}
+            width={1200}
+            height={800}
+            meta={meta}
+            zoom={!!ratio}
+            style={ratio ? { height: '100%', objectFit: 'cover' } : undefined}
+          />
+        </div>
         {caption && <figcaption>{caption}</figcaption>}
       </figure>
     </SectionShell>
@@ -186,6 +280,15 @@ export function FooterSection({ section, content }: SectionProps) {
     return <EmptySection section={section} hint="Add a signature here or host names in Event info." />;
   return (
     <SectionShell section={section} variant="plain" className="inv-footer">
+      {isHttpUrl(content.logo) && (
+        <img
+          className="inv-logo inv-footer__logo"
+          src={str(content.logo)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      )}
       {lead && signature && <p className="inv-footer__lead">{lead}</p>}
       {signature && <p className="inv-footer__sig">{signature}</p>}
       {note && <p className="inv-footer__note">{note}</p>}

@@ -727,6 +727,7 @@ function buildModel(
     description: description ?? null,
     location: location ?? null,
     image_url: null,
+    image_media_id: null,
   }));
   return {
     invitation: {

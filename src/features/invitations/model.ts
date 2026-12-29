@@ -56,6 +56,12 @@ export interface RsvpSettings {
   collect_dietary: boolean;
   collect_requests: boolean;
   collect_message: boolean;
+  /** RA 10173 notice shown next to the consent box (null = default text) */
+  privacy_notice: string | null;
+  /** shown on the guest's confirmation screen */
+  confirmation_message: string | null;
+  /** email the guest a confirmation (only when email is configured) */
+  email_guest_confirmation: boolean;
 }
 
 export interface SectionInstance {
@@ -73,6 +79,8 @@ export interface ProgramItemDraft {
   description: string | null;
   location: string | null;
   image_url: string | null;
+  /** library file behind image_url (null for external links) */
+  image_media_id: string | null;
 }
 
 export interface InvitationMeta {
@@ -104,6 +112,7 @@ export interface RenderModel {
     title: string;
     status: InvitationStatus;
     categoryGroup?: string | null;
+    visibility?: Visibility;
   };
   event: EventInfo;
   theme: ThemeSettings;
@@ -120,6 +129,7 @@ export function toRenderModel(d: InvitationDraft, categoryGroup?: string | null)
       title: d.invitation.title,
       status: d.invitation.status,
       categoryGroup: categoryGroup ?? null,
+      visibility: d.invitation.visibility,
     },
     event: d.event,
     theme: d.theme,
@@ -170,6 +180,9 @@ export const DEFAULT_RSVP: RsvpSettings = {
   collect_dietary: false,
   collect_requests: false,
   collect_message: true,
+  privacy_notice: null,
+  confirmation_message: null,
+  email_guest_confirmation: false,
 };
 
 export function newId(): string {
@@ -366,6 +379,9 @@ export const rsvpSettingsSchema = z.object({
   collect_dietary: z.boolean(),
   collect_requests: z.boolean(),
   collect_message: z.boolean(),
+  privacy_notice: z.string().max(2000, 'At most 2000 characters').nullable(),
+  confirmation_message: z.string().max(1000, 'At most 1000 characters').nullable(),
+  email_guest_confirmation: z.boolean(),
 });
 
 export const programItemSchema = z.object({
@@ -378,6 +394,7 @@ export const programItemSchema = z.object({
     (v) => v === null || /^https?:\/\//i.test(v),
     'Image link must start with https://',
   ),
+  image_media_id: z.string().uuid().nullable().catch(null),
 });
 
 // ---------------------------------------------------------------------------

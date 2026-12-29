@@ -23,6 +23,7 @@ import {
   VenueSection,
 } from './Event';
 import { CustomVideoSection, GallerySection, VideoSection } from './Media';
+import { RsvpSection } from './Rsvp';
 import {
   ContactSection,
   FaqSection,
@@ -78,7 +79,7 @@ export const SECTION_COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   reminders: RemindersSection,
   custom_text: CustomTextSection,
   custom_image: CustomImageSection,
-  rsvp: PlaceholderSection,
+  rsvp: RsvpSection,
   wishes: PlaceholderSection,
   qr_code: PlaceholderSection,
 };

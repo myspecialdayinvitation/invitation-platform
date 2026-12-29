@@ -84,12 +84,14 @@ describe('InvitationRenderer', () => {
   it('hides placeholder sections in public mode and labels them in preview', () => {
     const sections = [sec('hero'), sec('rsvp'), sec('wishes'), sec('qr_code')];
     const { container, unmount } = render(<InvitationRenderer model={model(sections)} mode="public" />);
-    expect(screen.queryByTestId('placeholder-rsvp')).toBeNull();
-    expect(sectionOrder(container)).toEqual(['hero']);
+    expect(screen.queryByTestId('placeholder-wishes')).toBeNull();
+    expect(sectionOrder(container)).toEqual(['hero', 'rsvp']);
     unmount();
     render(<InvitationRenderer model={model(sections)} mode="preview" />);
-    expect(screen.getByTestId('placeholder-rsvp')).toHaveTextContent('RSVP form - available in M6');
-    expect(screen.getByTestId('placeholder-wishes')).toHaveTextContent('Wishes wall - available in M6');
+    // RSVP is a real form now (read-only without a backend)
+    expect(screen.getByTestId('rsvp-form')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /send rsvp/i })).toBeDisabled();
+    expect(screen.getByTestId('placeholder-wishes')).toHaveTextContent('Wishes wall - not available yet');
     expect(screen.getByTestId('placeholder-qr_code')).toHaveTextContent('QR code - available in M7');
   });
 
@@ -298,7 +300,7 @@ describe('InvitationRenderer', () => {
       const { container, unmount } = render(<InvitationRenderer model={m} mode="public" skipOpening />);
       const order = sectionOrder(container);
       expect(order[0]).toBe('hero');
-      expect(order).not.toContain('rsvp');
+      expect(order).not.toContain('wishes');
       expect(container.querySelector('h1')?.textContent?.length).toBeGreaterThan(0);
       unmount();
     }

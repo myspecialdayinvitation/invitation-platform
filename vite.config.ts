@@ -15,6 +15,9 @@ export default defineConfig({
     },
   },
   server: { port: 5173, strictPort: true, host: '127.0.0.1' },
+  // Pre-bundle deps that are only reached through lazy admin routes, so the dev
+  // server never reloads the page mid-session (or mid-test) to optimise them.
+  optimizeDeps: { include: ['react-easy-crop', 'papaparse', '@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'] },
   preview: { port: 4173, strictPort: true, host: '127.0.0.1' },
   build: {
     rolldownOptions: {

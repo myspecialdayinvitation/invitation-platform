@@ -1,3 +1,5 @@
+import { readMeta } from '@/features/media/meta';
+import { cn } from '@/lib/utils';
 import { Check, Copy, ExternalLink, Globe, Mail, Phone, Radio } from 'lucide-react';
 import { useCopy, useRenderer } from '../context';
 import { isHttpUrl, items, lines, str, telHref } from '../helpers';
@@ -43,6 +45,7 @@ export function TimelineSection({ section, content }: SectionProps) {
               <Img
                 className="inv-timeline__img"
                 src={str(m.image)}
+                meta={readMeta(m.imageMeta)}
                 alt={str(m.title) || 'Moment'}
                 width={800}
                 height={560}
@@ -69,7 +72,7 @@ export function GroupsSection({ section, content }: SectionProps) {
         {groups.map((g, i) => (
           <div key={i} className="inv-group">
             {g.role && <h3 className="inv-eyebrow inv-group__role">{g.role}</h3>}
-            <ul className={`inv-names-list${g.names.length > 5 ? 'inv-names-list--cols' : ''}`}>
+            <ul className={cn('inv-names-list', g.names.length > 5 && 'inv-names-list--cols')}>
               {g.names.map((n, j) => (
                 <li key={j}>{n}</li>
               ))}

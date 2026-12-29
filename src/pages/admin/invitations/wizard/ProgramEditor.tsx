@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/Button';
 import { TextAreaField, TextField } from '@/components/ui/Field';
 import { newId, type ProgramItemDraft } from '@/features/invitations/model';
 import { cn } from '@/lib/utils';
+import { MediaField } from '@/features/media/MediaField';
 import type { FieldErrors } from './validation';
 
 const n = (v: string): string | null => (v.trim() === '' ? null : v);
@@ -97,16 +98,21 @@ function ProgramRow({
           onChange={(e) => onChange({ location: n(e.target.value) })}
           wrapperClassName="sm:col-span-2"
         />
-        <TextField
-          label="Image link (optional)"
-          type="url"
-          inputMode="url"
-          placeholder="https://"
-          value={item.image_url ?? ''}
-          error={errors?.image_url}
-          onChange={(e) => onChange({ image_url: n(e.target.value.trim()) })}
-          wrapperClassName="sm:col-span-2"
-        />
+        <div className="sm:col-span-2">
+          <MediaField
+            label="Image (optional)"
+            kind="image"
+            role="program"
+            value={item.image_url ?? ''}
+            meta={item.image_media_id ? { mediaId: item.image_media_id, role: 'program' } : undefined}
+            onChange={(url, meta) => onChange({ image_url: n(url), image_media_id: meta?.mediaId ?? null })}
+          />
+          {errors?.image_url ? (
+            <p role="alert" className="text-danger mt-1 text-sm">
+              {errors.image_url}
+            </p>
+          ) : null}
+        </div>
       </div>
     </li>
   );
@@ -163,7 +169,15 @@ export function ProgramEditor({
         onClick={() =>
           onChange([
             ...items,
-            { id: newId(), time_label: null, title: '', description: null, location: null, image_url: null },
+            {
+              id: newId(),
+              time_label: null,
+              title: '',
+              description: null,
+              location: null,
+              image_url: null,
+              image_media_id: null,
+            },
           ])
         }
       >

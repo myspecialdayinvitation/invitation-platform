@@ -123,7 +123,9 @@ function SectionRow({
               <span className="text-muted block truncate text-xs">“{section.title}”</span>
             ) : null}
           </span>
-          {def?.availability === 'placeholder' ? <Badge tone="warning">{def.milestone}</Badge> : null}
+          {def?.availability === 'placeholder' ? (
+            <Badge tone="warning">{def.milestone === 'later' ? 'Not built yet' : def.milestone}</Badge>
+          ) : null}
           {errors?.length ? (
             <AlertCircle className="text-danger size-4 shrink-0" aria-label="Has errors" />
           ) : null}
@@ -167,8 +169,9 @@ function SectionRow({
           {def?.description ? <p className="text-muted text-sm">{def.description}</p> : null}
           {def?.availability === 'placeholder' ? (
             <p className="bg-warning-soft text-warning rounded-xl px-3 py-2 text-sm">
-              Shown as a labelled placeholder in previews and hidden on the public page until milestone{' '}
-              {def.milestone}.
+              Shown as a labelled placeholder in previews and hidden on the public page{' '}
+              {def.milestone === 'later' ? 'until this feature is built' : `until milestone ${def.milestone}`}
+              .
             </p>
           ) : null}
           {def?.usesEvent ? (
@@ -264,7 +267,9 @@ function AddSectionDialog({
         >
           <span className="text-ink flex items-center gap-1.5 text-sm font-medium">
             {d.label}
-            {d.availability === 'placeholder' ? <Badge tone="warning">{d.milestone}</Badge> : null}
+            {d.availability === 'placeholder' ? (
+              <Badge tone="warning">{d.milestone === 'later' ? 'Not built yet' : d.milestone}</Badge>
+            ) : null}
             {present.has(d.type) && !blocked ? <span className="text-muted text-xs">(added)</span> : null}
           </span>
           <span className="text-muted text-xs">{blocked ? 'Already added' : d.description}</span>

@@ -7,6 +7,9 @@ export interface LightboxImage {
   src: string;
   alt: string;
   caption: string;
+  /** small variant for grids (full `src` is used in the lightbox) */
+  thumb?: string;
+  meta?: import('@/features/media/meta').MediaMeta;
 }
 
 /**

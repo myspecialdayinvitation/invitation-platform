@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Monitor, RotateCcw, Smartphone, Tablet } from 'lucide-react';
 import { InvitationRenderer } from '@/features/renderer';
 import type { RenderModel } from '@/features/invitations/model';
+import type { RsvpClient } from '@/features/rsvp/model';
 import { cn } from '@/lib/utils';
 
 export type Device = 'mobile' | 'tablet' | 'desktop';
@@ -23,12 +24,15 @@ export function PreviewFrame({
   skipOpening = true,
   maxHeight,
   className,
+  rsvp,
 }: {
   model: RenderModel;
   device: Device;
   skipOpening?: boolean;
   maxHeight?: number;
   className?: string;
+  /** makes the RSVP form usable (wizard Test RSVP) */
+  rsvp?: RsvpClient;
 }) {
   const outer = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -59,7 +63,7 @@ export function PreviewFrame({
           style={{ width: size.w, height: size.h, transform: `scale(${scale})`, transformOrigin: 'top left' }}
         >
           <div className="h-full w-full overflow-x-hidden overflow-y-auto overscroll-contain">
-            <InvitationRenderer model={model} mode="preview" skipOpening={skipOpening} />
+            <InvitationRenderer model={model} mode="preview" skipOpening={skipOpening} rsvp={rsvp} />
           </div>
         </div>
       </div>

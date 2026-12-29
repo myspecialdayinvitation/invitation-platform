@@ -1,8 +1,10 @@
+import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { formatEventDate } from '@/lib/time';
 import type { OpeningStyle } from '@/lib/catalog/theme';
 import { useRenderer } from './context';
-import { displayNames, initials, str } from './helpers';
+import { cropToStyle, readMeta } from '@/features/media/meta';
+import { displayNames, initials, isHttpUrl, str } from './helpers';
 import { Motif, Ornament } from './ornaments';
 
 const DURATION: Record<Exclude<OpeningStyle, 'none'>, number> = {
@@ -36,6 +38,12 @@ export function OpeningScreen({
   const eyebrow = str(content.eyebrow);
   const tapHint = str(content.tapHint);
   const seal = str(content.seal).slice(0, 3) || initials(model);
+  const photo = isHttpUrl(content.image) ? str(content.image) : '';
+  const photoMeta = readMeta(content.imageMeta);
+  const logo = isHttpUrl(content.logo) ? str(content.logo) : '';
+  const logoNode = logo ? (
+    <img className="inv-logo inv-open__logo" src={logo} alt="" decoding="async" />
+  ) : null;
   const e = model.event;
   const date = e.start_at ? formatEventDate(e.start_at, e.end_at, e.time_zone).date : '';
 
@@ -63,7 +71,7 @@ export function OpeningScreen({
 
   return (
     <div
-      className={`inv-open inv-open--${styleKey}${opening ? 'is-opening' : ''}`}
+      className={cn('inv-open', `inv-open--${styleKey}`, opening && 'is-opening', photo && 'has-photo')}
       role="dialog"
       aria-modal="true"
       aria-label="Invitation cover"
@@ -71,9 +79,15 @@ export function OpeningScreen({
         if (ev.target === ev.currentTarget) open();
       }}
     >
+      {photo ? (
+        <div className="inv-open__photo" aria-hidden="true">
+          <img src={photo} alt="" decoding="async" style={cropToStyle(photoMeta)} />
+        </div>
+      ) : null}
       {styleKey === 'envelope' && (
         <>
           <div className="inv-open__head">
+            {logoNode}
             {eyebrow && <p className="inv-open__eyebrow">{eyebrow}</p>}
             <p className="inv-open__title">{headline}</p>
           </div>
@@ -81,7 +95,7 @@ export function OpeningScreen({
             ref={btnRef}
             data-testid="open-invitation"
             type="button"
-            className={`inv-envelope${opening ? 'is-open' : ''}`}
+            className={cn('inv-envelope', opening && 'is-open')}
             aria-label={label}
             onClick={open}
           >
@@ -118,6 +132,7 @@ export function OpeningScreen({
             <span className="inv-open__medallion" aria-hidden="true">
               <span>{seal}</span>
             </span>
+            {logoNode}
             {eyebrow && <span className="inv-open__eyebrow">{eyebrow}</span>}
             <span className="inv-open__title">{headline}</span>
             {date && <span className="inv-open__date">{date}</span>}
@@ -128,7 +143,7 @@ export function OpeningScreen({
 
       {styleKey === 'fade' && (
         <div className="inv-open__card">
-          <Ornament kind={ornament} variant="crest" className="inv-open__crest" />
+          {logoNode ?? <Ornament kind={ornament} variant="crest" className="inv-open__crest" />}
           {eyebrow && <p className="inv-open__eyebrow">{eyebrow}</p>}
           <p className="inv-open__title">{headline}</p>
           {date && <p className="inv-open__date">{date}</p>}

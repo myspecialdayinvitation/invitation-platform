@@ -115,7 +115,7 @@ const FULL_SELECT =
   'id, slug, title, category_id, template_id, status, visibility, published_at, deleted_at, ' +
   'category:event_categories(group_key), event_details(*), theme_settings(*), rsvp_settings(*), ' +
   'invitation_sections(id, type, title, sort_order, is_visible, content), ' +
-  'program_items(id, time_label, title, description, location, image_url, sort_order)';
+  'program_items(id, time_label, title, description, location, image_url, image_media_id, sort_order)';
 
 interface FullRow {
   id: string;
@@ -202,6 +202,7 @@ export async function fetchInvitationBySlug(slug: string): Promise<RenderModel |
       slug: d.invitation.slug,
       title: d.invitation.title,
       status: d.invitation.status,
+      visibility: d.invitation.visibility,
     },
     event: d.event,
     theme: d.theme,

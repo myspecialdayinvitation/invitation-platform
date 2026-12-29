@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import {
   Component,
   useCallback,
@@ -27,6 +28,7 @@ import { OpeningScreen } from './Opening';
 import { MusicButton, Particles } from './Overlays';
 import { SECTION_COMPONENTS } from './sections';
 import { PlaceholderSection } from './sections/Placeholder';
+import type { RsvpClient } from '@/features/rsvp/model';
 import './renderer.css';
 
 export interface InvitationRendererProps {
@@ -39,6 +41,8 @@ export interface InvitationRendererProps {
   className?: string;
   /** Non-interactive render (thumbnails): no motion, music, maps or iframes. */
   decorative?: boolean;
+  /** Enables the RSVP form (live on the public page, test mode in the wizard). */
+  rsvp?: RsvpClient;
 }
 
 // ---------------------------------------------------------------------------
@@ -215,6 +219,7 @@ export function InvitationRenderer({
   now,
   className,
   decorative = false,
+  rsvp,
 }: InvitationRendererProps) {
   const theme = model.theme;
   const fonts = useMemo(() => resolveFonts(theme), [theme]);
@@ -294,8 +299,9 @@ export function InvitationRenderer({
       registerReveal,
       music,
       overlayEl,
+      rsvp,
     }),
-    [model, mode, now, motion, theme.options.ornament, decorative, registerReveal, music, overlayEl],
+    [model, mode, now, motion, theme.options.ornament, decorative, registerReveal, music, overlayEl, rsvp],
   );
 
   const showParticles = motion === 'lively' && theme.decorations.includes('particles');
@@ -334,7 +340,7 @@ export function InvitationRenderer({
           />
         )}
         <Page
-          className={`inv-page${pageFramed ? 'inv-page--framed' : ''}`}
+          className={cn('inv-page', pageFramed && 'inv-page--framed')}
           inert={showOpening && mode === 'public' ? true : undefined}
         >
           {visible.map((s) => {

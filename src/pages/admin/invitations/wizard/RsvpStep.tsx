@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowUp, Info, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Feedback';
-import { SelectField, TextField } from '@/components/ui/Field';
+import { SelectField, TextAreaField, TextField } from '@/components/ui/Field';
+import { DEFAULT_PRIVACY_NOTICE } from '@/features/rsvp/model';
 import { Toggle } from '@/components/ui/Toggle';
 import { toZonedWallTime, zonedWallTimeToUtc } from '@/lib/time';
 import {
@@ -48,9 +49,8 @@ export function RsvpStep({
     <div className="space-y-5">
       <p className="bg-gold-soft text-ink-soft flex items-start gap-2 rounded-xl px-4 py-3 text-sm">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        These settings are saved now. The guest-facing RSVP form, guest codes and response tracking go live
-        with milestone M6 - until then the RSVP section shows a labelled placeholder in previews and is hidden
-        on the public page.
+        Guests answer with the RSVP section on the public page. Add guests and their personal links (guest
+        codes) under Guests &amp; RSVPs. Try the form with “Test RSVP” in the Publish step.
       </p>
 
       <Card className="space-y-2 p-5">
@@ -101,10 +101,19 @@ export function RsvpStep({
               />
             </div>
             <Toggle
-              label="Allow a plus-one"
+              label="Allow a plus-one (one extra seat on top of the maximum)"
               checked={rsvp.allow_plus_one}
               onChange={(allow_plus_one) => set({ allow_plus_one })}
             />
+            <Toggle
+              label="Only invited guests can reply (personal link with guest code required)"
+              checked={rsvp.require_guest_code}
+              onChange={(require_guest_code) => set({ require_guest_code })}
+            />
+            <p className="text-muted -mt-1 text-xs">
+              Guests on your list always get their own seat limit (allowed seats, plus-one) from the guest
+              list. Private invitations always require a guest code.
+            </p>
             <fieldset>
               <legend className="text-ink-soft mb-1 text-sm font-medium">Attendance options</legend>
               {ATTENDANCE.map((a) => (
@@ -166,6 +175,37 @@ export function RsvpStep({
               checked={rsvp.collect_message}
               onChange={(v) => set({ collect_message: v })}
             />
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <h3 className="font-display text-lg font-medium">Privacy &amp; confirmation</h3>
+            <TextAreaField
+              label="Privacy notice (shown next to the consent checkbox)"
+              rows={4}
+              maxLength={2000}
+              value={rsvp.privacy_notice ?? DEFAULT_PRIVACY_NOTICE}
+              error={errors.privacy_notice}
+              hint="Guests must tick “I agree” before sending. Default text references the Philippine Data Privacy Act (RA 10173)."
+              onChange={(e) =>
+                set({ privacy_notice: e.target.value === DEFAULT_PRIVACY_NOTICE ? null : e.target.value })
+              }
+            />
+            <TextAreaField
+              label="Message after a guest replies (optional)"
+              rows={2}
+              maxLength={1000}
+              value={rsvp.confirmation_message ?? ''}
+              error={errors.confirmation_message}
+              onChange={(e) => set({ confirmation_message: e.target.value || null })}
+            />
+            <Toggle
+              label="Email guests a confirmation (when they give an email)"
+              checked={rsvp.email_guest_confirmation}
+              onChange={(email_guest_confirmation) => set({ email_guest_confirmation })}
+            />
+            <p className="text-muted -mt-1 text-xs">
+              Only sent when email is configured (Settings → Email notifications). Until then nothing is sent.
+            </p>
           </Card>
 
           <Card className="space-y-4 p-5">

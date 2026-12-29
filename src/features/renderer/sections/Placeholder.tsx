@@ -3,12 +3,11 @@ import { useRenderer } from '../context';
 import { SectionShell, type SectionProps } from './shared';
 
 const PLACEHOLDER_LABEL: Record<string, string> = {
-  rsvp: 'RSVP form - available in M6',
-  wishes: 'Wishes wall - available in M6',
+  wishes: 'Wishes wall - not available yet (hidden on the public page)',
   qr_code: 'QR code - available in M7',
 };
 
-/** rsvp / wishes / qr_code until their milestones land. */
+/** wishes / qr_code until they are built. */
 export function PlaceholderSection({ section }: SectionProps) {
   const { mode } = useRenderer();
   if (mode !== 'preview') return null;

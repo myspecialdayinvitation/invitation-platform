@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { Music, VolumeX } from 'lucide-react';
 import type { OrnamentKey } from '@/lib/catalog/theme';
 import { useRenderer } from './context';
@@ -8,7 +9,7 @@ export function MusicButton() {
   return (
     <button
       type="button"
-      className={`inv-music-btn${music.playing ? 'is-playing' : ''}`}
+      className={cn('inv-music-btn', music.playing && 'is-playing')}
       aria-pressed={music.playing}
       aria-label={music.playing ? 'Mute background music' : 'Play background music'}
       onClick={music.toggle}
@@ -58,7 +59,7 @@ export function Particles({ ornament, count = 16 }: { ornament: OrnamentKey; cou
         return (
           <i
             key={i}
-            className={`inv-particle${rnd() > 0.7 ? 'inv-particle--alt' : ''}`}
+            className={cn('inv-particle', rnd() > 0.7 && 'inv-particle--alt')}
             style={{
               left: `${(rnd() * 100).toFixed(2)}%`,
               animationDuration: `${(9 + rnd() * 10).toFixed(2)}s`,

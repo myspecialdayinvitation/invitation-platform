@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
+import { cropToStyle, type MediaMeta } from '@/features/media/meta';
 import type { SectionInstance } from '@/features/invitations/model';
 import { getSectionDef } from '@/features/sections/registry';
 import { useRenderer, useReveal } from '../context';
@@ -134,19 +135,35 @@ export function Prose({ text, className }: { text: string; className?: string })
   );
 }
 
+/**
+ * Lazy image. `meta` applies the non-destructive crop / focal point from the
+ * media library. `zoom` = the parent clips its content (overflow hidden), so
+ * the crop may also scale; otherwise only the position is applied.
+ */
 export function Img({
   src,
   alt,
   className,
   width = 800,
   height = 800,
+  meta,
+  zoom = false,
+  style,
 }: {
   src: string;
   alt: string;
   className?: string;
   width?: number;
   height?: number;
+  meta?: MediaMeta | undefined;
+  zoom?: boolean;
+  style?: CSSProperties;
 }) {
+  const crop = cropToStyle(meta);
+  if (!zoom) {
+    delete crop.transform;
+    delete crop.transformOrigin;
+  }
   return (
     <img
       className={className}
@@ -154,8 +171,9 @@ export function Img({
       alt={alt}
       loading="lazy"
       decoding="async"
-      width={width}
-      height={height}
+      width={meta?.w ?? width}
+      height={meta?.h ?? height}
+      style={{ ...crop, ...style }}
     />
   );
 }

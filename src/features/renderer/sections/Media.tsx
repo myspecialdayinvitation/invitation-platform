@@ -1,6 +1,8 @@
+import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { parseVideoUrl } from '@/lib/links';
+import { isDirectVideo, readMeta, type MediaMeta } from '@/features/media/meta';
 import { useRenderer } from '../context';
 import { isHttpUrl, items, str } from '../helpers';
 import { Lightbox, type LightboxImage } from '../Lightbox';
@@ -12,11 +14,16 @@ import { EmptySection, Img, SectionShell, type SectionProps } from './shared';
 export function GallerySection({ section, content }: SectionProps) {
   const images: LightboxImage[] = items(content.images)
     .filter((i) => isHttpUrl(i.url))
-    .map((i, n) => ({
-      src: str(i.url),
-      caption: str(i.caption),
-      alt: str(i.alt) || str(i.caption) || `Photo ${n + 1}`,
-    }));
+    .map((i, n) => {
+      const meta = readMeta(i.urlMeta);
+      return {
+        src: str(i.url),
+        caption: str(i.caption),
+        alt: str(i.alt) || meta?.alt || str(i.caption) || `Photo ${n + 1}`,
+        ...(meta?.thumb ? { thumb: meta.thumb } : {}),
+        ...(meta ? { meta } : {}),
+      };
+    });
   const [open, setOpen] = useState<number | null>(null);
   if (!images.length) return <EmptySection section={section} hint="Add photos in the Content step." />;
   const layout = content.layout === 'carousel' || content.layout === 'slideshow' ? content.layout : 'grid';
@@ -40,7 +47,7 @@ function Thumb({ img, i, onOpen }: { img: LightboxImage; i: number; onOpen: (i: 
       onClick={() => onOpen(i)}
       aria-label={`Open photo: ${img.alt}`}
     >
-      <Img src={img.src} alt="" />
+      <Img src={img.thumb ?? img.src} alt="" meta={img.meta} zoom />
     </button>
   );
 }
@@ -126,13 +133,13 @@ function GallerySlideshow({
           <button
             key={`${im.src}-${i}`}
             type="button"
-            className={`inv-slide${i === current ? 'is-active' : ''}`}
+            className={cn('inv-slide', i === current && 'is-active')}
             onClick={() => onOpen(i)}
             aria-label={`Open photo: ${im.alt}`}
             aria-hidden={i !== current}
             tabIndex={i === current ? 0 : -1}
           >
-            <Img src={im.src} alt="" width={1200} height={900} />
+            <Img src={im.src} alt="" width={1200} height={900} meta={im.meta} zoom />
           </button>
         ))}
       </div>
@@ -168,11 +175,46 @@ function GallerySlideshow({
 // ---------------------------------------------------------------------------
 // Video (never autoplays with sound before a click)
 // ---------------------------------------------------------------------------
-export function VideoPlayer({ url, title }: { url: string; title: string }) {
+/** Uploaded / direct video file: native controls, never autoplays. */
+function NativeVideo({ url, title, meta }: { url: string; title: string; meta?: MediaMeta | undefined }) {
+  const { decorative } = useRenderer();
+  if (decorative) {
+    return meta?.poster ? (
+      <div className="inv-video">
+        <img src={meta.poster} alt="" loading="lazy" decoding="async" />
+      </div>
+    ) : (
+      <div className="inv-video inv-video--ph" aria-hidden="true" />
+    );
+  }
+  return (
+    <div className="inv-video inv-video--native">
+      <video
+        src={url}
+        poster={meta?.poster}
+        controls
+        preload="metadata"
+        playsInline
+        aria-label={title || 'Video'}
+        {...(meta?.w && meta?.h ? { width: meta.w, height: meta.h } : {})}
+      />
+    </div>
+  );
+}
+
+export function VideoPlayer({
+  url,
+  title,
+  meta,
+}: {
+  url: string;
+  title: string;
+  meta?: MediaMeta | undefined;
+}) {
   const { decorative } = useRenderer();
   const [playing, setPlaying] = useState(false);
   const v = parseVideoUrl(url);
-  if (!v) return null;
+  if (!v) return isDirectVideo(url, meta) ? <NativeVideo url={url} title={title} meta={meta} /> : null;
   const label = title || 'Video';
   if (v.provider === 'youtube') {
     if (playing && !decorative) {
@@ -221,16 +263,16 @@ export function VideoPlayer({ url, title }: { url: string; title: string }) {
 
 export function VideoSection({ section, content }: SectionProps) {
   const videos = items(content.videos)
-    .map((v) => ({ url: str(v.url), title: str(v.title) }))
-    .filter((v) => parseVideoUrl(v.url));
+    .map((v) => ({ url: str(v.url), title: str(v.title), meta: readMeta(v.urlMeta) }))
+    .filter((v) => parseVideoUrl(v.url) || isDirectVideo(v.url, v.meta));
   if (!videos.length)
-    return <EmptySection section={section} hint="Add YouTube or Vimeo links in the Content step." />;
+    return <EmptySection section={section} hint="Add videos or YouTube / Vimeo links in the Content step." />;
   return (
     <SectionShell section={section}>
       <div className="inv-videos">
         {videos.map((v, i) => (
           <figure key={`${v.url}-${i}`} className="inv-video-fig">
-            <VideoPlayer url={v.url} title={v.title} />
+            <VideoPlayer url={v.url} title={v.title} meta={v.meta} />
             {v.title && <figcaption className="inv-caption">{v.title}</figcaption>}
           </figure>
         ))}
@@ -241,13 +283,16 @@ export function VideoSection({ section, content }: SectionProps) {
 
 export function CustomVideoSection({ section, content }: SectionProps) {
   const url = str(content.url);
-  if (!parseVideoUrl(url))
-    return <EmptySection section={section} hint="Add a YouTube or Vimeo link in the Content step." />;
+  const meta = readMeta(content.urlMeta);
+  if (!parseVideoUrl(url) && !isDirectVideo(url, meta))
+    return (
+      <EmptySection section={section} hint="Add a video or a YouTube / Vimeo link in the Content step." />
+    );
   const caption = str(content.caption);
   return (
     <SectionShell section={section}>
       <figure className="inv-video-fig">
-        <VideoPlayer url={url} title={caption || section.title || 'Featured video'} />
+        <VideoPlayer url={url} title={caption || section.title || 'Featured video'} meta={meta} />
         {caption && <figcaption className="inv-caption">{caption}</figcaption>}
       </figure>
     </SectionShell>

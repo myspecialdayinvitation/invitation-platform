@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { SECTION_TYPES, type SectionTypeKey } from '@/lib/catalog/sectionTypes';
+import type { MediaRole } from '@/features/media/constants';
 import { buildContentSchema, type FieldSpec, type ListFieldSpec, type ScalarFieldSpec } from './fields';
 
 /**
@@ -25,7 +26,7 @@ export interface SectionDef {
   usesEvent?: string;
   availability: SectionAvailability;
   /** Milestone that delivers the real feature, for placeholders. */
-  milestone?: 'M6' | 'M7';
+  milestone?: 'M7' | 'later';
   /** Only one instance makes sense (e.g. cover, music). */
   singleton?: boolean;
 }
@@ -44,12 +45,21 @@ const url = (key: string, label: string, hint?: string): ScalarFieldSpec => ({
   placeholder: 'https://',
   ...(hint ? { hint } : {}),
 });
-const img = (key: string, label: string): ScalarFieldSpec => ({
+const img = (key: string, label: string, role: MediaRole = 'other', aspect?: string): ScalarFieldSpec => ({
   kind: 'image',
   key,
   label,
+  role,
+  ...(aspect ? { aspect } : {}),
   placeholder: 'https://…/photo.jpg',
-  hint: 'Paste an image link. Uploads arrive with the media library (M5).',
+});
+const vid = (key: string, label: string, role: MediaRole = 'video', hint?: string): ScalarFieldSpec => ({
+  kind: 'video',
+  key,
+  label,
+  role,
+  placeholder: 'https://youtube.com/watch?v=…',
+  ...(hint ? { hint } : {}),
 });
 const bool = (key: string, label: string, def: boolean): ScalarFieldSpec => ({
   kind: 'boolean',
@@ -131,6 +141,8 @@ const DEFS: SectionDef[] = [
       t('headline', 'Headline', { max: 120, hint: 'Leave empty to use the celebrant or couple names.' }),
       t('tapHint', 'Tap hint', { max: 60, default: 'Tap to open' }),
       t('seal', 'Seal monogram', { max: 3, hint: 'Up to 3 characters, e.g. initials.' }),
+      img('image', 'Cover photo (optional)', 'cover', 'cover'),
+      img('logo', 'Logo or monogram image (optional)', 'logo', 'free'),
     ],
   },
   {
@@ -145,7 +157,7 @@ const DEFS: SectionDef[] = [
       t('eyebrow', 'Small text above', { max: 80, default: "You're invited to celebrate" }),
       t('headline', 'Headline', { max: 120, hint: 'Leave empty to use the celebrant or couple names.' }),
       t('subline', 'Line below the names', { max: 160, placeholder: 'e.g. is turning ONE!' }),
-      img('image', 'Photo'),
+      img('image', 'Photo', 'hero', 'hero'),
       sel(
         'imageShape',
         'Photo shape',
@@ -158,6 +170,13 @@ const DEFS: SectionDef[] = [
         'circle',
       ),
       bool('showDate', 'Show the date', true),
+      img('background', 'Background photo (optional)', 'background', 'tall'),
+      vid(
+        'backgroundVideo',
+        'Background video (optional)',
+        'background',
+        'Uploaded video only. Plays muted and looped; paused for visitors who prefer reduced motion or use data saver.',
+      ),
     ],
   },
   {
@@ -187,7 +206,7 @@ const DEFS: SectionDef[] = [
         [
           t('name', 'Name', { max: 120 }),
           t('role', 'Role', { max: 80, placeholder: 'e.g. The bride' }),
-          img('photo', 'Photo'),
+          img('photo', 'Photo', 'profile', 'profile'),
           ta('bio', 'Short bio', { max: 800, rows: 3 }),
         ],
         6,
@@ -236,7 +255,7 @@ const DEFS: SectionDef[] = [
     usesEvent: 'Venue, address, map link',
     fields: [
       ta('note', 'Directions / parking note', { max: 1000, rows: 2 }),
-      img('image', 'Venue photo'),
+      img('image', 'Venue photo', 'other', 'classic'),
       bool('showMap', 'Show embedded map', true),
       bool('showDirections', 'Show Google Maps / Apple Maps / Waze buttons', true),
     ],
@@ -296,8 +315,7 @@ const DEFS: SectionDef[] = [
     label: 'RSVP',
     description: 'RSVP form (configured in step 5).',
     defaultTitle: 'Kindly RSVP',
-    availability: 'placeholder',
-    milestone: 'M6',
+    availability: 'ready',
     singleton: true,
     fields: [ta('intro', 'Introduction', { max: 600, rows: 2 })],
   },
@@ -323,7 +341,7 @@ const DEFS: SectionDef[] = [
         'Photos',
         'Photo',
         [
-          img('url', 'Image link'),
+          img('url', 'Photo', 'gallery', 'free'),
           t('alt', 'Description (for screen readers)', { max: 200 }),
           t('caption', 'Caption', { max: 200 }),
         ],
@@ -391,6 +409,7 @@ const DEFS: SectionDef[] = [
       t('text', 'Lead-in', { max: 120, default: 'With love,' }),
       t('signature', 'Signature', { max: 160, hint: 'Leave empty to use the host names.' }),
       t('note', 'Small print', { max: 200 }),
+      img('logo', 'Logo (optional)', 'logo', 'free'),
     ],
   },
   // ---------------- optional ----------------
@@ -495,7 +514,7 @@ const DEFS: SectionDef[] = [
           t('label', 'Method', { max: 60, placeholder: 'e.g. GCash' }),
           t('accountName', 'Account name', { max: 120 }),
           t('accountNumber', 'Account number', { max: 60 }),
-          img('qrImage', 'QR code image'),
+          img('qrImage', 'QR code image', 'other', 'profile'),
         ],
         6,
       ),
@@ -504,36 +523,29 @@ const DEFS: SectionDef[] = [
   {
     type: 'wishes',
     label: 'Wishes wall',
-    description: 'Guests leave wishes - arrives with RSVP (M6).',
+    description:
+      'Guests leave wishes on a public wall - not built yet (messages sent with RSVPs are private to the hosts).',
     defaultTitle: 'Leave a wish',
     availability: 'placeholder',
-    milestone: 'M6',
+    milestone: 'later',
     singleton: true,
     fields: [intro],
   },
   {
     type: 'video',
     label: 'Video gallery',
-    description: 'YouTube or Vimeo videos (never autoplay with sound).',
+    description: 'Uploaded videos or YouTube / Vimeo links (never autoplay with sound).',
     defaultTitle: 'Watch',
     availability: 'ready',
-    fields: [
-      list(
-        'videos',
-        'Videos',
-        'Video',
-        [url('url', 'YouTube or Vimeo link'), t('title', 'Title', { max: 160 })],
-        10,
-      ),
-    ],
+    fields: [list('videos', 'Videos', 'Video', [vid('url', 'Video'), t('title', 'Title', { max: 160 })], 10)],
   },
   {
     type: 'custom_video',
     label: 'Custom video',
-    description: 'A single featured video.',
+    description: 'A single featured or welcome video.',
     defaultTitle: '',
     availability: 'ready',
-    fields: [url('url', 'YouTube or Vimeo link'), t('caption', 'Caption', { max: 200 })],
+    fields: [vid('url', 'Video'), t('caption', 'Caption', { max: 200 })],
   },
   {
     type: 'music',
@@ -716,7 +728,7 @@ const DEFS: SectionDef[] = [
     defaultTitle: '',
     availability: 'ready',
     fields: [
-      img('url', 'Image link'),
+      img('url', 'Image', 'other', 'free'),
       t('alt', 'Description (for screen readers)', { max: 200 }),
       t('caption', 'Caption', { max: 200 }),
       sel(
@@ -782,7 +794,7 @@ export function readSectionContent(type: string, content: unknown): Record<strin
   const def = getSectionDef(type);
   for (const f of def?.fields ?? []) {
     const one = buildContentSchema([f]).safeParse({ [f.key]: raw[f.key] });
-    if (one.success) out[f.key] = (one.data as Record<string, unknown>)[f.key];
+    if (one.success) Object.assign(out, one.data as Record<string, unknown>);
   }
   return out;
 }

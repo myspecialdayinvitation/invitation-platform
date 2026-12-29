@@ -1,5 +1,20 @@
-import { useState } from 'react';
-import { AlertTriangle, Check, Copy, ExternalLink, Globe, Info, LayoutTemplate, Undo2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  ExternalLink,
+  FlaskConical,
+  Globe,
+  Info,
+  LayoutTemplate,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
+import { Toggle } from '@/components/ui/Toggle';
+import { useAsync } from '@/hooks/useAsync';
+import { clearTestRsvps, countTestRsvps, createTestRsvpClient } from '@/lib/api/rsvp';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -34,6 +49,39 @@ export function PublishStep({
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tplOpen, setTplOpen] = useState(false);
+  const [testMode, setTestMode] = useState(false);
+  const [testCode, setTestCode] = useState('');
+  const [testNonce, setTestNonce] = useState(0);
+  const cleanCode = testCode.trim().toUpperCase();
+  const validCode = /^[A-Z0-9]{4,16}$/.test(cleanCode) ? cleanCode : null;
+  const testClient = useMemo(() => {
+    if (!testMode) return undefined;
+    const c = createTestRsvpClient(draft.invitation.id, validCode, draft.rsvp);
+    return {
+      ...c,
+      submit: async (...args: Parameters<typeof c.submit>) => {
+        const r = await c.submit(...args);
+        setTestNonce((n) => n + 1);
+        return r;
+      },
+    };
+  }, [testMode, draft.invitation.id, validCode, draft.rsvp]);
+  const testCount = useAsync(() => countTestRsvps(draft.invitation.id), [draft.invitation.id, testNonce]);
+  const [clearing, setClearing] = useState(false);
+  const clearTests = async () => {
+    setClearing(true);
+    try {
+      const n = await clearTestRsvps(draft.invitation.id);
+      toast.success(`Removed ${n} test RSVP(s)`);
+      setTestNonce((x) => x + 1);
+      setReplayKey((k) => k + 1);
+    } catch (err) {
+      toast.error(toAppError(err, 'Could not clear test RSVPs.').message);
+    } finally {
+      setClearing(false);
+    }
+  };
+  const hasRsvpSection = draft.sections.some((s) => s.type === 'rsvp' && s.is_visible);
   const url = publicInvitationUrl(draft.invitation.slug);
   const status = draft.invitation.status;
   const blockers = publishBlockers(draft);
@@ -86,7 +134,14 @@ export function PublishStep({
           <h3 className="font-display text-lg font-medium">Preview</h3>
           <DeviceToggle value={device} onChange={setDevice} onReplay={() => setReplayKey((k) => k + 1)} />
         </div>
-        <PreviewFrame key={replayKey} model={model} device={device} skipOpening={false} maxHeight={760} />
+        <PreviewFrame
+          key={`${replayKey}-${testMode ? (validCode ?? 'test') : 'off'}`}
+          model={model}
+          device={device}
+          skipOpening={testMode}
+          maxHeight={760}
+          rsvp={testClient}
+        />
         <p className="text-muted text-center text-xs">
           This preview uses the exact same renderer as the public page.
         </p>
@@ -177,13 +232,53 @@ export function PublishStep({
           </div>
         </Card>
 
-        <Card className="text-ink-soft space-y-2 p-5 text-sm">
-          <p className="flex items-start gap-2">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              <strong>Test RSVP</strong> - available in M6, together with the live RSVP form and guest codes.
-            </span>
+        <Card className="space-y-3 p-5" data-testid="test-rsvp-card">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <FlaskConical className="size-4" aria-hidden /> Test RSVP
+          </h3>
+          <p className="text-muted text-sm">
+            Try the RSVP form in the preview. Test answers are saved separately, never counted in reports or
+            the dashboard, and can be cleared.
           </p>
+          {!draft.rsvp.enabled ? (
+            <p className="text-warning text-sm">RSVPs are turned off in step 5.</p>
+          ) : !hasRsvpSection ? (
+            <p className="text-warning text-sm">Add a visible RSVP section in the Content step first.</p>
+          ) : null}
+          <Toggle label="Test mode in preview" checked={testMode} onChange={setTestMode} />
+          {testMode ? (
+            <TextField
+              label="Guest code (optional)"
+              hint="Test a personal link: enter a code from the guest list."
+              value={testCode}
+              maxLength={16}
+              onChange={(e) => setTestCode(e.target.value)}
+            />
+          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-ink-soft" data-testid="test-rsvp-count">
+              {testCount.data ?? 0} test RSVP(s)
+            </span>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<Trash2 className="size-3.5" />}
+              loading={clearing}
+              disabled={!testCount.data}
+              onClick={() => void clearTests()}
+            >
+              Clear test RSVPs
+            </Button>
+          </div>
+          <Link
+            to={`/admin/guests/${draft.invitation.id}`}
+            className="text-accent hover:text-accent-hover inline-flex text-sm font-medium"
+          >
+            Manage guests & responses →
+          </Link>
+        </Card>
+
+        <Card className="text-ink-soft space-y-2 p-5 text-sm">
           <p className="flex items-start gap-2">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>

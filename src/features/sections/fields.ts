@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { mediaMetaSchema, metaKey } from '@/features/media/meta';
+import type { MediaRole } from '@/features/media/constants';
 
 /**
  * Tiny declarative field language for section content. One spec drives:
@@ -25,8 +27,21 @@ export interface TextareaFieldSpec extends Base {
   default?: string;
 }
 export interface UrlFieldSpec extends Base {
-  kind: 'url' | 'image';
+  kind: 'url';
   placeholder?: string;
+}
+/**
+ * Image or video picked from the media library (or an external link).
+ * The value is the public URL; `<key>Meta` holds the library link, crop and
+ * focal point (see features/media/meta.ts).
+ */
+export interface MediaFieldSpec extends Base {
+  kind: 'image' | 'video';
+  placeholder?: string;
+  /** usage role recorded in media_usages */
+  role: MediaRole;
+  /** default crop aspect preset (images) */
+  aspect?: string;
 }
 export interface SelectFieldSpec extends Base {
   kind: 'select';
@@ -51,6 +66,7 @@ export type ScalarFieldSpec =
   | TextFieldSpec
   | TextareaFieldSpec
   | UrlFieldSpec
+  | MediaFieldSpec
   | SelectFieldSpec
   | BooleanFieldSpec
   | NumberFieldSpec
@@ -85,6 +101,7 @@ function scalarSchema(f: ScalarFieldSpec): z.ZodType {
         .default(f.default ?? '');
     case 'url':
     case 'image':
+    case 'video':
       return z
         .string()
         .trim()
@@ -110,9 +127,18 @@ function scalarSchema(f: ScalarFieldSpec): z.ZodType {
   }
 }
 
+/** Invalid or missing meta never blocks saving or rendering. */
+const metaSchema = mediaMetaSchema.optional().catch(undefined);
+
+function scalarEntries(f: ScalarFieldSpec): [string, z.ZodType][] {
+  const out: [string, z.ZodType][] = [[f.key, scalarSchema(f)]];
+  if (f.kind === 'image' || f.kind === 'video') out.push([metaKey(f.key), metaSchema]);
+  return out;
+}
+
 export function fieldSchema(f: FieldSpec): z.ZodType {
   if (f.kind === 'list') {
-    const item = z.object(Object.fromEntries(f.fields.map((sf) => [sf.key, scalarSchema(sf)])));
+    const item = z.object(Object.fromEntries(f.fields.flatMap(scalarEntries)));
     return z.array(item).max(f.max, `${f.label}: at most ${f.max} items`).default([]);
   }
   return scalarSchema(f);
@@ -120,7 +146,13 @@ export function fieldSchema(f: FieldSpec): z.ZodType {
 
 /** Builds the zod object schema for a section's content (unknown keys are stripped). */
 export function buildContentSchema(fields: readonly FieldSpec[]) {
-  return z.object(Object.fromEntries(fields.map((f) => [f.key, fieldSchema(f)])));
+  return z.object(
+    Object.fromEntries(
+      fields.flatMap((f): [string, z.ZodType][] =>
+        f.kind === 'list' ? [[f.key, fieldSchema(f)]] : scalarEntries(f),
+      ),
+    ),
+  );
 }
 
 /** Empty item for a list field (used by "Add item" in the editor). */
