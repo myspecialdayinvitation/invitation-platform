@@ -24,6 +24,13 @@ import {
   type Palette,
   type ThemeBackground,
   type ThemeOptions,
+  BACKDROPS,
+  CARD_SHAPES,
+  DEFAULT_STATIONERY,
+  LINER_PATTERNS,
+  SEAL_STYLES,
+  STAMP_MOTIFS,
+  type Stationery,
 } from '@/lib/catalog/theme';
 import { HEX_COLOR } from '@/features/sections/fields';
 
@@ -88,6 +95,32 @@ export const advancedTypographySchema = z.object({
   headingWeight: z.number().int().min(300).max(800).optional(),
 });
 
+export const stationerySchema = z.object({
+  envelopeColor: color,
+  liner: z.enum(keys(LINER_PATTERNS)),
+  linerColor: color,
+  linerInk: color,
+  stamp: z.boolean(),
+  stampMotif: z.enum(keys(STAMP_MOTIFS)),
+  seal: z.enum(keys(SEAL_STYLES)),
+  sealColor: color,
+  backdrop: z.enum(keys(BACKDROPS)),
+  backdropColor: color,
+  cardShape: z.enum(keys(CARD_SHAPES)),
+  cardColor: color,
+});
+
+/** Lenient per-field merge so one bad value never drops the whole stationery. */
+export function normalizeStationery(raw: unknown, fallback: Stationery = DEFAULT_STATIONERY): Stationery {
+  const r = obj(raw);
+  const out = { ...fallback } as Record<string, unknown>;
+  for (const [k, schema] of Object.entries(stationerySchema.shape)) {
+    const p = (schema as z.ZodType).safeParse(r[k]);
+    if (p.success) out[k] = p.data;
+  }
+  return out as unknown as Stationery;
+}
+
 export const themeOptionsSchema = z.object({
   ornament: z.enum(keys(ORNAMENTS)),
   frame: z.enum(keys(FRAMES)),
@@ -95,6 +128,7 @@ export const themeOptionsSchema = z.object({
   cardStyle: z.enum(keys(CARD_STYLES)),
   sectionSpacing: z.enum(keys(SECTION_SPACINGS)),
   radius: z.number().int().min(0).max(40),
+  stationery: stationerySchema.optional(),
 });
 
 export const themeSchema = z.object({
@@ -164,8 +198,53 @@ export function normalizeTheme(raw: unknown): ThemeSettings {
         : [],
       [],
     ),
-    options: pick(themeOptionsSchema, { ...DEFAULT_THEME_OPTIONS, ...obj(r.options) }, DEFAULT_THEME_OPTIONS),
+    options: normalizeOptions(r.options, pick(paletteSchema, palette, DEFAULT_PALETTE)),
   };
+}
+
+function hexMix(a: string, b: string, t: number): string {
+  const pa = a.match(/\w\w/g)!.map((x) => parseInt(x, 16));
+  const pb = b.match(/\w\w/g)!.map((x) => parseInt(x, 16));
+  return `#${pa
+    .map((v, i) =>
+      Math.round(v + (pb[i]! - v) * t)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')
+    .toUpperCase()}`;
+}
+
+/**
+ * Stationery that matches a palette - used for invitations saved before the
+ * card & envelope settings existed, so switching to it looks coherent.
+ */
+export function stationeryFromPalette(p: Palette): Stationery {
+  return {
+    ...DEFAULT_STATIONERY,
+    envelopeColor: hexMix(p.primary, '#FFFFFF', 0.72),
+    linerColor: hexMix(p.secondary, '#FFFFFF', 0.4),
+    linerInk: p.accent,
+    sealColor: hexMix(p.accent, '#000000', 0.12),
+    backdropColor: hexMix(p.background, p.primary, 0.06),
+    cardColor: p.surface,
+  };
+}
+
+function normalizeOptions(raw: unknown, palette: Palette): ThemeOptions {
+  const o = obj(raw);
+  const { stationery: _s, ...rest } = o;
+  const base = themeOptionsSchema.omit({ stationery: true }).safeParse({ ...DEFAULT_THEME_OPTIONS, ...rest });
+  const { stationery: _d, ...defaults } = DEFAULT_THEME_OPTIONS;
+  return {
+    ...(base.success ? base.data : defaults),
+    stationery: normalizeStationery(o.stationery, stationeryFromPalette(palette)),
+  };
+}
+
+/** The stationery settings of a theme (always complete). */
+export function themeStationery(theme: ThemeSettings): Stationery {
+  return theme.options.stationery ?? DEFAULT_STATIONERY;
 }
 
 /** templates.theme_json (camelCase) -> ThemeSettings. */

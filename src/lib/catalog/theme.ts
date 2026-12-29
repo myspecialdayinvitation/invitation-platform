@@ -90,7 +90,8 @@ export const FRAMES = [
 export type FrameKey = (typeof FRAMES)[number]['key'];
 
 export const OPENING_STYLES = [
-  { key: 'envelope', label: 'Envelope (tap to open)' },
+  { key: 'stationery', label: 'Card & envelope (stationery)' },
+  { key: 'envelope', label: 'Classic envelope (tap to open)' },
   { key: 'curtain', label: 'Curtain reveal' },
   { key: 'fade', label: 'Simple fade card' },
   { key: 'none', label: 'No opening screen' },
@@ -119,6 +120,91 @@ export const DECORATION_TOGGLES = [
 ] as const;
 export type DecorationToggle = (typeof DECORATION_TOGGLES)[number]['key'];
 
+// ---------------------------------------------------------------------------
+// Stationery: the card + envelope guest experience (opening 'stationery').
+// All artwork is original CSS/SVG.
+// ---------------------------------------------------------------------------
+export const LINER_PATTERNS = [
+  { key: 'floral', label: 'Line-art florals' },
+  { key: 'leaves', label: 'Botanical leaves' },
+  { key: 'gingham', label: 'Gingham' },
+  { key: 'confetti', label: 'Confetti' },
+  { key: 'stripes', label: 'Stripes' },
+  { key: 'damask', label: 'Damask' },
+  { key: 'banig', label: 'Banig weave' },
+  { key: 'dots', label: 'Polka dots' },
+  { key: 'deco', label: 'Art-deco fans' },
+  { key: 'solid', label: 'Solid' },
+] as const;
+export type LinerPattern = (typeof LINER_PATTERNS)[number]['key'];
+
+export const STAMP_MOTIFS = [
+  { key: 'flower', label: 'Flower' },
+  { key: 'heart', label: 'Heart' },
+  { key: 'crown', label: 'Crown' },
+  { key: 'leaf', label: 'Leaf' },
+  { key: 'star', label: 'Star' },
+  { key: 'sun', label: 'Sun' },
+  { key: 'balloon', label: 'Balloon' },
+] as const;
+export type StampMotif = (typeof STAMP_MOTIFS)[number]['key'];
+
+export const SEAL_STYLES = [
+  { key: 'wax', label: 'Wax seal' },
+  { key: 'sticker', label: 'Round sticker' },
+  { key: 'none', label: 'No seal' },
+] as const;
+export type SealStyle = (typeof SEAL_STYLES)[number]['key'];
+
+export const BACKDROPS = [
+  { key: 'paper', label: 'Paper' },
+  { key: 'linen', label: 'Linen' },
+  { key: 'solid', label: 'Solid color' },
+  { key: 'pattern', label: 'Liner pattern' },
+] as const;
+export type Backdrop = (typeof BACKDROPS)[number]['key'];
+
+export const CARD_SHAPES = [
+  { key: 'rectangle', label: 'Rectangle' },
+  { key: 'rounded', label: 'Rounded corners' },
+  { key: 'scalloped', label: 'Scalloped edge' },
+  { key: 'arch', label: 'Arch top' },
+] as const;
+export type CardShape = (typeof CARD_SHAPES)[number]['key'];
+
+export interface Stationery {
+  /** envelope paper color */
+  envelopeColor: string;
+  liner: LinerPattern;
+  /** liner background + ink colors */
+  linerColor: string;
+  linerInk: string;
+  stamp: boolean;
+  stampMotif: StampMotif;
+  seal: SealStyle;
+  sealColor: string;
+  backdrop: Backdrop;
+  backdropColor: string;
+  cardShape: CardShape;
+  /** card paper color */
+  cardColor: string;
+}
+
+export const DEFAULT_STATIONERY: Stationery = {
+  envelopeColor: '#E9DFD3',
+  liner: 'floral',
+  linerColor: '#FBF7F0',
+  linerInk: '#C9A24A',
+  stamp: true,
+  stampMotif: 'flower',
+  seal: 'wax',
+  sealColor: '#B08A3E',
+  backdrop: 'paper',
+  backdropColor: '#F4EFE8',
+  cardShape: 'rectangle',
+  cardColor: '#FFFDF9',
+};
+
 export interface ThemeOptions {
   ornament: OrnamentKey;
   frame: FrameKey;
@@ -127,6 +213,8 @@ export interface ThemeOptions {
   sectionSpacing: SectionSpacing;
   /** Corner radius of cards/images, px */
   radius: number;
+  /** Card & envelope settings (used by the 'stationery' opening) */
+  stationery?: Stationery;
 }
 
 export interface ThemeBackground {
@@ -150,10 +238,11 @@ export interface TemplateTheme {
 export const DEFAULT_THEME_OPTIONS: ThemeOptions = {
   ornament: 'hairline',
   frame: 'none',
-  opening: 'fade',
+  opening: 'stationery',
   cardStyle: 'card',
   sectionSpacing: 'comfortable',
   radius: 18,
+  stationery: DEFAULT_STATIONERY,
 };
 
 /** Curated palettes for the theme editor (in addition to every template's palette). */

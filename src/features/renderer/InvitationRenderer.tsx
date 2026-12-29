@@ -6,13 +6,12 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type ErrorInfo,
   type ReactNode,
 } from 'react';
 import type { RenderModel, SectionInstance } from '@/features/invitations/model';
 import { getSectionDef, readSectionContent } from '@/features/sections/registry';
-import { isScriptFamily, resolveFonts, type ThemeSettings } from '@/features/theme/model';
+import { resolveFonts } from '@/features/theme/model';
 import {
   RendererContext,
   usePrefersReducedMotion,
@@ -22,8 +21,11 @@ import {
   type RenderMode,
   type WishesClient,
 } from './context';
-import { alpha, ensureContrast, isDark, isHttpUrl, mix, onColor, str } from './helpers';
-import { backgroundCss } from './textures';
+import { isHttpUrl, str } from './helpers';
+import { themeVars, UI_FONT_STYLESHEET, useFontStylesheets } from './themeVars';
+import { formatEventDate } from '@/lib/time';
+import { StationeryStage } from './stationery/Stage';
+import { DetailsBlock, RsvpHolder, StickyBar } from './stationery/Blocks';
 import { MusicPlayer } from './music';
 import { OpeningScreen } from './Opening';
 import { MusicButton, Particles } from './Overlays';
@@ -33,6 +35,8 @@ import { FallbackCard } from './Fallback';
 import { hasContentSections } from '@/features/invitations/model';
 import type { RsvpClient } from '@/features/rsvp/model';
 import './renderer.css';
+// after renderer.css: the stationery layout overrides base rules of equal specificity
+import './stationery/stationery.css';
 
 export interface InvitationRendererProps {
   model: RenderModel;
@@ -48,105 +52,6 @@ export interface InvitationRendererProps {
   rsvp?: RsvpClient;
   /** Enables the wishes wall form and list (public page). */
   wishes?: WishesClient;
-}
-
-// ---------------------------------------------------------------------------
-// Fonts
-// ---------------------------------------------------------------------------
-function useFontStylesheets(urls: string[]) {
-  const key = urls.join('|');
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const existing = new Set(
-      [...document.head.querySelectorAll<HTMLLinkElement>('link[data-inv-font]')].map((l) =>
-        l.getAttribute('href'),
-      ),
-    );
-    if (!document.head.querySelector('link[data-inv-preconnect]')) {
-      for (const href of ['https://fonts.googleapis.com', 'https://fonts.gstatic.com']) {
-        const pc = document.createElement('link');
-        pc.rel = 'preconnect';
-        pc.href = href;
-        if (href.includes('gstatic')) pc.crossOrigin = 'anonymous';
-        pc.setAttribute('data-inv-preconnect', '');
-        document.head.appendChild(pc);
-      }
-    }
-    for (const href of key.split('|').filter(Boolean)) {
-      if (existing.has(href)) continue;
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = href;
-      link.setAttribute('data-inv-font', '');
-      document.head.appendChild(link);
-    }
-  }, [key]);
-}
-
-// ---------------------------------------------------------------------------
-// Theme -> CSS custom properties
-// ---------------------------------------------------------------------------
-function themeVars(theme: ThemeSettings): { style: CSSProperties; script: boolean; dark: boolean } {
-  const p = theme.palette;
-  const fonts = resolveFonts(theme);
-  const adv = theme.advanced_typography ?? {};
-  const headingFamily = adv.headingFamily ?? fonts.preset.heading.family;
-  const script = isScriptFamily(headingFamily);
-  const dark = isDark(p.background);
-  const onPrimary = onColor(p.primary);
-  const btnBg = ensureContrast(p.primary, onPrimary, 4.5);
-  const heading = ensureContrast(p.primary, p.surface, 3);
-  const text = ensureContrast(p.text, p.surface, 7);
-  const muted = ensureContrast(p.muted, p.surface, 4.5);
-  const mutedOnBg = ensureContrast(p.muted, p.background, 4.5);
-  const link = ensureContrast(p.primary, p.surface, 4.5);
-  const vars: Record<string, string | number> = {
-    '--inv-bg': p.background,
-    '--inv-surface': p.surface,
-    '--inv-primary': p.primary,
-    '--inv-secondary': p.secondary,
-    '--inv-accent': p.accent,
-    '--inv-text': text,
-    '--inv-muted': muted,
-    '--inv-muted-bg': mutedOnBg,
-    '--inv-heading': heading,
-    '--inv-link': link,
-    '--inv-on-primary': onPrimary,
-    '--inv-btn-bg': btnBg,
-    '--inv-btn-bg-2': mix(btnBg, onPrimary === '#FFFFFF' ? '#FFFFFF' : '#000000', 0.18),
-    '--inv-primary-soft': mix(p.primary, p.surface, 0.9),
-    '--inv-primary-tint': mix(p.primary, p.surface, 0.75),
-    '--inv-accent-soft': mix(p.accent, p.surface, 0.5),
-    '--inv-accent-faint': alpha(p.accent, 0.35),
-    '--inv-line': alpha(text, dark ? 0.2 : 0.13),
-    '--inv-glass': alpha(p.surface, dark ? 0.7 : 0.82),
-    '--inv-shadow-c': dark ? 'rgba(0,0,0,.4)' : alpha(p.primary, 0.14),
-    '--inv-font-h': fonts.heading,
-    '--inv-font-b': fonts.body,
-    '--inv-h-weight': script ? 400 : fonts.headingWeight,
-    '--inv-h-scale': adv.headingScale ?? 1,
-    '--inv-base': `${adv.baseSize ?? 16}px`,
-    '--inv-radius': `${theme.options.radius}px`,
-    '--inv-primary-light': mix(p.primary, '#FFFFFF', 0.3),
-    '--inv-accent-deep': ensureContrast(p.accent, p.surface, 3),
-    '--inv-env-flap': mix(p.primary, '#FFFFFF', 0.55),
-    '--inv-env-back': mix(p.primary, '#FFFFFF', 0.62),
-    '--inv-env-front': mix(p.primary, '#FFFFFF', 0.7),
-    '--inv-env-bottom': mix(p.primary, '#FFFFFF', 0.78),
-    '--inv-env-bg2': mix(p.primary, '#FFFFFF', 0.8),
-    '--inv-env-bg3': mix(p.primary, '#FFFFFF', 0.72),
-    '--inv-seal-1': mix(p.accent, '#FFFFFF', 0.45),
-    '--inv-seal-ink': mix(p.accent, '#000000', 0.6),
-    '--inv-curtain': dark ? p.surface : p.primary,
-    '--inv-curtain-ink': dark ? p.text : onColor(p.primary, '#1A1A1A', '#FFF9F0'),
-    '--inv-curtain-accent': dark ? p.accent : mix(p.accent, '#FFFFFF', 0.35),
-  };
-  if (adv.letterSpacing !== undefined && !script) vars['--inv-h-ls'] = `${adv.letterSpacing}em`;
-  return {
-    style: { ...(vars as CSSProperties), background: backgroundCss(theme), color: text },
-    script,
-    dark,
-  };
 }
 
 // ---------------------------------------------------------------------------
@@ -228,11 +133,18 @@ export function InvitationRenderer({
   wishes,
 }: InvitationRendererProps) {
   const theme = model.theme;
+  const openingStyle = theme.options.opening;
+  const stationery = openingStyle === 'stationery';
+  const layout = stationery ? 'stationery' : 'classic';
   const fonts = useMemo(() => resolveFonts(theme), [theme]);
-  useFontStylesheets(fonts.stylesheets);
+  const sheets = useMemo(
+    () => (stationery ? [...fonts.stylesheets, UI_FONT_STYLESHEET] : fonts.stylesheets),
+    [fonts.stylesheets, stationery],
+  );
+  useFontStylesheets(sheets);
   const reduced = usePrefersReducedMotion();
   const motion: Motion = decorative || reduced ? 'none' : theme.animation_level;
-  const { style, script, dark } = useMemo(() => themeVars(theme), [theme]);
+  const { style, script, dark } = useMemo(() => themeVars(theme, layout), [theme, layout]);
 
   const visible = useMemo(
     () => model.sections.filter((s) => s.is_visible && !!getSectionDef(s.type)),
@@ -246,12 +158,16 @@ export function InvitationRenderer({
 
   const cover = visible.find((s) => s.type === 'cover');
   const musicSection = visible.find((s) => s.type === 'music');
-  const openingStyle = theme.options.opening;
-  const wantsOpening = !!cover && openingStyle !== 'none' && !skipOpening && !decorative;
+  const wantsOpening = !stationery && !!cover && openingStyle !== 'none' && !skipOpening && !decorative;
   // Remember which opening style was dismissed so changing the style in the
   // wizard replays it.
   const [openedStyle, setOpenedStyle] = useState<string | null>(null);
   const showOpening = wantsOpening && openedStyle !== openingStyle;
+
+  // Stationery: sealed envelope first (public + replay), open in thumbnails/editing
+  const startOpen = skipOpening || decorative;
+  const [envelopeOpen, setEnvelopeOpen] = useState(startOpen);
+  const sealed = stationery && !envelopeOpen;
 
   const music = useMusic(musicSection, !decorative);
 
@@ -294,13 +210,34 @@ export function InvitationRenderer({
 
   const [overlayEl, setOverlayEl] = useState<HTMLDivElement | null>(null);
 
+  // Width of the invitation (container, not viewport: the wizard scales it)
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
+  const [narrow, setNarrow] = useState(true);
+  const [viewH, setViewH] = useState<number | null>(null);
+  useEffect(() => {
+    if (!rootEl || !stationery || typeof ResizeObserver === 'undefined') return;
+    const scroller = mode === 'preview' ? rootEl.parentElement : null;
+    const measure = () => {
+      setNarrow(rootEl.clientWidth < 760);
+      setViewH(scroller ? scroller.clientHeight : null);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(rootEl);
+    if (scroller) ro.observe(scroller);
+    return () => ro.disconnect();
+  }, [rootEl, stationery, mode]);
+  const [rsvpOpen, setRsvpOpen] = useState(false);
+  const closeRsvp = useCallback(() => setRsvpOpen(false), []);
+
   const ctx: RenderCtx = useMemo(
     () => ({
       model,
       mode,
       fixedNow: now,
       motion,
-      ornament: theme.options.ornament,
+      // the event page under the card is clean UI; ornaments live on the card
+      ornament: stationery ? 'none' : theme.options.ornament,
       decorative,
       registerReveal,
       music,
@@ -313,6 +250,7 @@ export function InvitationRenderer({
       mode,
       now,
       motion,
+      stationery,
       theme.options.ornament,
       decorative,
       registerReveal,
@@ -323,28 +261,112 @@ export function InvitationRenderer({
     ],
   );
 
-  const showParticles = motion === 'lively' && theme.decorations.includes('particles');
+  const showParticles = !stationery && motion === 'lively' && theme.decorations.includes('particles');
   const Page = mode === 'public' ? 'main' : 'div';
-  const pageFramed = theme.options.cardStyle === 'flat' && theme.options.frame !== 'none';
+  const pageFramed = !stationery && theme.options.cardStyle === 'flat' && theme.options.frame !== 'none';
+
+  const renderSection = (s: SectionInstance, Override?: typeof DetailsBlock) => {
+    const def = getSectionDef(s.type);
+    const Comp =
+      Override ?? (def?.availability === 'placeholder' ? PlaceholderSection : SECTION_COMPONENTS[s.type]);
+    if (!Comp) return null;
+    return (
+      <SectionBoundary key={s.id} type={s.type}>
+        <Comp section={s} content={contents.get(s.id) ?? {}} />
+      </SectionBoundary>
+    );
+  };
+
+  const empty = !hasContentSections(model.sections, mode);
+
+  let body: ReactNode;
+  if (!stationery) {
+    body = (
+      <>
+        {empty ? <FallbackCard /> : null}
+        {visible.map((s) => renderSection(s))}
+      </>
+    );
+  } else {
+    const has = (t: string) => visible.some((s) => s.type === t);
+    const details = has('event_details');
+    const rsvpOn = has('rsvp') && model.rsvp.enabled;
+    const deadline = model.rsvp.deadline
+      ? formatEventDate(model.rsvp.deadline, null, model.event.time_zone).date
+      : '';
+    const blocks = visible.filter((s) => {
+      if (s.type === 'cover' || s.type === 'hero' || s.type === 'add_to_calendar') return false;
+      if (details && (s.type === 'venue' || s.type === 'map')) return false; // merged into Details
+      return true;
+    });
+    const onRsvp = () => {
+      if (narrow) setRsvpOpen(true);
+      else
+        rootEl?.querySelector('#rsvp')?.scrollIntoView({ behavior: motion === 'none' ? 'auto' : 'smooth' });
+    };
+    body = (
+      <>
+        <StationeryStage
+          key={startOpen ? 'open' : 'sealed'}
+          initial={startOpen ? 'open' : 'sealed'}
+          cover={cover ? (contents.get(cover.id) ?? {}) : {}}
+          onOpenStart={() => {
+            if (music.available && music.playOnOpen) music.start();
+          }}
+          onOpened={() => setEnvelopeOpen(true)}
+        />
+        {!sealed ? (
+          <div className="sc-page">
+            <div className="sc-blocks">
+              {empty ? <FallbackCard /> : null}
+              {blocks.map((s) => {
+                if (s.type === 'event_details') return renderSection(s, DetailsBlock);
+                if (s.type === 'rsvp' && rsvpOn) {
+                  return (
+                    <RsvpHolder
+                      key={s.id}
+                      open={narrow && rsvpOpen}
+                      onOpen={() => setRsvpOpen(true)}
+                      onClose={closeRsvp}
+                      deadline={deadline}
+                    >
+                      {renderSection(s)}
+                    </RsvpHolder>
+                  );
+                }
+                return renderSection(s);
+              })}
+            </div>
+            <StickyBar showRsvp={rsvpOn} onRsvp={onRsvp} />
+          </div>
+        ) : null}
+      </>
+    );
+  }
 
   return (
     <RendererContext.Provider value={ctx}>
       <div
+        ref={setRootEl}
         className={`inv-root${className ? ` ${className}` : ''}`}
-        style={style}
+        style={viewH ? { ...style, ['--sc-vh' as string]: `${viewH}px` } : style}
         data-testid="invitation"
         data-mode={mode}
+        data-layout={layout}
         data-anim={theme.animation_level}
         data-motion={motion}
-        data-ornament={theme.options.ornament}
-        data-frame={theme.options.frame}
-        data-card={theme.options.cardStyle}
-        data-texture={theme.background.type === 'texture' ? (theme.background.texture ?? 'none') : 'none'}
-        data-button={theme.button_style}
+        data-ornament={stationery ? 'none' : theme.options.ornament}
+        data-frame={stationery ? 'none' : theme.options.frame}
+        data-card={stationery ? 'flat' : theme.options.cardStyle}
+        data-texture={
+          !stationery && theme.background.type === 'texture' ? (theme.background.texture ?? 'none') : 'none'
+        }
+        data-button={stationery ? 'ui' : theme.button_style}
         data-spacing={theme.options.sectionSpacing}
-        data-script={script ? 'true' : 'false'}
+        data-script={script && !stationery ? 'true' : 'false'}
         data-tone={dark ? 'dark' : 'light'}
-        data-opening={showOpening ? 'shown' : 'done'}
+        data-opening={showOpening || sealed ? 'shown' : 'done'}
+        data-narrow={narrow ? 'true' : 'false'}
       >
         {showParticles && <Particles ornament={theme.options.ornament} />}
         {showOpening && cover && (
@@ -362,20 +384,9 @@ export function InvitationRenderer({
           className={cn('inv-page', pageFramed && 'inv-page--framed')}
           inert={showOpening && mode === 'public' ? true : undefined}
         >
-          {!hasContentSections(model.sections, mode) ? <FallbackCard /> : null}
-          {visible.map((s) => {
-            const def = getSectionDef(s.type);
-            const Comp =
-              def?.availability === 'placeholder' ? PlaceholderSection : SECTION_COMPONENTS[s.type];
-            if (!Comp) return null;
-            return (
-              <SectionBoundary key={s.id} type={s.type}>
-                <Comp section={s} content={contents.get(s.id) ?? {}} />
-              </SectionBoundary>
-            );
-          })}
+          {body}
         </Page>
-        {!showOpening && <MusicButton />}
+        {!showOpening && !sealed && <MusicButton />}
         <div className="inv-overlay" ref={setOverlayEl} />
       </div>
     </RendererContext.Provider>

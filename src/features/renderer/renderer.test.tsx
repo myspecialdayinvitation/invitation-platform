@@ -7,7 +7,13 @@ import {
   type RenderModel,
   type SectionInstance,
 } from '@/features/invitations/model';
-import { DEFAULT_THEME, type ThemeSettings } from '@/features/theme/model';
+import {
+  DEFAULT_THEME,
+  normalizeTheme,
+  stationerySchema,
+  themeFromTemplate,
+  type ThemeSettings,
+} from '@/features/theme/model';
 import { SYSTEM_TEMPLATES } from '@/lib/catalog/templates';
 import { InvitationRenderer } from './InvitationRenderer';
 import { sampleRenderModel } from './sample';
@@ -37,7 +43,13 @@ function model(
       categoryGroup: 'birthdays',
     },
     event: { ...EMPTY_EVENT, celebrant_name: 'Sofia', ...event },
-    theme: { ...DEFAULT_THEME, animation_level: 'none', ...theme },
+    // classic layout by default here; the stationery layout has its own tests below
+    theme: {
+      ...DEFAULT_THEME,
+      animation_level: 'none',
+      ...theme,
+      options: { ...DEFAULT_THEME.options, opening: 'fade', ...theme.options },
+    },
     sections,
     program: [],
     rsvp: { ...DEFAULT_RSVP },
@@ -353,10 +365,97 @@ describe('InvitationRenderer', () => {
       const m = sampleRenderModel(t.slug);
       const { container, unmount } = render(<InvitationRenderer model={m} mode="public" skipOpening />);
       const order = sectionOrder(container);
-      expect(order[0]).toBe('hero');
-      expect(container.querySelector('h1')?.textContent?.length).toBeGreaterThan(0);
+      // card & envelope layout: the card front replaces the hero banner
+      expect(container.querySelector('[data-testid="card-front"] h1')?.textContent?.length).toBeGreaterThan(
+        0,
+      );
+      expect(order).not.toContain('hero');
+      expect(order.length).toBeGreaterThan(3);
       unmount();
     }
+  });
+});
+
+describe('stationery (card & envelope) layout', () => {
+  const st = (sections: SectionInstance[], event: Partial<EventInfo> = {}) =>
+    model(
+      sections,
+      { start_at: START, end_at: END, venue_name: 'Garden Pavilion', address: 'Makati City', ...event },
+      {
+        options: { ...DEFAULT_THEME.options, opening: 'stationery' },
+      },
+    );
+
+  it('starts sealed on the public page and opens to the card + event page', async () => {
+    const m = st([
+      sec('cover'),
+      sec('hero', { subline: 'is turning one' }),
+      sec('welcome', { body: 'Join us' }),
+      sec('rsvp'),
+    ]);
+    render(<InvitationRenderer model={m} mode="public" />);
+    expect(screen.getByTestId('invitation')).toHaveAttribute('data-layout', 'stationery');
+    expect(screen.getByTestId('stationery-stage')).toHaveAttribute('data-state', 'sealed');
+    expect(screen.queryByText('Join us')).toBeNull();
+    fireEvent.click(screen.getByTestId('open-invitation'));
+    // reduced motion in tests (animation_level none): opens instantly
+    expect(screen.getByTestId('stationery-stage')).toHaveAttribute('data-state', 'open');
+    const card = screen.getByTestId('card-front');
+    expect(card).toHaveTextContent('Sofia');
+    expect(card).toHaveTextContent('is turning one');
+    expect(card).toHaveTextContent('Garden Pavilion');
+    expect(screen.getByText('Join us')).toBeInTheDocument();
+    // the card replaces the hero; the event page has a sticky RSVP / calendar bar
+    expect(screen.queryByTestId('invitation')?.querySelector('[data-section="hero"]')).toBeNull();
+    const bar = screen.getByTestId('sticky-bar');
+    expect(within(bar).getByRole('button', { name: 'RSVP' })).toBeInTheDocument();
+    fireEvent.click(within(bar).getByRole('button', { name: /Add to calendar/ }));
+    expect(screen.getByRole('link', { name: /Google Calendar/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/calendar\.google\.com/),
+    );
+  });
+
+  it('merges event details, venue and map into one Details block with directions', () => {
+    const m = st([sec('event_details', {}, { title: 'When' }), sec('venue'), sec('map')]);
+    const { container } = render(<InvitationRenderer model={m} mode="preview" skipOpening />);
+    expect(sectionOrder(container)).toEqual(['event_details']);
+    expect(screen.getByRole('heading', { name: 'Details' })).toBeInTheDocument();
+    expect(screen.getAllByText('Garden Pavilion').length).toBe(2); // card + Details
+    expect(screen.getByRole('link', { name: /Google Maps/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/google\.com\/maps\/dir/),
+    );
+  });
+
+  it('opens the RSVP form in a bottom sheet on phones', () => {
+    const m = st([sec('welcome'), sec('rsvp')]);
+    render(<InvitationRenderer model={m} mode="preview" skipOpening />);
+    const holder = screen.getByTestId('rsvp-holder');
+    expect(holder.querySelector('.sc-sheet')).toHaveAttribute('data-open', 'false');
+    fireEvent.click(within(screen.getByTestId('sticky-bar')).getByRole('button', { name: 'RSVP' }));
+    expect(holder.querySelector('.sc-sheet')).toHaveAttribute('data-open', 'true');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(holder.querySelector('.sc-sheet')).toHaveAttribute('data-open', 'false');
+  });
+
+  it('every system template defaults to the card & envelope with complete stationery', () => {
+    for (const t of SYSTEM_TEMPLATES) {
+      expect(t.theme.options.opening).toBe('stationery');
+      const th = themeFromTemplate(t.theme);
+      expect(stationerySchema.safeParse(th.options.stationery).success).toBe(true);
+    }
+  });
+
+  it('invitations saved before stationery get colors derived from their palette', () => {
+    const th = normalizeTheme({
+      palette: { ...DEFAULT_THEME.palette, primary: '#B84A77' },
+      options: { opening: 'fade' },
+    });
+    expect(th.options.opening).toBe('fade');
+    expect(th.options.stationery?.envelopeColor).toMatch(/^#[0-9A-F]{6}$/);
+    expect(th.options.stationery?.linerInk).toBe(DEFAULT_THEME.palette.accent);
   });
 });
 

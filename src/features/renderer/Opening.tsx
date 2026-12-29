@@ -7,7 +7,9 @@ import { cropToStyle, readMeta } from '@/features/media/meta';
 import { displayNames, initials, isHttpUrl, str } from './helpers';
 import { Motif, Ornament } from './ornaments';
 
-const DURATION: Record<Exclude<OpeningStyle, 'none'>, number> = {
+export type ClassicOpening = Exclude<OpeningStyle, 'none' | 'stationery'>;
+
+const DURATION: Record<ClassicOpening, number> = {
   envelope: 1300,
   curtain: 1150,
   fade: 650,
@@ -23,7 +25,7 @@ export function OpeningScreen({
   onOpenStart,
   onDone,
 }: {
-  styleKey: Exclude<OpeningStyle, 'none'>;
+  styleKey: ClassicOpening;
   content: Record<string, unknown>;
   onOpenStart: () => void;
   onDone: () => void;
