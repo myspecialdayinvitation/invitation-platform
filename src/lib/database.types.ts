@@ -1,0 +1,1041 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+  public: {
+    Tables: {
+      audit_logs: {
+        Row: {
+          action: string;
+          actor_email: string | null;
+          actor_id: string | null;
+          created_at: string;
+          diff: Json | null;
+          entity: string;
+          entity_id: string | null;
+          id: number;
+          invitation_id: string | null;
+          ip: string | null;
+          summary: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_email?: string | null;
+          actor_id?: string | null;
+          created_at?: string;
+          diff?: Json | null;
+          entity: string;
+          entity_id?: string | null;
+          id?: never;
+          invitation_id?: string | null;
+          ip?: string | null;
+          summary?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor_email?: string | null;
+          actor_id?: string | null;
+          created_at?: string;
+          diff?: Json | null;
+          entity?: string;
+          entity_id?: string | null;
+          id?: never;
+          invitation_id?: string | null;
+          ip?: string | null;
+          summary?: string | null;
+        };
+        Relationships: [];
+      };
+      event_categories: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          group_key: string;
+          icon: string | null;
+          id: string;
+          is_system: boolean;
+          name: string;
+          recommended_sections: string[];
+          slug: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          group_key: string;
+          icon?: string | null;
+          id?: string;
+          is_system?: boolean;
+          name: string;
+          recommended_sections?: string[];
+          slug: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          group_key?: string;
+          icon?: string | null;
+          id?: string;
+          is_system?: boolean;
+          name?: string;
+          recommended_sections?: string[];
+          slug?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_categories_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      event_details: {
+        Row: {
+          address: string | null;
+          celebrant_name: string | null;
+          couple_name_1: string | null;
+          couple_name_2: string | null;
+          created_at: string;
+          dress_code: string | null;
+          end_at: string | null;
+          event_label: string | null;
+          host_names: string | null;
+          instructions: string | null;
+          invitation_id: string;
+          latitude: number | null;
+          longitude: number | null;
+          maps_url: string | null;
+          message: string | null;
+          start_at: string | null;
+          time_zone: string;
+          updated_at: string;
+          venue_name: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          celebrant_name?: string | null;
+          couple_name_1?: string | null;
+          couple_name_2?: string | null;
+          created_at?: string;
+          dress_code?: string | null;
+          end_at?: string | null;
+          event_label?: string | null;
+          host_names?: string | null;
+          instructions?: string | null;
+          invitation_id: string;
+          latitude?: number | null;
+          longitude?: number | null;
+          maps_url?: string | null;
+          message?: string | null;
+          start_at?: string | null;
+          time_zone?: string;
+          updated_at?: string;
+          venue_name?: string | null;
+        };
+        Update: {
+          address?: string | null;
+          celebrant_name?: string | null;
+          couple_name_1?: string | null;
+          couple_name_2?: string | null;
+          created_at?: string;
+          dress_code?: string | null;
+          end_at?: string | null;
+          event_label?: string | null;
+          host_names?: string | null;
+          instructions?: string | null;
+          invitation_id?: string;
+          latitude?: number | null;
+          longitude?: number | null;
+          maps_url?: string | null;
+          message?: string | null;
+          start_at?: string | null;
+          time_zone?: string;
+          updated_at?: string;
+          venue_name?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_details_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: true;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      guests: {
+        Row: {
+          allowed_seats: number;
+          checked_in_at: string | null;
+          code: string;
+          created_at: string;
+          email: string | null;
+          id: string;
+          invitation_id: string;
+          name: string;
+          notes: string | null;
+          phone: string | null;
+          plus_one_allowed: boolean;
+          table_name: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allowed_seats?: number;
+          checked_in_at?: string | null;
+          code: string;
+          created_at?: string;
+          email?: string | null;
+          id?: string;
+          invitation_id: string;
+          name: string;
+          notes?: string | null;
+          phone?: string | null;
+          plus_one_allowed?: boolean;
+          table_name?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          allowed_seats?: number;
+          checked_in_at?: string | null;
+          code?: string;
+          created_at?: string;
+          email?: string | null;
+          id?: string;
+          invitation_id?: string;
+          name?: string;
+          notes?: string | null;
+          phone?: string | null;
+          plus_one_allowed?: boolean;
+          table_name?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'guests_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      invitation_sections: {
+        Row: {
+          content: NonNullable<Json>;
+          created_at: string;
+          id: string;
+          invitation_id: string;
+          is_visible: boolean;
+          sort_order: number;
+          title: string | null;
+          type: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content?: NonNullable<Json>;
+          created_at?: string;
+          id?: string;
+          invitation_id: string;
+          is_visible?: boolean;
+          sort_order?: number;
+          title?: string | null;
+          type: string;
+          updated_at?: string;
+        };
+        Update: {
+          content?: NonNullable<Json>;
+          created_at?: string;
+          id?: string;
+          invitation_id?: string;
+          is_visible?: boolean;
+          sort_order?: number;
+          title?: string | null;
+          type?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invitation_sections_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      invitations: {
+        Row: {
+          archived_at: string | null;
+          category_id: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          owner_id: string | null;
+          published_at: string | null;
+          slug: string;
+          status: Database['public']['Enums']['invitation_status'];
+          template_id: string | null;
+          title: string;
+          updated_at: string;
+          visibility: Database['public']['Enums']['invitation_visibility'];
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          category_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          owner_id?: string | null;
+          published_at?: string | null;
+          slug: string;
+          status?: Database['public']['Enums']['invitation_status'];
+          template_id?: string | null;
+          title: string;
+          updated_at?: string;
+          visibility?: Database['public']['Enums']['invitation_visibility'];
+        };
+        Update: {
+          archived_at?: string | null;
+          category_id?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          owner_id?: string | null;
+          published_at?: string | null;
+          slug?: string;
+          status?: Database['public']['Enums']['invitation_status'];
+          template_id?: string | null;
+          title?: string;
+          updated_at?: string;
+          visibility?: Database['public']['Enums']['invitation_visibility'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invitations_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'event_categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invitations_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invitations_template_id_fkey';
+            columns: ['template_id'];
+            isOneToOne: false;
+            referencedRelation: 'templates';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      media_files: {
+        Row: {
+          alt_text: string | null;
+          caption: string | null;
+          created_at: string;
+          duration_seconds: number | null;
+          embed_url: string | null;
+          height: number | null;
+          id: string;
+          kind: Database['public']['Enums']['media_kind'];
+          mime_type: string | null;
+          size_bytes: number | null;
+          storage_bucket: string;
+          storage_key: string | null;
+          updated_at: string;
+          uploader_id: string | null;
+          variants: NonNullable<Json>;
+          width: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          alt_text?: string | null;
+          caption?: string | null;
+          created_at?: string;
+          duration_seconds?: number | null;
+          embed_url?: string | null;
+          height?: number | null;
+          id?: string;
+          kind: Database['public']['Enums']['media_kind'];
+          mime_type?: string | null;
+          size_bytes?: number | null;
+          storage_bucket?: string;
+          storage_key?: string | null;
+          updated_at?: string;
+          uploader_id?: string | null;
+          variants?: NonNullable<Json>;
+          width?: number | null;
+        };
+        Update: {
+          alt_text?: string | null;
+          caption?: string | null;
+          created_at?: string;
+          duration_seconds?: number | null;
+          embed_url?: string | null;
+          height?: number | null;
+          id?: string;
+          kind?: Database['public']['Enums']['media_kind'];
+          mime_type?: string | null;
+          size_bytes?: number | null;
+          storage_bucket?: string;
+          storage_key?: string | null;
+          updated_at?: string;
+          uploader_id?: string | null;
+          variants?: NonNullable<Json>;
+          width?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'media_files_uploader_id_fkey';
+            columns: ['uploader_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      media_usages: {
+        Row: {
+          caption_override: string | null;
+          created_at: string;
+          crop: Json | null;
+          focal_point: Json | null;
+          id: string;
+          invitation_id: string;
+          media_id: string;
+          role: string;
+          section_id: string | null;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          caption_override?: string | null;
+          created_at?: string;
+          crop?: Json | null;
+          focal_point?: Json | null;
+          id?: string;
+          invitation_id: string;
+          media_id: string;
+          role: string;
+          section_id?: string | null;
+          sort_order?: number;
+        };
+        Update: {
+          caption_override?: string | null;
+          created_at?: string;
+          crop?: Json | null;
+          focal_point?: Json | null;
+          id?: string;
+          invitation_id?: string;
+          media_id?: string;
+          role?: string;
+          section_id?: string | null;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'media_usages_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'media_usages_media_id_fkey';
+            columns: ['media_id'];
+            isOneToOne: false;
+            referencedRelation: 'media_files';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'media_usages_section_id_invitation_id_fkey';
+            columns: ['section_id', 'invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'invitation_sections';
+            referencedColumns: ['id', 'invitation_id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          body: string | null;
+          created_at: string;
+          id: string;
+          invitation_id: string | null;
+          payload: NonNullable<Json>;
+          read_at: string | null;
+          recipient_id: string | null;
+          title: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          created_at?: string;
+          id?: string;
+          invitation_id?: string | null;
+          payload?: NonNullable<Json>;
+          read_at?: string | null;
+          recipient_id?: string | null;
+          title: string;
+          type: string;
+        };
+        Update: {
+          body?: string | null;
+          created_at?: string;
+          id?: string;
+          invitation_id?: string | null;
+          payload?: NonNullable<Json>;
+          read_at?: string | null;
+          recipient_id?: string | null;
+          title?: string;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_recipient_id_fkey';
+            columns: ['recipient_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          created_at: string;
+          display_name: string | null;
+          email: string;
+          id: string;
+          role: Database['public']['Enums']['app_role'];
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          display_name?: string | null;
+          email: string;
+          id: string;
+          role?: Database['public']['Enums']['app_role'];
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          display_name?: string | null;
+          email?: string;
+          id?: string;
+          role?: Database['public']['Enums']['app_role'];
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      program_items: {
+        Row: {
+          created_at: string;
+          description: string | null;
+          id: string;
+          image_media_id: string | null;
+          invitation_id: string;
+          location: string | null;
+          sort_order: number;
+          starts_at: string | null;
+          time_label: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          image_media_id?: string | null;
+          invitation_id: string;
+          location?: string | null;
+          sort_order?: number;
+          starts_at?: string | null;
+          time_label?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          image_media_id?: string | null;
+          invitation_id?: string;
+          location?: string | null;
+          sort_order?: number;
+          starts_at?: string | null;
+          time_label?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'program_items_image_media_id_fkey';
+            columns: ['image_media_id'];
+            isOneToOne: false;
+            referencedRelation: 'media_files';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'program_items_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      rsvp_responses: {
+        Row: {
+          answers: NonNullable<Json>;
+          attendance: Database['public']['Enums']['rsvp_attendance'];
+          attendee_count: number;
+          companions: NonNullable<Json>;
+          created_at: string;
+          deleted_at: string | null;
+          dietary: string | null;
+          guest_id: string | null;
+          id: string;
+          invitation_id: string;
+          ip_hash: string | null;
+          meal: string | null;
+          message: string | null;
+          requests: string | null;
+          respondent_email: string | null;
+          respondent_name: string;
+          respondent_phone: string | null;
+          source: Database['public']['Enums']['rsvp_source'];
+          submitted_at: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answers?: NonNullable<Json>;
+          attendance: Database['public']['Enums']['rsvp_attendance'];
+          attendee_count?: number;
+          companions?: NonNullable<Json>;
+          created_at?: string;
+          deleted_at?: string | null;
+          dietary?: string | null;
+          guest_id?: string | null;
+          id?: string;
+          invitation_id: string;
+          ip_hash?: string | null;
+          meal?: string | null;
+          message?: string | null;
+          requests?: string | null;
+          respondent_email?: string | null;
+          respondent_name: string;
+          respondent_phone?: string | null;
+          source?: Database['public']['Enums']['rsvp_source'];
+          submitted_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          answers?: NonNullable<Json>;
+          attendance?: Database['public']['Enums']['rsvp_attendance'];
+          attendee_count?: number;
+          companions?: NonNullable<Json>;
+          created_at?: string;
+          deleted_at?: string | null;
+          dietary?: string | null;
+          guest_id?: string | null;
+          id?: string;
+          invitation_id?: string;
+          ip_hash?: string | null;
+          meal?: string | null;
+          message?: string | null;
+          requests?: string | null;
+          respondent_email?: string | null;
+          respondent_name?: string;
+          respondent_phone?: string | null;
+          source?: Database['public']['Enums']['rsvp_source'];
+          submitted_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rsvp_responses_guest_id_invitation_id_fkey';
+            columns: ['guest_id', 'invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'guests';
+            referencedColumns: ['id', 'invitation_id'];
+          },
+          {
+            foreignKeyName: 'rsvp_responses_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: false;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      rsvp_settings: {
+        Row: {
+          allow_plus_one: boolean;
+          attendance_options: Database['public']['Enums']['rsvp_attendance'][];
+          collect_dietary: boolean;
+          collect_email: boolean;
+          collect_meal: boolean;
+          collect_message: boolean;
+          collect_phone: boolean;
+          collect_requests: boolean;
+          created_at: string;
+          custom_questions: NonNullable<Json>;
+          deadline: string | null;
+          enabled: boolean;
+          invitation_id: string;
+          max_per_guest: number;
+          meal_options: string[];
+          require_guest_code: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allow_plus_one?: boolean;
+          attendance_options?: Database['public']['Enums']['rsvp_attendance'][];
+          collect_dietary?: boolean;
+          collect_email?: boolean;
+          collect_meal?: boolean;
+          collect_message?: boolean;
+          collect_phone?: boolean;
+          collect_requests?: boolean;
+          created_at?: string;
+          custom_questions?: NonNullable<Json>;
+          deadline?: string | null;
+          enabled?: boolean;
+          invitation_id: string;
+          max_per_guest?: number;
+          meal_options?: string[];
+          require_guest_code?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          allow_plus_one?: boolean;
+          attendance_options?: Database['public']['Enums']['rsvp_attendance'][];
+          collect_dietary?: boolean;
+          collect_email?: boolean;
+          collect_meal?: boolean;
+          collect_message?: boolean;
+          collect_phone?: boolean;
+          collect_requests?: boolean;
+          created_at?: string;
+          custom_questions?: NonNullable<Json>;
+          deadline?: string | null;
+          enabled?: boolean;
+          invitation_id?: string;
+          max_per_guest?: number;
+          meal_options?: string[];
+          require_guest_code?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'rsvp_settings_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: true;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      templates: {
+        Row: {
+          category_id: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_active: boolean;
+          is_system: boolean;
+          name: string;
+          preview_image_url: string | null;
+          sections_json: NonNullable<Json>;
+          slug: string;
+          sort_order: number;
+          tags: string[];
+          theme_json: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          is_system?: boolean;
+          name: string;
+          preview_image_url?: string | null;
+          sections_json?: NonNullable<Json>;
+          slug: string;
+          sort_order?: number;
+          tags?: string[];
+          theme_json?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          category_id?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_active?: boolean;
+          is_system?: boolean;
+          name?: string;
+          preview_image_url?: string | null;
+          sections_json?: NonNullable<Json>;
+          slug?: string;
+          sort_order?: number;
+          tags?: string[];
+          theme_json?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'templates_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'event_categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      theme_settings: {
+        Row: {
+          advanced_typography: Json | null;
+          animation_level: string;
+          background: NonNullable<Json>;
+          button_style: string;
+          created_at: string;
+          decorations: NonNullable<Json>;
+          font_pair_preset: string;
+          invitation_id: string;
+          palette: NonNullable<Json>;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          advanced_typography?: Json | null;
+          animation_level?: string;
+          background?: NonNullable<Json>;
+          button_style?: string;
+          created_at?: string;
+          decorations?: NonNullable<Json>;
+          font_pair_preset?: string;
+          invitation_id: string;
+          palette?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Update: {
+          advanced_typography?: Json | null;
+          animation_level?: string;
+          background?: NonNullable<Json>;
+          button_style?: string;
+          created_at?: string;
+          decorations?: NonNullable<Json>;
+          font_pair_preset?: string;
+          invitation_id?: string;
+          palette?: NonNullable<Json>;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'theme_settings_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: true;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json };
+      duplicate_invitation: { Args: { new_slug: string; src: string }; Returns: string };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_invitation_public: { Args: { p_invitation_id: string }; Returns: boolean };
+      is_media_public: { Args: { p_media_id: string }; Returns: boolean };
+    };
+    Enums: {
+      app_role: 'super_admin' | 'admin' | 'editor' | 'viewer';
+      invitation_status: 'draft' | 'published' | 'archived';
+      invitation_visibility: 'public' | 'private';
+      media_kind: 'image' | 'video' | 'audio' | 'embed';
+      rsvp_attendance: 'accept' | 'decline' | 'maybe';
+      rsvp_source: 'guest' | 'manual';
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    keyof (DefaultSchema['Tables'] & DefaultSchema['Views']) | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      app_role: ['super_admin', 'admin', 'editor', 'viewer'],
+      invitation_status: ['draft', 'published', 'archived'],
+      invitation_visibility: ['public', 'private'],
+      media_kind: ['image', 'video', 'audio', 'embed'],
+      rsvp_attendance: ['accept', 'decline', 'maybe'],
+      rsvp_source: ['guest', 'manual'],
+    },
+  },
+} as const;

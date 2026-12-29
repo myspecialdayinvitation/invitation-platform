@@ -1,0 +1,7 @@
+dist
+node_modules
+supabase/seed.sql
+supabase/.temp
+playwright-report
+test-results
+package-lock.json
