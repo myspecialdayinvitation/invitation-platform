@@ -1,7 +1,9 @@
 import { cn } from '@/lib/utils';
 import { useEffect, useRef } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { LogoMark } from '@/components/brand/Logo';
 import { cropAspect, cropToStyle, isDirectVideo, readMeta } from '@/features/media/meta';
+import { PUBLIC_SITE_ORIGIN } from '@/lib/links';
 import { formatEventDate } from '@/lib/time';
 import { useCopy, useRenderer } from '../context';
 import { displayNames, isHttpUrl, items, str } from '../helpers';
@@ -316,6 +318,10 @@ export function FooterSection({ section, content }: SectionProps) {
   const lead = str(content.text);
   const signature = str(content.signature) || str(model.event.host_names);
   const note = str(content.note);
+  const showBrandCredit = content.showBrandCredit !== false;
+  const creditHref = isHttpUrl(content.brandUrl)
+    ? str(content.brandUrl)
+    : `${PUBLIC_SITE_ORIGIN}${import.meta.env.BASE_URL}`;
   if (!signature && !note)
     return <EmptySection section={section} hint="Add a signature here or host names in Event info." />;
   return (
@@ -332,6 +338,20 @@ export function FooterSection({ section, content }: SectionProps) {
       {lead && signature && <p className="inv-footer__lead">{lead}</p>}
       {signature && <p className="inv-footer__sig">{signature}</p>}
       {note && <p className="inv-footer__note">{note}</p>}
+      {showBrandCredit && (
+        <div className="inv-footer__credit">
+          <a
+            href={creditHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inv-brand-pill"
+            data-testid="footer-brand-credit"
+          >
+            <LogoMark size={16} />
+            <span>Made with My Special Day</span>
+          </a>
+        </div>
+      )}
     </SectionShell>
   );
 }

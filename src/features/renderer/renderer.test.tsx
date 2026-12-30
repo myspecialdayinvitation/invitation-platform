@@ -591,6 +591,19 @@ describe('stationery (card & envelope) layout', () => {
     expect(link).toHaveAttribute('target', '_blank');
     expect(screen.getByText('Message Mommy Anna instead!')).toBeInTheDocument();
   });
+
+  it('shows the Made with My Special Day footer credit by default and allows hiding it', () => {
+    const shown = st([sec('footer', { text: 'With love,', signature: 'The Santos Family' })]);
+    const { unmount } = render(<InvitationRenderer model={shown} mode="preview" skipOpening />);
+    expect(screen.getByTestId('footer-brand-credit')).toHaveTextContent('Made with My Special Day');
+    unmount();
+
+    const hidden = st([
+      sec('footer', { text: 'With love,', signature: 'The Santos Family', showBrandCredit: false }),
+    ]);
+    render(<InvitationRenderer model={hidden} mode="preview" skipOpening />);
+    expect(screen.queryByTestId('footer-brand-credit')).not.toBeInTheDocument();
+  });
 });
 
 describe('contrast helper', () => {

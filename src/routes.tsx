@@ -1,4 +1,4 @@
-import { Navigate, createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { RequireAdmin } from '@/auth/RequireAdmin';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { NAV_ITEMS } from '@/layouts/nav';
@@ -28,7 +28,11 @@ const invitationsList = lazyPage(
 );
 
 const pageRoutes: RouteObject[] = [
-  { path: '/', element: <Navigate to="/admin" replace /> },
+  {
+    path: '/',
+    lazy: lazyPage(() => import('@/pages/public/StorefrontPage'), 'StorefrontPage'),
+    errorElement: <RouteError />,
+  },
   {
     path: '/invite/:slug',
     lazy: lazyPage(() => import('@/pages/public/PublicInvitationPage'), 'PublicInvitationPage'),

@@ -440,6 +440,8 @@ const DEFS: SectionDef[] = [
       t('signature', 'Signature', { max: 160, hint: 'Leave empty to use the host names.' }),
       t('note', 'Small print', { max: 200 }),
       img('logo', 'Logo (optional)', 'logo', 'free'),
+      bool('showBrandCredit', 'Show “Made with My Special Day” badge', true),
+      url('brandUrl', 'Studio link (optional — defaults to your homepage)'),
     ],
   },
   // ---------------- optional ----------------
