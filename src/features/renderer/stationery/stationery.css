@@ -650,9 +650,57 @@
 /* ------------------------------------------------------------ event page */
 .sc-page {
   position: relative;
-  background: var(--inv-surface);
+  background-color: color-mix(in srgb, var(--st-backdrop) 72%, var(--inv-secondary));
+  background-image: radial-gradient(
+    ellipse 90% 420px at 50% 0%,
+    color-mix(in srgb, var(--inv-surface) 55%, transparent),
+    transparent 70%
+  );
   border-top: 1px solid var(--inv-line);
   animation: sc-page-in 420ms ease both;
+}
+/* Occasion-specific full-bleed desktop & mobile backdrops */
+.sc-page[data-occasion='birthdays'] {
+  background-color: color-mix(in srgb, var(--st-backdrop) 62%, var(--inv-secondary));
+  background-image:
+    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--inv-accent) 18%, transparent) 0, transparent 28%),
+    radial-gradient(circle at 88% 42%, color-mix(in srgb, var(--inv-primary) 12%, transparent) 0, transparent 32%),
+    radial-gradient(circle at 14% 76%, color-mix(in srgb, var(--inv-secondary) 85%, transparent) 0, transparent 30%),
+    radial-gradient(circle at 84% 88%, color-mix(in srgb, var(--inv-accent) 14%, transparent) 0, transparent 26%);
+}
+.sc-page[data-occasion='weddings'] {
+  background-color: color-mix(in srgb, var(--st-backdrop) 82%, var(--inv-secondary));
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--inv-surface) 38%, transparent) 0%,
+      transparent 18%,
+      color-mix(in srgb, var(--inv-secondary) 48%, transparent) 55%,
+      transparent 100%
+    ),
+    radial-gradient(circle at 5% 24%, color-mix(in srgb, var(--inv-accent) 11%, transparent) 0, transparent 26%),
+    radial-gradient(circle at 95% 68%, color-mix(in srgb, var(--inv-accent) 11%, transparent) 0, transparent 26%);
+}
+.sc-page[data-occasion='family'] {
+  background-color: color-mix(in srgb, var(--st-backdrop) 72%, var(--inv-secondary));
+  background-image:
+    radial-gradient(circle at 10% 16%, color-mix(in srgb, var(--inv-accent) 14%, transparent) 0, transparent 26%),
+    radial-gradient(circle at 90% 58%, color-mix(in srgb, var(--inv-primary) 10%, transparent) 0, transparent 30%);
+}
+.sc-page[data-occasion='corporate'] {
+  background-color: color-mix(in srgb, var(--st-backdrop) 85%, var(--inv-secondary));
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--inv-text) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--inv-text) 4%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.inv-root[data-tone='dark'] .sc-page {
+  background-color: color-mix(in srgb, var(--inv-bg) 90%, #000000);
+  background-image: radial-gradient(
+    ellipse 85% 420px at 50% 0%,
+    color-mix(in srgb, var(--inv-accent) 12%, transparent),
+    transparent 70%
+  );
 }
 .inv-root[data-motion='none'] .sc-page {
   animation: none;
@@ -666,22 +714,63 @@
 .sc-blocks {
   max-width: 640px;
   margin: 0 auto;
-  padding: 8px 20px 32px;
+  padding: 14px 12px 32px;
   display: flex;
   flex-direction: column;
+  gap: 14px;
 }
 @container inv (min-width: 760px) {
   .sc-blocks {
-    padding: 24px 32px 48px;
+    max-width: 820px;
+    padding: 28px 32px 52px;
+    gap: 20px;
   }
 }
 .sc-blocks > .inv-block,
 .sc-blocks > .sc-rsvp {
-  padding-block: 24px;
-  border-top: 1px solid var(--inv-line);
+  background: var(--inv-surface);
+  border: 1px solid color-mix(in srgb, var(--inv-line) 90%, var(--inv-accent-faint));
+  border-radius: 18px;
+  padding: 22px 18px;
+  box-shadow: 0 6px 22px -16px var(--inv-shadow-c);
 }
-.sc-blocks > :first-child {
-  border-top: 0;
+@container inv (min-width: 760px) {
+  .sc-blocks > .inv-block,
+  .sc-blocks > .sc-rsvp {
+    padding: 28px 32px;
+  }
+}
+.sc-page[data-occasion='birthdays'] .sc-blocks > .inv-block,
+.sc-page[data-occasion='birthdays'] .sc-blocks > .sc-rsvp {
+  border-radius: 22px;
+  border-color: color-mix(in srgb, var(--inv-accent) 24%, var(--inv-line));
+}
+.sc-page[data-occasion='weddings'] .sc-blocks > .inv-block,
+.sc-page[data-occasion='weddings'] .sc-blocks > .sc-rsvp {
+  border-radius: 14px;
+  border-color: color-mix(in srgb, var(--inv-accent) 22%, var(--inv-line));
+}
+.sc-page[data-occasion='corporate'] .sc-blocks > .inv-block,
+.sc-page[data-occasion='corporate'] .sc-blocks > .sc-rsvp {
+  border-radius: 12px;
+}
+.sc-blocks > .inv-block:has(.sc-countdown-card) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.sc-blocks > .sc-rsvp .sc-sheet__panel {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.sc-blocks > .inv-block--footer,
+.sc-blocks > .inv-block[data-section='footer'] {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-block: 10px 4px;
 }
 .inv-root[data-layout='stationery'] .sc-blocks .inv-card {
   background: none;

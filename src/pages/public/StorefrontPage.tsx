@@ -10,7 +10,10 @@ import {
   MailOpen,
   MapPin,
   MessageCircle,
+  Search,
   Sparkles,
+  WandSparkles,
+  X,
 } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { buttonClass } from '@/components/ui/buttonStyles';
@@ -20,6 +23,7 @@ import { SYSTEM_TEMPLATES, type SystemTemplate } from '@/lib/catalog/templates';
 import { cn } from '@/lib/utils';
 
 type GalleryGroup = 'all' | 'birthdays' | 'weddings' | 'family' | 'corporate';
+type SortMode = 'featured' | 'az';
 
 function groupForTemplate(t: SystemTemplate): Exclude<GalleryGroup, 'all'> {
   if (['first-birthday', 'kids-birthday', 'milestone-birthday', 'debut'].includes(t.categorySlug)) {
@@ -30,49 +34,126 @@ function groupForTemplate(t: SystemTemplate): Exclude<GalleryGroup, 'all'> {
   return 'family';
 }
 
+function relLum(r: number, g: number, b: number): number {
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r / 255) + 0.7152 * lin(g / 255) + 0.0722 * lin(b / 255);
+}
+
+function contrastRatio(l1: number, l2: number): number {
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function parseHex(hex: string): [number, number, number] | null {
+  const h = hex.replace('#', '');
+  if (h.length !== 6) return null;
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+function contrastInk(hex: string): string {
+  const rgb = parseHex(hex);
+  if (!rgb) return '#ffffff';
+  const l = relLum(rgb[0], rgb[1], rgb[2]);
+  return contrastRatio(l, 0.015) >= contrastRatio(l, 1) ? '#1f2937' : '#ffffff';
+}
+
+function safePillColors(hex: string): { bg: string; fg: string } {
+  const rgb = parseHex(hex);
+  if (!rgb) return { bg: '#1f2937', fg: '#ffffff' };
+  const l = relLum(rgb[0], rgb[1], rgb[2]);
+  if (contrastRatio(l, 1) >= 4.6) return { bg: hex, fg: '#ffffff' };
+  if (contrastRatio(l, 0.015) >= 4.6) return { bg: hex, fg: '#1f2937' };
+  // Mid-tone palette (e.g. muted rose/sage): gently deepen so white text exceeds 4.6:1.
+  const darken = (v: number) => Math.max(0, Math.round(v * 0.76));
+  const bg = `rgb(${darken(rgb[0])}, ${darken(rgb[1])}, ${darken(rgb[2])})`;
+  return { bg, fg: '#ffffff' };
+}
+
 const GROUP_LABELS: Record<GalleryGroup, string> = {
-  all: 'All',
+  all: 'All themes',
   birthdays: 'Birthdays',
   weddings: 'Weddings',
   family: 'Family & Heritage',
   corporate: 'Corporate',
 };
 
+const OCCASION_SUBTITLE: Record<Exclude<GalleryGroup, 'all'>, string> = {
+  birthdays: 'Birthday & Debut',
+  weddings: 'Wedding',
+  family: 'Family & Heritage',
+  corporate: 'Corporate',
+};
+
+const CUSTOM_CARD_META: Record<GalleryGroup, { title: string; subtitle: string; subject: string }> = {
+  all: {
+    title: 'Your Custom Theme',
+    subtitle: 'Bespoke design',
+    subject: 'My Special Day - Custom Theme Request',
+  },
+  birthdays: {
+    title: 'Custom Birthday Theme',
+    subtitle: 'Any age or motif',
+    subject: 'My Special Day - Custom Birthday Theme',
+  },
+  weddings: {
+    title: 'Custom Wedding Theme',
+    subtitle: 'Tailored to your palette',
+    subject: 'My Special Day - Custom Wedding Theme',
+  },
+  family: {
+    title: 'Custom Family Theme',
+    subtitle: 'Baptism, shower & more',
+    subject: 'My Special Day - Custom Family Theme',
+  },
+  corporate: {
+    title: 'Custom Corporate Theme',
+    subtitle: 'On-brand event invite',
+    subject: 'My Special Day - Custom Corporate Theme',
+  },
+};
+
+function gridColsClass(totalCards: number): string {
+  if (totalCards <= 2) return 'mx-auto max-w-md grid-cols-2';
+  if (totalCards === 3) return 'mx-auto max-w-2xl grid-cols-2 sm:grid-cols-3';
+  if (totalCards === 4) return 'mx-auto max-w-4xl grid-cols-2 sm:grid-cols-4';
+  if (totalCards === 6) return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6';
+  return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5';
+}
+
 const FEATURES = [
   {
     icon: MailOpen,
-    title: 'Opening Envelope & Music',
-    body: 'A tactile card-and-envelope reveal tailored to every celebration, with optional gentle background music.',
+    title: 'Envelope & Music',
+    body: 'Tactile card-and-envelope reveal with optional background music.',
     tone: 'bg-accent-soft text-accent-ink',
   },
   {
     icon: Images,
-    title: 'Framed Photo & Video Collage',
-    body: 'Asymmetrical white-bordered gallery frames with lightbox zoom plus YouTube, Vimeo, or uploaded videos.',
+    title: 'Photo & Video Collage',
+    body: 'Framed gallery collage with lightbox plus YouTube, Vimeo, or video uploads.',
     tone: 'bg-[#e8f0fe] text-[#174ea6]',
   },
   {
     icon: MapPin,
-    title: 'Countdown, Maps & Address',
-    body: 'Real-time event countdown plus Google Maps, Apple Maps, Waze, and one-tap Copy address for Grab & Angkas.',
+    title: 'Countdown & Maps',
+    body: 'Live countdown plus Google Maps, Apple Maps, Waze, and one-tap Copy address.',
     tone: 'bg-gold-soft text-gold',
   },
   {
     icon: MessageCircle,
-    title: 'Web RSVP + Messenger Option',
-    body: 'Smart RSVP form with seat limits, paired with a direct Confirm via Messenger link that auto-copies the reply.',
+    title: 'Web + Messenger RSVP',
+    body: 'Smart RSVP form paired with Confirm via Messenger that auto-copies the reply.',
     tone: 'bg-success-soft text-success',
   },
   {
     icon: KeyRound,
-    title: 'Private Client RSVP Link + PIN',
-    body: 'Hosts track live headcount, log Messenger replies, export to Excel, and check guests in — no login needed.',
+    title: 'Client RSVP Link + PIN',
+    body: 'Hosts track headcount, log Messenger replies, and export Excel — no login needed.',
     tone: 'bg-accent-soft text-accent-ink',
   },
   {
     icon: Gift,
-    title: 'Gift QR & Dress Code Swatches',
-    body: 'Built-in Filipino celebration essentials including GCash / bank QR cards and visual motif color swatches.',
+    title: 'Gift QR & Dress Code',
+    body: 'Built-in GCash / bank QR cards and visual motif color swatches.',
     tone: 'bg-[#e8f0fe] text-[#174ea6]',
   },
 ];
@@ -125,10 +206,10 @@ const PACKAGES = [
   },
 ];
 
-const HERO_SLUGS = ['little-princess', 'floral-romance', 'modern-luxury'] as const;
-
 export function StorefrontPage() {
   const [group, setGroup] = useState<GalleryGroup>('all');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<SortMode>('featured');
 
   useEffect(() => {
     document.title = 'My Special Day — Digital Invitations & Live RSVP Platform';
@@ -144,11 +225,6 @@ export function StorefrontPage() {
     [],
   );
 
-  const heroModels = useMemo(
-    () => HERO_SLUGS.map((slug) => samples.find((s) => s.template.slug === slug)).filter(Boolean),
-    [samples],
-  );
-
   const counts = useMemo(() => {
     const c: Record<GalleryGroup, number> = {
       all: samples.length,
@@ -161,24 +237,40 @@ export function StorefrontPage() {
     return c;
   }, [samples]);
 
-  const filtered = useMemo(
-    () => (group === 'all' ? samples : samples.filter((s) => s.group === group)),
-    [samples, group],
-  );
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = samples.filter((s) => {
+      if (group !== 'all' && s.group !== group) return false;
+      if (!q) return true;
+      return (
+        s.template.name.toLowerCase().includes(q) ||
+        s.template.description.toLowerCase().includes(q) ||
+        s.template.tags.some((tag) => tag.toLowerCase().includes(q)) ||
+        OCCASION_SUBTITLE[s.group].toLowerCase().includes(q)
+      );
+    });
+    if (sort === 'az') {
+      return [...list].sort((a, b) => a.template.name.localeCompare(b.template.name));
+    }
+    return list;
+  }, [samples, group, query, sort]);
+
+  const customMeta = CUSTOM_CARD_META[group];
+  const totalCards = filtered.length > 0 ? filtered.length + 1 : 0;
 
   return (
     <div className="bg-canvas text-ink min-h-dvh">
       {/* Header */}
-      <header className="border-line bg-canvas/95 sticky top-0 z-30 border-b backdrop-blur">
+      <header className="border-line/70 sticky top-0 z-30 border-b bg-white/95 backdrop-blur">
         <div aria-hidden className="grid h-[3px] w-full grid-cols-4">
           <span className="bg-brand-berry" />
           <span className="bg-brand-gold" />
           <span className="bg-brand-green" />
           <span className="bg-brand-blue" />
         </div>
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a href="#top" className="flex items-center rounded-lg" aria-label="My Special Day home">
-            <Logo size={32} />
+            <Logo size={30} />
           </a>
           <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
             <a href="#designs" className="text-ink-soft hover:text-ink text-sm font-medium transition-colors">
@@ -198,209 +290,422 @@ export function StorefrontPage() {
       </header>
 
       <main id="top">
-        {/* Hero */}
+        {/* Wavy Pastel Hero with Search & Occasion Filter Toolbar */}
         <section
-          className="border-line relative overflow-hidden border-b bg-surface"
+          className="relative overflow-hidden bg-gradient-to-b from-[#fff5f9] via-[#fef9fc] to-[#f4f7fe]"
           data-testid="storefront-hero"
         >
           {/* Subtle playful confetti dots */}
           <span
             aria-hidden
-            className="bg-brand-blue/80 pointer-events-none absolute top-10 left-[8%] size-3 rounded-full"
+            className="bg-brand-blue/75 pointer-events-none absolute top-8 left-[6%] size-2.5 rounded-full"
           />
           <span
             aria-hidden
-            className="bg-brand-gold/90 pointer-events-none absolute top-24 right-[10%] size-3.5 rounded-full"
+            className="bg-brand-gold/85 pointer-events-none absolute top-14 right-[8%] size-3 rounded-full"
           />
           <span
             aria-hidden
-            className="bg-brand-green/80 pointer-events-none absolute bottom-12 left-[14%] size-2.5 rounded-full"
+            className="bg-brand-green/70 pointer-events-none absolute bottom-16 left-[12%] size-2 rounded-full"
           />
           <span
             aria-hidden
-            className="bg-brand-berry/75 pointer-events-none absolute right-[18%] bottom-10 size-3 rounded-full"
+            className="bg-brand-berry/70 pointer-events-none absolute right-[14%] bottom-20 size-2.5 rounded-full"
           />
 
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:px-8">
-            <div className="space-y-6 lg:col-span-6">
-              <div className="border-line bg-canvas text-ink-soft inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium">
-                <Sparkles className="text-brand-gold size-3.5 shrink-0" aria-hidden />
-                Digital invitations &amp; live RSVP platform
-              </div>
-              <h1 className="text-ink text-4xl font-medium tracking-tight sm:text-5xl sm:leading-[1.1]">
-                Your special day, beautifully shared.
-              </h1>
-              <p className="text-muted max-w-xl text-base leading-relaxed sm:text-lg">
-                Interactive opening envelopes, framed photo &amp; video collages, live countdowns, Google Maps
-                &amp; Waze directions, and effortless RSVPs — ready for iPhone, Android, and desktop.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a href="#designs" className={buttonClass('primary', 'lg')}>
-                  Browse {samples.length} live designs
-                  <ArrowRight className="size-4" aria-hidden />
-                </a>
-                <a href="#packages" className={buttonClass('secondary', 'lg')}>
-                  See packages
-                </a>
-              </div>
+          <div className="relative mx-auto max-w-5xl px-4 pt-10 pb-12 text-center sm:px-6 sm:pt-12 sm:pb-14 lg:px-8">
+            <div className="border-line/80 text-ink-soft mx-auto mb-3 inline-flex items-center gap-2 rounded-full border bg-white/90 px-3.5 py-1 text-xs font-medium shadow-xs">
+              <Sparkles className="text-brand-gold size-3.5 shrink-0" aria-hidden />
+              Digital invitations &amp; live RSVP platform
             </div>
+            <h1 className="text-ink text-3xl font-medium tracking-tight sm:text-4xl lg:text-5xl">
+              Find a theme for <span className="text-accent">your special day.</span>
+            </h1>
+            <p className="text-muted mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base">
+              Tap any live phone preview to open the envelope, explore the sections, and see your invitation
+              come alive on iPhone, Android, and desktop.
+            </p>
 
-            {/* Live card showcase */}
-            <div className="flex items-center justify-center lg:col-span-6" aria-hidden="true">
-              <div className="relative flex items-end justify-center gap-2 py-4 sm:gap-4">
-                {heroModels.map((item, idx) => {
-                  if (!item) return null;
-                  const center = idx === 1;
-                  return (
-                    <div
-                      key={item.template.slug}
-                      className={cn(
-                        'transition-transform duration-300',
-                        idx === 0 && '-rotate-6 translate-y-4',
-                        center && 'z-10 -translate-y-2',
-                        idx === 2 && 'rotate-6 translate-y-4',
-                      )}
-                    >
-                      <CardThumb model={item.model} width={center ? 168 : 132} envelope />
-                    </div>
-                  );
-                })}
+            {/* Filter + Search Toolbar */}
+            <div className="mt-7 flex flex-col items-center justify-center gap-3">
+              <div className="relative w-full max-w-md">
+                <label htmlFor="storefront-search" className="sr-only">
+                  Search invitation themes
+                </label>
+                <Search
+                  className="text-muted pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2"
+                  aria-hidden
+                />
+                <input
+                  id="storefront-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search themes (e.g. princess, floral, debut)…"
+                  data-testid="storefront-search"
+                  className="border-line-strong text-ink placeholder:text-muted focus:border-accent focus:ring-accent/20 h-11 w-full rounded-full border bg-white pr-10 pl-11 text-sm shadow-xs transition outline-none focus:ring-3"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label="Clear search"
+                    className="text-muted hover:text-ink absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1"
+                  >
+                    <X className="size-4" aria-hidden />
+                  </button>
+                ) : null}
+              </div>
+
+              <div
+                className="flex flex-wrap items-center justify-center gap-2"
+                role="group"
+                aria-label="Filter designs by occasion"
+              >
+                {(['all', 'birthdays', 'weddings', 'family', 'corporate'] as GalleryGroup[]).map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setGroup(key)}
+                    aria-pressed={group === key}
+                    data-testid={`storefront-filter-${key}`}
+                    className={cn(
+                      'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                      group === key
+                        ? 'border-accent bg-accent text-white shadow-xs'
+                        : 'border-line-strong text-ink-soft hover:bg-sunken bg-white/95',
+                    )}
+                  >
+                    {GROUP_LABELS[key]} ({counts[key]})
+                  </button>
+                ))}
               </div>
             </div>
           </div>
+
+          {/* Wavy / Cloud Bottom Edge */}
+          <svg
+            viewBox="0 0 1440 54"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="text-canvas -mb-px block h-8 w-full fill-current sm:h-11"
+          >
+            <path d="M0,32 C80,6 160,4 240,26 C320,46 400,12 480,10 C560,8 640,42 720,30 C800,18 880,6 960,24 C1040,42 1120,10 1200,12 C1280,14 1360,38 1440,22 L1440,54 L0,54 Z" />
+          </svg>
         </section>
 
-        {/* Live Interactive Sample Gallery */}
-        <section id="designs" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-1.5">
-              <p className="text-accent text-xs font-medium tracking-wider uppercase">Live templates</p>
-              <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">Try an interactive sample</h2>
-              <p className="text-muted max-w-xl text-sm sm:text-base">
-                Tap any design to open the real envelope, explore the sections, and see how your guests will
-                experience it.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter designs by occasion">
-              {(['all', 'birthdays', 'weddings', 'family', 'corporate'] as GalleryGroup[]).map((key) => (
+        {/* Dense, Zero-Empty-Space Portrait Phone-Mockup Gallery */}
+        <section
+          id="designs"
+          className="mx-auto max-w-7xl scroll-mt-16 px-4 pt-5 pb-12 sm:px-6 lg:px-8"
+        >
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-ink text-lg font-medium tracking-tight sm:text-xl">
+              {group === 'all' ? 'All live themes' : GROUP_LABELS[group]}
+              <span className="text-muted ml-2 text-sm font-normal">
+                {filtered.length} {filtered.length === 1 ? 'design' : 'designs'}
+              </span>
+            </h2>
+            <div
+              className="border-line inline-flex items-center rounded-full border bg-white p-0.5 shadow-2xs"
+              role="group"
+              aria-label="Sort themes"
+            >
+              {(
+                [
+                  ['featured', 'Featured'],
+                  ['az', 'A–Z'],
+                ] as [SortMode, string][]
+              ).map(([mode, label]) => (
                 <button
-                  key={key}
+                  key={mode}
                   type="button"
-                  onClick={() => setGroup(key)}
-                  aria-pressed={group === key}
-                  data-testid={`storefront-filter-${key}`}
+                  onClick={() => setSort(mode)}
+                  aria-pressed={sort === mode}
+                  data-testid={`storefront-sort-${mode}`}
                   className={cn(
-                    'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
-                    group === key
-                      ? 'border-accent bg-accent text-white'
-                      : 'border-line-strong bg-surface text-ink-soft hover:bg-sunken',
+                    'rounded-full px-3 py-1 text-xs font-medium transition-colors',
+                    sort === mode ? 'bg-accent text-white' : 'text-ink-soft hover:text-ink',
                   )}
                 >
-                  {GROUP_LABELS[key]} ({counts[key]})
+                  {label}
                 </button>
               ))}
             </div>
           </div>
 
-          <div
-            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-            data-testid="storefront-gallery"
-          >
-            {filtered.map(({ template, model }) => (
-              <article
-                key={template.slug}
-                data-testid="storefront-template-card"
-                className="border-line bg-surface shadow-card flex flex-col overflow-hidden rounded-2xl border transition-shadow hover:shadow-md"
-              >
-                <Link
-                  to={`/preview/template/${template.slug}`}
-                  className="bg-sunken/70 flex items-center justify-center px-6 pt-7 pb-5"
-                  aria-hidden="true"
-                  tabIndex={-1}
+          {filtered.length === 0 ? (
+            <div className="border-line bg-surface mx-auto max-w-lg rounded-2xl border px-6 py-10 text-center">
+              <p className="text-ink text-base font-medium">No themes matched “{query}”</p>
+              <p className="text-muted mt-1 text-sm">
+                Try another keyword, switch occasion, or request a custom design built just for your event.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setGroup('all');
+                  }}
+                  className={buttonClass('secondary', 'sm')}
                 >
-                  <CardThumb model={model} width={168} envelope />
-                </Link>
-                <div className="flex flex-1 flex-col gap-3 p-5">
-                  <div className="space-y-1">
-                    <h3 className="text-ink text-lg font-medium">{template.name}</h3>
-                    <p className="text-muted text-sm leading-relaxed">{template.description}</p>
-                  </div>
-                  <div className="mt-auto pt-1">
+                  Clear search
+                </button>
+                <a
+                  href={`mailto:myspecialday.invitation@gmail.com?subject=${encodeURIComponent(customMeta.subject)}`}
+                  className={buttonClass('primary', 'sm')}
+                >
+                  Request custom design
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div
+              className={cn('grid gap-x-4 gap-y-7 sm:gap-x-5 sm:gap-y-8', gridColsClass(totalCards))}
+              data-testid="storefront-gallery"
+            >
+              {filtered.map(({ template, group: itemGroup, model }) => {
+                const pal = template.theme.palette;
+                const mailHref = `mailto:myspecialday.invitation@gmail.com?subject=${encodeURIComponent(
+                  `My Special Day - ${template.name} (${OCCASION_SUBTITLE[itemGroup]})`,
+                )}`;
+                return (
+                  <article
+                    key={template.slug}
+                    data-testid="storefront-template-card"
+                    className="flex flex-col items-center text-center"
+                  >
+                    <h3 className="text-ink line-clamp-1 text-sm font-medium sm:text-[15px]">
+                      {template.name}
+                    </h3>
+                    <p className="text-muted mt-0.5 mb-2.5 text-[11px] font-medium">
+                      {OCCASION_SUBTITLE[itemGroup]}
+                    </p>
+
+                    {/* Portrait phone bezel preview */}
                     <Link
                       to={`/preview/template/${template.slug}`}
-                      className={buttonClass('secondary', 'sm', 'w-full')}
+                      aria-hidden="true"
+                      tabIndex={-1}
+                      className="group relative w-full max-w-[196px] overflow-hidden rounded-[26px] border-[5px] border-[#1f2937] bg-[#1f2937] shadow-md transition-transform duration-200 hover:-translate-y-1 hover:shadow-lg"
                     >
-                      Open live sample
-                      <ArrowRight className="size-3.5" aria-hidden />
+                      <div
+                        className="relative flex aspect-[9/16] w-full flex-col items-center justify-between overflow-hidden rounded-[21px] px-2 pt-4 pb-3"
+                        style={{
+                          background: `linear-gradient(180deg, ${pal.background} 0%, ${pal.secondary} 100%)`,
+                        }}
+                      >
+                        {/* Dynamic Island notch */}
+                        <span
+                          aria-hidden
+                          className="absolute top-1.5 left-1/2 h-3 w-12 -translate-x-1/2 rounded-full bg-[#1f2937]"
+                        />
+
+                        <span
+                          className="mt-2.5 max-w-full truncate rounded-full px-2.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase shadow-2xs"
+                          style={{
+                            color: contrastInk(pal.surface),
+                            backgroundColor: pal.surface,
+                          }}
+                        >
+                          Tap to open
+                        </span>
+
+                        <div className="my-auto flex w-full items-center justify-center py-1 transition-transform duration-200 group-hover:scale-[1.03]">
+                          <CardThumb model={model} width={132} envelope />
+                        </div>
+
+                        <div className="flex w-full items-center justify-center gap-1.5 px-1">
+                          <span
+                            className="h-1.5 flex-1 rounded-full opacity-55"
+                            style={{ backgroundColor: pal.primary }}
+                          />
+                          <span
+                            className="h-4 rounded-full px-2.5 text-[8px] leading-4 font-semibold"
+                            style={{
+                              backgroundColor: safePillColors(pal.primary).bg,
+                              color: safePillColors(pal.primary).fg,
+                            }}
+                          >
+                            RSVP
+                          </span>
+                          <span
+                            className="h-1.5 flex-1 rounded-full opacity-40"
+                            style={{ backgroundColor: pal.accent }}
+                          />
+                        </div>
+                      </div>
                     </Link>
+
+                    {/* Side-by-side compact pill actions */}
+                    <div className="mt-3 grid w-full max-w-[196px] grid-cols-2 gap-2">
+                      <Link
+                        to={`/preview/template/${template.slug}`}
+                        className={buttonClass('secondary', 'sm', 'min-h-9 rounded-full px-2 text-xs')}
+                      >
+                        Preview
+                      </Link>
+                      <a
+                        href={mailHref}
+                        className={buttonClass('primary', 'sm', 'min-h-9 rounded-full px-2 text-xs')}
+                      >
+                        Inquire
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+
+              {/* Occasion-adaptive Custom Theme card fills the trailing slot cleanly */}
+              <article
+                data-testid="storefront-custom-card"
+                className={cn(
+                  'flex flex-col items-center text-center',
+                  totalCards % 2 === 1 && 'col-span-2 sm:col-span-1',
+                )}
+              >
+                <h3 className="text-ink line-clamp-1 text-sm font-medium sm:text-[15px]">
+                  {customMeta.title}
+                </h3>
+                <p className="text-muted mt-0.5 mb-2.5 text-[11px] font-medium">{customMeta.subtitle}</p>
+
+                <a
+                  href={`mailto:myspecialday.invitation@gmail.com?subject=${encodeURIComponent(customMeta.subject)}`}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  className={cn(
+                    'group relative w-full overflow-hidden rounded-[26px] border-[5px] border-[#1f2937] bg-[#1f2937] shadow-md transition-transform duration-200 hover:-translate-y-1 hover:shadow-lg',
+                    totalCards % 2 === 1 ? 'max-w-full sm:max-w-[196px]' : 'max-w-[196px]',
+                  )}
+                >
+                  <div
+                    className={cn(
+                      'relative flex w-full items-center justify-center overflow-hidden rounded-[21px] bg-gradient-to-b from-[#fff5f9] via-[#fef8ee] to-[#edf4ff] px-4 pt-5 pb-4 text-center',
+                      totalCards % 2 === 1
+                        ? 'flex-row gap-4 py-5 sm:aspect-[9/16] sm:flex-col sm:gap-0 sm:pt-5 sm:pb-4'
+                        : 'aspect-[9/16] flex-col',
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'absolute top-1.5 left-1/2 h-3 w-12 -translate-x-1/2 rounded-full bg-[#1f2937]',
+                        totalCards % 2 === 1 && 'hidden sm:block',
+                      )}
+                    />
+                    <div
+                      className={cn(
+                        'border-accent/40 text-accent inline-flex size-12 shrink-0 items-center justify-center rounded-2xl border bg-white/90 shadow-xs transition-transform duration-200 group-hover:scale-105',
+                        totalCards % 2 === 1 ? 'sm:mb-3' : 'mb-3',
+                      )}
+                    >
+                      <WandSparkles className="size-6" aria-hidden />
+                    </div>
+                    <div className={cn(totalCards % 2 === 1 && 'text-left sm:text-center')}>
+                      <p className="text-ink text-xs leading-snug font-semibold">Have a motif in mind?</p>
+                      <p className="text-muted mt-1 text-[10px] leading-relaxed">
+                        We&apos;ll craft colors, artwork, music, and sections around your story.
+                      </p>
+                      <span className="bg-accent mt-2.5 inline-block rounded-full px-3 py-1 text-[9px] font-semibold tracking-wide text-white uppercase sm:mt-3">
+                        Custom made
+                      </span>
+                    </div>
                   </div>
+                </a>
+
+                <div
+                  className={cn(
+                    'mt-3 w-full',
+                    totalCards % 2 === 1 ? 'max-w-full sm:max-w-[196px]' : 'max-w-[196px]',
+                  )}
+                >
+                  <a
+                    href={`mailto:myspecialday.invitation@gmail.com?subject=${encodeURIComponent(customMeta.subject)}`}
+                    className={buttonClass('primary', 'sm', 'min-h-9 w-full rounded-full px-3 text-xs')}
+                  >
+                    Request custom
+                    <ArrowRight className="size-3.5" aria-hidden />
+                  </a>
                 </div>
               </article>
-            ))}
-          </div>
+            </div>
+          )}
         </section>
 
-        {/* Features */}
-        <section id="features" className="border-line bg-surface scroll-mt-20 border-y">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-            <div className="mb-10 max-w-2xl space-y-1.5">
-              <p className="text-accent text-xs font-medium tracking-wider uppercase">What’s included</p>
-              <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">
-                Built for joyful Filipino celebrations
-              </h2>
-              <p className="text-muted text-sm sm:text-base">
-                More than a static image — every invitation works beautifully in Messenger, Viber, WhatsApp,
-                and mobile browsers.
+        {/* Compact "What's inside every invitation" */}
+        <section id="features" className="border-line bg-surface scroll-mt-16 border-y">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div className="mb-7 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-accent text-xs font-medium tracking-wider uppercase">
+                  What&apos;s inside every invitation
+                </p>
+                <h2 className="text-ink mt-1 text-2xl font-medium tracking-tight">
+                  Built for joyful Filipino celebrations
+                </h2>
+              </div>
+              <p className="text-muted max-w-md text-xs sm:text-right sm:text-sm">
+                Works smoothly inside Facebook Messenger, Viber, WhatsApp, and every mobile browser.
               </p>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map((f) => (
-                <div key={f.title} className="border-line bg-canvas space-y-3 rounded-2xl border p-6">
-                  <div className={cn('inline-flex size-10 items-center justify-center rounded-xl', f.tone)}>
-                    <f.icon className="size-5" aria-hidden />
+                <div
+                  key={f.title}
+                  className="border-line bg-canvas flex items-start gap-3.5 rounded-2xl border p-4"
+                >
+                  <div
+                    className={cn(
+                      'inline-flex size-9 shrink-0 items-center justify-center rounded-xl',
+                      f.tone,
+                    )}
+                  >
+                    <f.icon className="size-4" aria-hidden />
                   </div>
-                  <h3 className="text-ink text-base font-medium">{f.title}</h3>
-                  <p className="text-muted text-sm leading-relaxed">{f.body}</p>
+                  <div className="min-w-0">
+                    <h3 className="text-ink text-sm font-medium">{f.title}</h3>
+                    <p className="text-muted mt-0.5 text-xs leading-relaxed">{f.body}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Packages */}
-        <section id="packages" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-2xl space-y-1.5">
+        {/* Compact Packages */}
+        <section id="packages" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-12 sm:px-6 lg:px-8">
+          <div className="mb-7 max-w-2xl space-y-1">
             <p className="text-accent text-xs font-medium tracking-wider uppercase">Packages</p>
-            <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">
+            <h2 className="text-ink text-2xl font-medium tracking-tight">
               Simple options for every occasion
             </h2>
-            <p className="text-muted text-sm sm:text-base">
+            <p className="text-muted text-sm">
               Pick the package that fits your celebration — message us for custom quotes and turnaround times.
             </p>
           </div>
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-5 lg:grid-cols-3">
             {PACKAGES.map((pkg) => (
               <div
                 key={pkg.name}
                 className={cn(
-                  'bg-surface flex flex-col rounded-2xl border p-6',
+                  'bg-surface flex flex-col rounded-2xl border p-5',
                   pkg.highlight ? 'border-accent shadow-card ring-accent/15 ring-2' : 'border-line',
                 )}
               >
-                <div className="mb-4 space-y-1.5">
+                <div className="mb-3 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-ink text-xl font-medium">{pkg.name}</h3>
+                    <h3 className="text-ink text-lg font-medium">{pkg.name}</h3>
                     {pkg.badge ? (
-                      <span className="bg-accent-soft text-accent-ink rounded-full px-3 py-1 text-xs font-medium">
+                      <span className="bg-accent-soft text-accent-ink rounded-full px-2.5 py-0.5 text-[11px] font-medium">
                         {pkg.badge}
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-muted text-sm">{pkg.tagline}</p>
+                  <p className="text-muted text-xs">{pkg.tagline}</p>
                 </div>
-                <ul className="mb-6 flex-1 space-y-2.5 text-sm">
+                <ul className="mb-5 flex-1 space-y-2 text-sm">
                   {pkg.items.map((item) => (
-                    <li key={item} className="text-ink-soft flex items-start gap-2.5">
+                    <li key={item} className="text-ink-soft flex items-start gap-2">
                       <Check className="text-success mt-0.5 size-4 shrink-0" aria-hidden />
                       <span>{item}</span>
                     </li>
@@ -427,7 +732,7 @@ export function StorefrontPage() {
 
       {/* Footer */}
       <footer className="border-line bg-surface border-t">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-7 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex flex-col items-center gap-1 sm:items-start">
             <Logo size={26} />
             <p className="text-muted text-xs">Your special day, beautifully shared.</p>

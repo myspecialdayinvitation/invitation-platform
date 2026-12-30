@@ -549,8 +549,10 @@ function resolvePageDecor(
   kind: PageDecor,
   ornament: OrnamentKey,
   accents: CardAccent[],
+  occasion?: 'birthdays' | 'weddings' | 'family' | 'corporate',
 ): ResolvedPageDecor {
   if (kind !== 'auto') return kind;
+  if (occasion === 'corporate') return 'none';
   if (accents.includes('clouds-bows') || ornament === 'clouds') return 'clouds';
   if (accents.includes('stars-moon') || ornament === 'stars') return 'stars';
   if (accents.includes('balloons')) return 'balloons';
@@ -558,6 +560,16 @@ function resolvePageDecor(
   if (accents.includes('butterflies')) return 'butterflies';
   if (accents.includes('confetti-burst') || ornament === 'confetti') return 'confetti';
   if (ornament === 'crown') return 'clouds';
+  if (occasion === 'weddings') {
+    return ornament === 'none' || ornament === 'grid' || ornament === 'hairline' || ornament === 'deco'
+      ? 'none'
+      : 'florals';
+  }
+  if (occasion === 'family') {
+    if (ornament === 'leaf' || ornament === 'twine' || ornament === 'monstera') return 'florals';
+    if (ornament === 'capiz') return 'stars';
+    return 'none';
+  }
   return 'none';
 }
 
@@ -662,12 +674,14 @@ export function PageMarginDecor({
   kind,
   fallbackOrnament,
   fallbackAccents,
+  occasion,
 }: {
   kind: PageDecor;
   fallbackOrnament: OrnamentKey;
   fallbackAccents: CardAccent[];
+  occasion?: 'birthdays' | 'weddings' | 'family' | 'corporate';
 }) {
-  const resolved = resolvePageDecor(kind, fallbackOrnament, fallbackAccents);
+  const resolved = resolvePageDecor(kind, fallbackOrnament, fallbackAccents, occasion);
   if (resolved === 'none') return null;
   return (
     <div className="sc-page-decor" data-decor={resolved} data-testid="page-margin-decor" aria-hidden="true">

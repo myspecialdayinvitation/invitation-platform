@@ -120,6 +120,34 @@ function useMusic(
   );
 }
 
+export type OccasionGroup = 'birthdays' | 'weddings' | 'family' | 'corporate';
+
+function resolveOccasion(model: RenderModel): OccasionGroup {
+  const g = (model.invitation.categoryGroup ?? '').toLowerCase();
+  if (g === 'birthdays' || g === 'birthday') return 'birthdays';
+  if (g === 'weddings' || g === 'wedding') return 'weddings';
+  if (g === 'corporate' || g === 'academic') return 'corporate';
+  if (g === 'family' || g === 'religious' || g === 'other') return 'family';
+
+  const label = `${model.event.event_label ?? ''} ${model.invitation.title ?? ''}`.toLowerCase();
+  if (/birthday|turning|debut|18th|bday|first year|onederful/.test(label)) return 'birthdays';
+  if (/wedding|nuptial|bridal|engagement|anniversary/.test(label)) return 'weddings';
+  if (/corporate|summit|conference|seminar|company|award|recognition|graduation/.test(label)) {
+    return 'corporate';
+  }
+  if (/baptism|christening|shower|gender|communion|reunion|thanksgiving|fiesta/.test(label)) {
+    return 'family';
+  }
+
+  const orn = model.theme.options.ornament;
+  if (orn === 'confetti' || orn === 'crown' || orn === 'stars') return 'birthdays';
+  if (orn === 'floral' || orn === 'emerald' || orn === 'classic' || orn === 'hairline' || orn === 'leaf') {
+    return 'weddings';
+  }
+  if (orn === 'grid' || orn === 'none') return 'corporate';
+  return 'family';
+}
+
 // ---------------------------------------------------------------------------
 // Renderer
 // ---------------------------------------------------------------------------
@@ -134,6 +162,7 @@ export function InvitationRenderer({
   wishes,
 }: InvitationRendererProps) {
   const theme = model.theme;
+  const occasion = useMemo(() => resolveOccasion(model), [model]);
   const openingStyle = theme.options.opening;
   const stationery = openingStyle === 'stationery';
   const layout = stationery ? 'stationery' : 'classic';
@@ -317,11 +346,12 @@ export function InvitationRenderer({
           onOpened={() => setEnvelopeOpen(true)}
         />
         {!sealed ? (
-          <div className="sc-page">
+          <div className="sc-page" data-occasion={occasion}>
             <PageMarginDecor
               kind={theme.options.pageDecor ?? 'auto'}
               fallbackOrnament={theme.options.ornament}
               fallbackAccents={theme.options.cardAccents ?? []}
+              occasion={occasion}
             />
             <div className="sc-blocks">
               {empty ? <FallbackCard /> : null}
@@ -359,6 +389,7 @@ export function InvitationRenderer({
         data-testid="invitation"
         data-mode={mode}
         data-layout={layout}
+        data-occasion={occasion}
         data-anim={theme.animation_level}
         data-motion={motion}
         data-ornament={stationery ? 'none' : theme.options.ornament}
