@@ -5,44 +5,47 @@
   --font-sans: 'Google Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Google Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Brand colours (docs/brand.md) */
-  --color-brand-plum: #5b2a4e;
-  --color-brand-blush: #f3c6d3;
-  --color-brand-gold: #c9a24a;
+  /* Brand colours (Google Confetti playful palette) */
+  --color-brand-plum: #202124;
+  --color-brand-blush: #fad2e1;
+  --color-brand-gold: #fbbc04;
+  --color-brand-berry: #e84a7f;
+  --color-brand-blue: #4285f4;
+  --color-brand-green: #34a853;
 
-  /* Warm neutral foundation */
-  --color-canvas: #fbf8f5;
+  /* Crisp Google-inspired neutral foundation */
+  --color-canvas: #f8f9fa;
   --color-surface: #ffffff;
-  --color-sunken: #f5f0eb;
-  --color-line: #ebe4dd; /* hairlines */
-  --color-line-strong: #d8cec5; /* control borders */
-  --color-ink: #2a2027;
-  --color-ink-soft: #4b4048;
-  --color-muted: #6c6068; /* 5.9:1 on canvas */
+  --color-sunken: #f1f3f4;
+  --color-line: #e8eaed; /* hairlines */
+  --color-line-strong: #dadce0; /* control borders */
+  --color-ink: #202124;
+  --color-ink-soft: #3c4043;
+  --color-muted: #5f6368; /* 5.7:1 on canvas */
 
-  /* Primary: deep plum, with blush and gold used sparingly */
-  --color-accent: #5b2a4e;
-  --color-accent-hover: #4a2140;
-  --color-accent-soft: #f7eef3;
-  --color-accent-ink: #4a2140;
-  --color-blush: #f3c6d3;
-  --color-blush-soft: #fbeef2;
-  --color-gold: #8a6a24; /* gold for text/icons: 4.9:1 on white */
-  --color-gold-soft: #f7f0de;
+  /* Primary: accessible Ribbon Berry, with playful confetti accents */
+  --color-accent: #c8285e; /* 5.6:1 with white text */
+  --color-accent-hover: #a91e4d;
+  --color-accent-soft: #fce8ef;
+  --color-accent-ink: #9c1b47;
+  --color-blush: #fad2e1;
+  --color-blush-soft: #fce8ef;
+  --color-gold: #8f5e00; /* 5.6:1 on white */
+  --color-gold-soft: #fef7e0;
 
-  --color-success: #2e6b4c;
-  --color-success-soft: #e9f3ed;
-  --color-warning: #87570f;
-  --color-warning-soft: #fbf2df;
-  --color-danger: #a3352a;
-  --color-danger-soft: #fbebe8;
+  --color-success: #137333; /* Google accessible green */
+  --color-success-soft: #e6f4ea;
+  --color-warning: #8f5e00;
+  --color-warning-soft: #fef7e0;
+  --color-danger: #c5221f; /* Google accessible red */
+  --color-danger-soft: #fce8e6;
 
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
 
   /* Flat by default: hairline borders do the work, shadows only for overlays. */
-  --shadow-card: 0 1px 2px rgb(42 32 39 / 0.03);
-  --shadow-pop: 0 16px 40px -16px rgb(42 32 39 / 0.28), 0 2px 6px rgb(42 32 39 / 0.06);
+  --shadow-card: 0 1px 2px rgb(32 33 36 / 0.04);
+  --shadow-pop: 0 16px 40px -16px rgb(32 33 36 / 0.24), 0 2px 6px rgb(32 33 36 / 0.06);
 }
 
 @layer base {
@@ -72,7 +75,7 @@
     }
   }
   dialog::backdrop {
-    background: rgb(42 32 39 / 0.4);
+    background: rgb(32 33 36 / 0.4);
   }
 }
 

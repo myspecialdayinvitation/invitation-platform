@@ -17,10 +17,10 @@ export const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 
 /** md/lg/icon meet the 44 px touch target; sm grows to 44 px on touch screens. */
 export const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: 'h-9 pointer-coarse:h-11 px-3.5 text-sm gap-1.5 rounded-lg',
-  md: 'h-11 px-5 text-[0.9375rem] gap-2 rounded-lg',
-  lg: 'h-12 px-6 text-base gap-2 rounded-xl',
-  icon: 'h-11 w-11 rounded-lg',
+  sm: 'h-9 pointer-coarse:h-11 px-4 text-sm gap-1.5 rounded-full',
+  md: 'h-11 px-5 text-[0.9375rem] gap-2 rounded-full',
+  lg: 'h-12 px-6 text-base gap-2 rounded-full',
+  icon: 'h-11 w-11 rounded-full',
 };
 
 /** Button look for links (`<Link className={buttonClass('secondary', 'sm')}>`). */

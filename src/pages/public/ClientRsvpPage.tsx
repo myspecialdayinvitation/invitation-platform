@@ -207,6 +207,12 @@ export function ClientRsvpPage() {
   return (
     <div className="bg-canvas text-ink min-h-dvh">
       <header className="border-line bg-canvas/95 sticky top-0 z-20 border-b backdrop-blur">
+        <div aria-hidden className="grid h-[3px] w-full grid-cols-4">
+          <span className="bg-brand-berry" />
+          <span className="bg-brand-gold" />
+          <span className="bg-brand-green" />
+          <span className="bg-brand-blue" />
+        </div>
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
           <Logo size={30} />
           {payload ? (

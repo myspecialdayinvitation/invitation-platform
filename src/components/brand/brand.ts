@@ -1,9 +1,14 @@
-/** Brand constants (docs/brand.md). */
+/** Brand constants (Google Confetti playful palette). */
 export const BRAND = {
   name: 'My Special Day',
-  plum: '#5B2A4E',
-  blush: '#F3C6D3',
-  gold: '#C9A24A',
-  paper: '#FFFDF9',
-  canvas: '#FBF8F5',
+  plum: '#202124', // Google Ink (kept as `plum` alias for backwards compatibility)
+  ink: '#202124',
+  blush: '#FAD2E1',
+  gold: '#FBBC04',
+  berry: '#E84A7F',
+  blue: '#4285F4',
+  yellow: '#FBBC04',
+  green: '#34A853',
+  paper: '#FFFFFF',
+  canvas: '#F8F9FA',
 } as const;

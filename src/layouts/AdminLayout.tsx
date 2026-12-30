@@ -162,9 +162,21 @@ function CreateButton({ className }: { className?: string }) {
   );
 }
 
+function BrandStripe() {
+  return (
+    <div aria-hidden className="grid h-[3px] w-full grid-cols-4">
+      <span className="bg-brand-berry" />
+      <span className="bg-brand-gold" />
+      <span className="bg-brand-green" />
+      <span className="bg-brand-blue" />
+    </div>
+  );
+}
+
 function DesktopHeader({ section }: { section: NavSection }) {
   return (
     <header className="border-line bg-canvas sticky top-0 z-30 hidden border-b lg:block">
+      <BrandStripe />
       <div className="mx-auto flex h-18 max-w-[1200px] items-center gap-8 px-8">
         <Link to="/admin" aria-label="My Special Day - Home" className="flex rounded-lg">
           <Logo size={34} />
@@ -209,11 +221,14 @@ function DesktopHeader({ section }: { section: NavSection }) {
 
 function MobileHeader() {
   return (
-    <header className="border-line bg-canvas sticky top-0 z-30 flex h-14 items-center justify-between border-b pr-2 pl-4 lg:hidden">
-      <Link to="/admin" aria-label="My Special Day - Home" className="flex rounded-lg">
-        <Logo size={28} />
-      </Link>
-      <NotificationBell className="size-11 rounded-full" />
+    <header className="border-line bg-canvas sticky top-0 z-30 border-b lg:hidden">
+      <BrandStripe />
+      <div className="flex h-14 items-center justify-between pr-2 pl-4">
+        <Link to="/admin" aria-label="My Special Day - Home" className="flex rounded-lg">
+          <Logo size={28} />
+        </Link>
+        <NotificationBell className="size-11 rounded-full" />
+      </div>
     </header>
   );
 }
