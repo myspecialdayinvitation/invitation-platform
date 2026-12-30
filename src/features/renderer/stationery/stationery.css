@@ -1544,6 +1544,7 @@
   font-family: var(--inv-font-ui);
   font-size: 0.92rem;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition: filter 150ms ease, transform 150ms ease;
 }

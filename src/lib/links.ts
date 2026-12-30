@@ -136,6 +136,14 @@ export function publicInvitationUrl(slug: string): string {
   return `${PUBLIC_SITE_ORIGIN}${import.meta.env.BASE_URL.replace(/\/$/, '')}/invite/${slug}`;
 }
 
+export function localClientRsvpPath(token: string): string {
+  return `/client/${encodeURIComponent(token)}`;
+}
+
+export function clientRsvpUrl(token: string): string {
+  return `${PUBLIC_SITE_ORIGIN}${import.meta.env.BASE_URL.replace(/\/$/, '')}${localClientRsvpPath(token)}`;
+}
+
 /**
  * Turns a Facebook username, @handle, m.me/..., messenger.com/t/... or
  * facebook.com/... URL into a clean https://m.me/<handle> link.

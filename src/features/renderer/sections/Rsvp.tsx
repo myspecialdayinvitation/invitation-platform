@@ -635,15 +635,20 @@ function MessengerRsvpOption({
     if (values.message.trim()) lines.push(`Message: ${values.message.trim()}`);
     return lines.join('\n');
   };
-  const openMessenger = async () => {
+  const copyMessage = () => {
     try {
-      await navigator.clipboard.writeText(buildMessage());
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 3500);
+      void navigator.clipboard?.writeText(buildMessage()).then(
+        () => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 3500);
+        },
+        () => {
+          /* clipboard blocked */
+        },
+      );
     } catch {
       /* clipboard blocked */
     }
-    window.open(url, '_blank', 'noopener,noreferrer');
   };
   return (
     <div className="inv-rsvp__alt" data-testid="rsvp-messenger">
@@ -651,15 +656,17 @@ function MessengerRsvpOption({
       <p className="inv-rsvp__alt-note">
         {note || 'Not sure how to fill out the form? Tap below to confirm on Facebook Messenger.'}
       </p>
-      <button
-        type="button"
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
         className="inv-rsvp__messenger-btn"
         data-testid="rsvp-messenger-btn"
-        onClick={() => void openMessenger()}
+        onClick={copyMessage}
       >
         <MessageCircle size={18} aria-hidden="true" />
         <span>Confirm via Messenger</span>
-      </button>
+      </a>
       {copied ? (
         <p className="inv-rsvp__copied" role="status">
           RSVP message copied — paste and send in Messenger.

@@ -1,8 +1,10 @@
-import { ArrowDown, ArrowUp, Info, MessageCircle, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDown, ArrowUp, Info, KeyRound, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Feedback';
 import { SelectField, TextAreaField, TextField } from '@/components/ui/Field';
 import { DEFAULT_PRIVACY_NOTICE } from '@/features/rsvp/model';
+import { ClientShareDialog } from '@/features/guests/ClientShareDialog';
 import { MoreOptions } from '@/components/ui/MoreOptions';
 import { Toggle } from '@/components/ui/Toggle';
 import { normalizeMessengerUrl } from '@/lib/links';
@@ -30,6 +32,8 @@ export function RsvpStep({
   onAddRsvpSection,
   rsvpContent,
   onRsvpContentChange,
+  invitationId,
+  eventTitle,
 }: {
   rsvp: RsvpSettings;
   timeZone: string;
@@ -39,7 +43,10 @@ export function RsvpStep({
   onAddRsvpSection: () => void;
   rsvpContent?: Record<string, unknown>;
   onRsvpContentChange?: (patch: Record<string, unknown>) => void;
+  invitationId?: string;
+  eventTitle?: string;
 }) {
+  const [clientShareOpen, setClientShareOpen] = useState(false);
   const set = (patch: Partial<RsvpSettings>) => onChange((r) => ({ ...r, ...patch }));
   const messengerEnabled = !!rsvpContent?.messengerEnabled;
   const messengerHandle = typeof rsvpContent?.messengerHandle === 'string' ? rsvpContent.messengerHandle : '';
@@ -408,6 +415,35 @@ export function RsvpStep({
               />
             </div>
           ) : null}
+        </Card>
+      ) : null}
+
+      {invitationId ? (
+        <Card className="flex flex-wrap items-center justify-between gap-4 p-6" data-testid="rsvp-client-share-card">
+          <div className="flex min-w-0 items-start gap-3">
+            <KeyRound className="text-accent mt-0.5 size-5 shrink-0" aria-hidden />
+            <div>
+              <h3 className="text-lg font-medium">Share live RSVPs with your client</h3>
+              <p className="text-muted text-sm">
+                Create a private, PIN-protected link so your client can track confirmations, export to Excel,
+                add Messenger replies, and check guests in — without a login account.
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            icon={<KeyRound className="size-4" />}
+            onClick={() => setClientShareOpen(true)}
+          >
+            Manage client link
+          </Button>
+          <ClientShareDialog
+            open={clientShareOpen}
+            onClose={() => setClientShareOpen(false)}
+            invitationId={invitationId}
+            eventTitle={eventTitle ?? ''}
+          />
         </Card>
       ) : null}
     </div>

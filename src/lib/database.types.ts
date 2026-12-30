@@ -88,6 +88,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      client_rsvp_shares: {
+        Row: {
+          allow_check_in: boolean;
+          allow_manual_rsvp: boolean;
+          created_at: string;
+          enabled: boolean;
+          invitation_id: string;
+          last_accessed_at: string | null;
+          pin_hash: string;
+          token: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allow_check_in?: boolean;
+          allow_manual_rsvp?: boolean;
+          created_at?: string;
+          enabled?: boolean;
+          invitation_id: string;
+          last_accessed_at?: string | null;
+          pin_hash: string;
+          token: string;
+          updated_at?: string;
+        };
+        Update: {
+          allow_check_in?: boolean;
+          allow_manual_rsvp?: boolean;
+          created_at?: string;
+          enabled?: boolean;
+          invitation_id?: string;
+          last_accessed_at?: string | null;
+          pin_hash?: string;
+          token?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_rsvp_shares_invitation_id_fkey';
+            columns: ['invitation_id'];
+            isOneToOne: true;
+            referencedRelation: 'invitations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       event_categories: {
         Row: {
           created_at: string;
@@ -1130,11 +1175,45 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      _client_rsvp_payload: {
+        Args: { p_allow_check_in: boolean; p_allow_manual: boolean; p_invitation_id: string };
+        Returns: Json;
+      };
+      admin_revoke_client_rsvp_share: { Args: { p_invitation_id: string }; Returns: undefined };
+      admin_upsert_client_rsvp_share: {
+        Args: {
+          p_allow_check_in?: boolean;
+          p_allow_manual_rsvp?: boolean;
+          p_invitation_id: string;
+          p_pin?: string;
+          p_regenerate_token?: boolean;
+        };
+        Returns: Json;
+      };
       backup_remap_column: {
         Args: { p_col: string; p_map: Json; p_null_missing: boolean; p_rows: Json };
         Returns: Json;
       };
       clear_test_rsvps: { Args: { p_invitation_id: string }; Returns: number };
+      client_rsvp_check_in: {
+        Args: { p_checked_in: boolean; p_count?: number; p_guest_id: string; p_pin: string; p_token: string };
+        Returns: Json;
+      };
+      client_rsvp_meta: { Args: { p_token: string }; Returns: Json };
+      client_rsvp_record_manual: {
+        Args: {
+          p_attendance: string;
+          p_attendee_count?: number;
+          p_dietary?: string;
+          p_message?: string;
+          p_name: string;
+          p_phone?: string;
+          p_pin: string;
+          p_token: string;
+        };
+        Returns: Json;
+      };
+      client_rsvp_unlock: { Args: { p_pin: string; p_token: string }; Returns: Json };
       dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json };
       duplicate_invitation: { Args: { new_slug: string; src: string }; Returns: string };
       erase_guest_data: { Args: { p_guest_id?: string; p_response_id?: string }; Returns: Json };

@@ -540,6 +540,8 @@ function WizardEditor({ initial, initialGroup }: { initial: InvitationDraft; ini
               timeZone={draft.event.time_zone}
               hasRsvpSection={draft.sections.some((s) => s.type === 'rsvp')}
               errors={validation.rsvp}
+              invitationId={draft.invitation.id}
+              eventTitle={draft.invitation.title}
               rsvpContent={draft.sections.find((s) => s.type === 'rsvp')?.content ?? {}}
               onRsvpContentChange={(patch) =>
                 update((d) => ({

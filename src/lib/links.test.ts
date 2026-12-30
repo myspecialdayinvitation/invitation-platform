@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   appleMapsUrl,
+  clientRsvpUrl,
   googleDirectionsUrl,
   isShortMapsLink,
+  localClientRsvpPath,
   parseLatLngFromMapsUrl,
   parseVideoUrl,
   wazeUrl,
@@ -67,5 +69,12 @@ describe('parseVideoUrl', () => {
     expect(parseVideoUrl('https://vimeo.com/123456789/abcdef12')?.embedUrl).toContain('h=abcdef12');
     expect(parseVideoUrl('https://example.com/video.mp4')).toBeNull();
     expect(parseVideoUrl('not a url')).toBeNull();
+  });
+});
+
+describe('clientRsvpUrl', () => {
+  it('builds encoded client RSVP paths and public URLs', () => {
+    expect(localClientRsvpPath('abc123def456')).toBe('/client/abc123def456');
+    expect(clientRsvpUrl('abc123def456')).toBe('https://myspecialdayinvitation.github.io/client/abc123def456');
   });
 });

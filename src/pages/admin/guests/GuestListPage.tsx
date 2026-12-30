@@ -6,6 +6,7 @@ import {
   Download,
   ExternalLink,
   FileUp,
+  KeyRound,
   Pencil,
   Plus,
   Search,
@@ -39,6 +40,7 @@ import { publicInvitationUrl } from '@/lib/links';
 import { cn, formatDateTime, relativeTime } from '@/lib/utils';
 import { rsvpFromRow, type RsvpSettings } from '@/features/invitations/model';
 import { guestLink } from '@/features/guests/codes';
+import { ClientShareDialog } from '@/features/guests/ClientShareDialog';
 import { CsvImportDialog } from '@/features/guests/CsvImportDialog';
 import { exportGuestsCsv, exportResponsesCsv } from '@/features/guests/exports';
 import { GuestFormDialog, ManualRsvpDialog } from '@/features/guests/GuestDialogs';
@@ -75,6 +77,7 @@ export function GuestListPage() {
   const settings = useAsync(() => fetchSettings(invitationId), [invitationId]);
   const guests = useAsync(() => listGuests(invitationId), [invitationId]);
   const [nonce, setNonce] = useState(0);
+  const [clientShareOpen, setClientShareOpen] = useState(false);
   const responses = useAsync(
     () => (tab === 'responses' ? listResponses(invitationId) : Promise.resolve(null)),
     [invitationId, tab, nonce],
@@ -119,6 +122,14 @@ export function GuestListPage() {
         actions={
           inv ? (
             <>
+              <Button
+                variant="secondary"
+                icon={<KeyRound className="size-4" />}
+                onClick={() => setClientShareOpen(true)}
+                data-testid="open-client-share"
+              >
+                Client link
+              </Button>
               <Link
                 to={`/admin/guests/${invitationId}/check-in`}
                 className="border-line-strong bg-surface hover:bg-sunken inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-sm"
@@ -202,6 +213,15 @@ export function GuestListPage() {
         ) : (
           <Skeleton className="h-64" />
         )
+      ) : null}
+
+      {inv ? (
+        <ClientShareDialog
+          open={clientShareOpen}
+          onClose={() => setClientShareOpen(false)}
+          invitationId={invitationId}
+          eventTitle={inv.title}
+        />
       ) : null}
     </>
   );

@@ -584,7 +584,11 @@ describe('stationery (card & envelope) layout', () => {
       }),
     ]);
     render(<InvitationRenderer model={m} mode="preview" skipOpening />);
-    expect(screen.getByTestId('rsvp-messenger-btn')).toBeInTheDocument();
+    const link = screen.getByTestId('rsvp-messenger-btn');
+    expect(link).toBeInTheDocument();
+    expect(link.tagName).toBe('A');
+    expect(link).toHaveAttribute('href', 'https://m.me/anna.santos');
+    expect(link).toHaveAttribute('target', '_blank');
     expect(screen.getByText('Message Mommy Anna instead!')).toBeInTheDocument();
   });
 });

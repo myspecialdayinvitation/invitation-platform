@@ -44,6 +44,11 @@ const pageRoutes: RouteObject[] = [
     lazy: lazyPage(() => import('@/pages/public/TemplateSamplePage'), 'default'),
     errorElement: <RouteError />,
   },
+  {
+    path: '/client/:token',
+    lazy: lazyPage(() => import('@/pages/public/ClientRsvpPage'), 'ClientRsvpPage'),
+    errorElement: <RouteError />,
+  },
   { path: '/admin/login', lazy: lazyPage(() => import('@/pages/auth/LoginPage'), 'LoginPage') },
   {
     path: '/admin/forgot-password',
