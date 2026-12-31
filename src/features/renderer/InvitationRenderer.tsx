@@ -113,10 +113,13 @@ function useMusic(
 
   const toggle = useCallback(() => getPlayer().toggle(), [getPlayer]);
   const start = useCallback(() => getPlayer().start(), [getPlayer]);
+  const stop = useCallback(() => {
+    playerRef.current?.stop();
+  }, []);
   const playOnOpen = !!content && content.playOnOpen !== false;
   return useMemo(
-    () => ({ available, playing, playOnOpen, toggle, start }),
-    [available, playing, playOnOpen, toggle, start],
+    () => ({ available, playing, playOnOpen, toggle, start, stop }),
+    [available, playing, playOnOpen, toggle, start, stop],
   );
 }
 

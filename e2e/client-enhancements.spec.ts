@@ -45,7 +45,7 @@ test.describe('client-perspective enhancements', () => {
       slug: 'e2e-client-invite',
       title: "Amara's 1st Birthday",
       status: 'published',
-      sections: ['cover', 'hero', 'countdown', 'celebrant', 'gallery', 'event_details', 'rsvp', 'footer'],
+      sections: ['cover', 'hero', 'countdown', 'celebrant', 'gallery', 'event_details', 'rsvp', 'music', 'footer'],
     });
 
     // Enable scattered clouds on Page 2, enrich Celebrant, populate framed Collage + video, enable Messenger RSVP.
@@ -89,7 +89,7 @@ test.describe('client-perspective enhancements', () => {
     await guest.waitForTimeout(400);
     await guest.screenshot({ path: `${SHOT_DIR}/page2-clouds-countdown-celebrant.png` });
 
-    // Framed collage + embedded video (no autoplay)
+    // Framed collage + embedded video (no autoplay, auto-pauses music on play)
     const collage = guest.getByTestId('gallery-collage');
     await collage.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await guest.evaluate(() => window.scrollBy(0, -24));
@@ -98,6 +98,10 @@ test.describe('client-perspective enhancements', () => {
     await expect(vid).toBeVisible();
     await expect(vid).not.toHaveAttribute('autoplay');
     await expect(collage.locator('iframe')).toHaveCount(0);
+    const musicBtn = guest.locator('.inv-music-btn');
+    await expect(musicBtn).toHaveAttribute('aria-pressed', 'true');
+    await vid.dispatchEvent('play');
+    await expect(musicBtn).toHaveAttribute('aria-pressed', 'false');
     await guest.waitForTimeout(400);
     await guest.screenshot({ path: `${SHOT_DIR}/gallery-framed-collage.png` });
 

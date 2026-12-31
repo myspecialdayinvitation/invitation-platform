@@ -11,6 +11,7 @@ export interface MusicApi {
   playing: boolean;
   toggle: () => void;
   start: () => void;
+  stop: () => void;
 }
 
 export interface RenderCtx {

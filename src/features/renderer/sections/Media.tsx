@@ -252,7 +252,7 @@ function GallerySlideshow({
 // ---------------------------------------------------------------------------
 /** Uploaded / direct video file: native controls, never autoplays. */
 function NativeVideo({ url, title, meta }: { url: string; title: string; meta?: MediaMeta | undefined }) {
-  const { decorative } = useRenderer();
+  const { decorative, music } = useRenderer();
   if (decorative) {
     return meta?.poster ? (
       <div className="inv-video">
@@ -270,6 +270,7 @@ function NativeVideo({ url, title, meta }: { url: string; title: string; meta?: 
         controls
         preload="metadata"
         playsInline
+        onPlay={() => music.stop()}
         aria-label={title || 'Video'}
         {...(meta?.w && meta?.h ? { width: meta.w, height: meta.h } : {})}
       />
@@ -286,7 +287,7 @@ export function VideoPlayer({
   title: string;
   meta?: MediaMeta | undefined;
 }) {
-  const { decorative } = useRenderer();
+  const { decorative, music } = useRenderer();
   const [playing, setPlaying] = useState(false);
   const v = parseVideoUrl(url);
   if (!v) return isDirectVideo(url, meta) ? <NativeVideo url={url} title={title} meta={meta} /> : null;
@@ -310,7 +311,10 @@ export function VideoPlayer({
         <button
           type="button"
           className="inv-video__facade"
-          onClick={() => setPlaying(true)}
+          onClick={() => {
+            music.stop();
+            setPlaying(true);
+          }}
           aria-label={`Play video: ${label}`}
         >
           <img src={v.thumbnailUrl} alt="" loading="lazy" decoding="async" width={480} height={360} />
@@ -323,7 +327,7 @@ export function VideoPlayer({
   }
   if (decorative) return <div className="inv-video inv-video--ph" aria-hidden="true" />;
   return (
-    <div className="inv-video">
+    <div className="inv-video" onPointerDown={() => music.stop()}>
       <iframe
         src={v.embedUrl}
         title={label}
